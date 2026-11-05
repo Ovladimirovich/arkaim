@@ -463,6 +463,34 @@ function CorrectionsSection({
               Заменяющий claim: {correction.replacement_claim_id || '—'}
               {' · '}Superseded claims: {correction.superseded_claim_ids.length > 0 ? correction.superseded_claim_ids.join(', ') : '—'}
             </div>
+
+            {/* Визуальный diff: до (superseded) / после (replacement) */}
+            {(correction.superseded_claim_ids.length > 0 || correction.replacement_claim_id) && (
+              <div style={{ marginTop: 8, display: 'grid', gap: 4 }}>
+                {correction.superseded_claim_ids.length > 0 && (
+                  <div style={{ display: 'flex', gap: 6, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+                    <span style={{ fontSize: 10, fontWeight: 600, color: '#dc2626', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 4, padding: '1px 5px', lineHeight: '18px' }}>
+                      до
+                    </span>
+                    {correction.superseded_claim_ids.map((claimId) => (
+                      <span key={claimId} style={{ fontSize: 11, color: '#6b7280', textDecoration: 'line-through', flex: 1, minWidth: 120 }}>
+                        {claimId}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                {correction.replacement_claim_id && (
+                  <div style={{ display: 'flex', gap: 6, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+                    <span style={{ fontSize: 10, fontWeight: 600, color: '#059669', background: '#ecfdf5', border: '1px solid #a7f3d0', borderRadius: 4, padding: '1px 5px', lineHeight: '18px' }}>
+                      после
+                    </span>
+                    <span style={{ fontSize: 11, color: '#065f46', fontWeight: 500, flex: 1, minWidth: 120 }}>
+                      {correction.replacement_claim_id}
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
             {correction.status === 'PENDING' && canDecide && onDecideCorrection && (
               <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
                 {correction.replacement_claim_id ? (

@@ -159,28 +159,84 @@ describe('KnowledgeCardView corrections', () => {
     expect(screen.queryByText('Отклонить исправление')).toBeNull();
   });
 
-  it('показывает сообщение, если замена claim не указана', () => {
+  it('показывает визуальный diff (до/после) для исправлений с replacement', () => {
     const corrections: KnowledgeCorrection[] = [
       {
-        id: 'corr_1',
+        id: 'corr_diff',
         finding_id: 'finding_1',
-        status: 'PENDING',
+        status: 'CONFIRMED',
         subject_id: 'region_arkaim',
-        superseded_claim_ids: ['claim_1'],
-        replacement_claim_id: null,
+        superseded_claim_ids: ['claim_old_1', 'claim_old_2'],
+        replacement_claim_id: 'claim_new',
         evidence_ids: ['evidence_1'],
         temporal_reference_ids: [],
         affected_reasoning_ids: [],
-        reason: 'Требуется замена даты',
+        reason: 'Замена даты по новым данным',
+        decision_by: 'editor_1',
+        created_at: '2026-11-05T12:00:00Z',
+        decided_at: '2026-11-05T13:00:00Z',
+      },
+    ];
+    render(<KnowledgeCardView card={makeCard()} corrections={corrections} canDecide={false} />);
+
+    // Блок визуального diff
+    expect(screen.getByText('до')).toBeInTheDocument();
+    expect(screen.getByText('после')).toBeInTheDocument();
+    // Перечеркнутые старые claims
+    expect(screen.getByText('claim_old_1')).toBeInTheDocument();
+    expect(screen.getByText('claim_old_2')).toBeInTheDocument();
+    // Новый replacement claim
+    expect(screen.getByText('claim_new')).toBeInTheDocument();
+  });
+
+  it('не показывает визуальный diff, если нет superseded и replacement', () => {
+    const corrections: KnowledgeCorrection[] = [
+      {
+        id: 'corr_nodiff',
+        finding_id: 'finding_1',
+        status: 'PENDING',
+        subject_id: 'region_arkaim',
+        superseded_claim_ids: [],
+        replacement_claim_id: null,
+        evidence_ids: [],
+        temporal_reference_ids: [],
+        affected_reasoning_ids: [],
+        reason: 'Предварительное исправление',
         decision_by: null,
         created_at: '2026-11-05T12:00:00Z',
         decided_at: null,
       },
     ];
-    render(<KnowledgeCardView card={makeCard()} corrections={corrections} canDecide={true} onDecideCorrection={async () => {}} />);
+    render(<KnowledgeCardView card={makeCard()} corrections={corrections} canDecide={false} />);
 
     expect(screen.getByText('Исправления (1)')).toBeInTheDocument();
-    expect(screen.getByText('corr_1')).toBeInTheDocument();
-    expect(screen.getByText('Замена утверждения не указана — подтверждение недоступно.')).toBeInTheDocument();
+    expect(screen.queryByText('до')).toBeNull();
+    expect(screen.queryByText('после')).toBeNull();
   });
+
+  it('показывает визуальный diff только для superseded (без replacement)', () => {
+    const corrections: KnowledgeCorrection[] = [
+      {
+        id: 'corr_only_superseded',
+        finding_id: 'finding_1',
+        status: 'CONFIRMED',
+        subject_id: 'region_arkaim',
+        superseded_claim_ids: ['claim_old'],
+        replacement_claim_id: null,
+        evidence_ids: [],
+        temporal_reference_ids: [],
+        affected_reasoning_ids: [],
+        reason: 'Удаление устаревшего утверждения',
+        decision_by: 'editor_1',
+        created_at: '2026-11-05T12:00:00Z',
+        decided_at: '2026-11-05T13:00:00Z',
+      },
+    ];
+    render(<KnowledgeCardView card={makeCard()} corrections={corrections} canDecide={false} />);
+
+    expect(screen.getByText('до')).toBeInTheDocument();
+    expect(screen.getByText('claim_old')).toBeInTheDocument();
+    expect(screen.queryByText('после')).toBeNull();
+  });
+
 });
