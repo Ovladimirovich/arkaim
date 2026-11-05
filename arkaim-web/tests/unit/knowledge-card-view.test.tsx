@@ -229,6 +229,26 @@ describe('KnowledgeCardView', () => {
     expect(screen.getByText('book:chunk_p_0001')).toBeInTheDocument();
   });
 
+  it('evidence depth: показывает полный source_ref и конкретный фрагмент (chunk_id)', () => {
+    const card = makeCard();
+    card.sources = [
+      {
+        source_name: 'book',
+        provenance_category: 'AUTHOR_CANON',
+        claim_count: 1,
+        claims: [
+          { text: 'Аркаим — древнее городище', source_ref: 'book:chunk_p_1234567890_abcdefgh', chunk_id: 'chunk_p_1234567890_abcdefgh' },
+        ],
+      },
+    ];
+    render(<KnowledgeCardView card={card} />);
+
+    // Полный source_ref — без обрезки
+    expect(screen.getByText('book:chunk_p_1234567890_abcdefgh')).toBeInTheDocument();
+    // Конкретный фрагмент подтверждения
+    expect(screen.getByText(/Фрагмент: chunk_p_1234567890_abcdefgh/)).toBeInTheDocument();
+  });
+
   it('конфликты: содержимое противоречения видно, секция не скрывается', () => {
     render(
       <KnowledgeCardView

@@ -124,9 +124,10 @@ function ClaimRow({ claim }: { claim: KnowledgeCardClaim }) {
         {prov?.source_title && <span>Источник: {prov.source_title}</span>}
         {claim.source_ref && (
           <span style={{ fontFamily: 'monospace' }} title={claim.source_ref}>
-            {claim.source_ref.length > 48 ? claim.source_ref.slice(0, 48) + '…' : claim.source_ref}
+            {claim.source_ref}
           </span>
         )}
+        {claim.chunk_id && <span style={{ fontFamily: 'monospace' }}>Фрагмент: {claim.chunk_id}</span>}
         {claim.chapter_title && <span>Глава: {claim.chapter_title}</span>}
         {prov?.notes && <span>Ограничения: {prov.notes}</span>}
         {claim.notes && <span>Ограничения: {claim.notes}</span>}
