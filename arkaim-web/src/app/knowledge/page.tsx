@@ -4,9 +4,10 @@ import React, { useState } from 'react';
 import { api } from '@/shared/lib/api';
 import { ProtectedRoute } from '@/shared/lib/guards';
 import { KnowledgeTraceCard } from '@/shared/ui/KnowledgeTraceCard';
-import { getKnowledgeTrace, type KnowledgeTrace } from '@/shared/api/contracts/knowledge';
-import { LCard, LInput, LButton, LSpace, LSpin, LEmpty, LTable, LTag, toast } from '@/shared/ui/light';
-import { SearchOutlined, BookOutlined, EyeOutlined, ClockCircleOutlined } from '@ant-design/icons';
+import { KnowledgeCardView } from '@/shared/ui/KnowledgeCardView';
+import { getKnowledgeTrace, getKnowledgeCard, type KnowledgeTrace, type KnowledgeCard } from '@/shared/api/contracts/knowledge';
+import { LCard, LInput, LButton, LSpace, LSpin, LEmpty, LTable, LTag, LTabs, toast } from '@/shared/ui/light';
+import { SearchOutlined, BookOutlined, EyeOutlined, ClockCircleOutlined, FileTextOutlined } from '@ant-design/icons';
 import { StateView } from '@/shared/ui/StateView';
 
 type KnowledgeEntity = {
@@ -39,6 +40,12 @@ function KnowledgeSearchContent() {
   const [trace, setTrace] = useState<KnowledgeTrace | null>(null);
   const [traceLoading, setTraceLoading] = useState(false);
   const [traceError, setTraceError] = useState<string | null>(null);
+
+  const [card, setCard] = useState<KnowledgeCard | null>(null);
+  const [cardLoading, setCardLoading] = useState(false);
+  const [cardError, setCardError] = useState<string | null>(null);
+
+  const [activeTab, setActiveTab] = useState<'card' | 'trace'>('card');
 
   const runSearch = async () => {
     const q = searchQuery.trim();
@@ -77,9 +84,39 @@ function KnowledgeSearchContent() {
     }
   };
 
+  const handleLoadCard = async (entityId: string) => {
+    setCard(null);
+    setCardError(null);
+    setCardLoading(true);
+    try {
+      setCard(await getKnowledgeCard(entityId));
+    } catch (e) {
+      setCard(null);
+      setCardError(errorDescription(e));
+      toast.error('Не удалось загрузить карточку знания');
+    } finally {
+      setCardLoading(false);
+    }
+  };
+
   const handleSelect = (entity: KnowledgeEntity) => {
     setSelectedEntity(entity);
+    setActiveTab('card');
+    void handleLoadCard(entity.entity_id);
     void handleSearch(entity.entity_id);
+  };
+
+  /** Открыть связанную сущность прямо из карточки (переход в той же странице). */
+  const handleOpenEntity = (entityId: string) => {
+    const entity: KnowledgeEntity = {
+      entity_id: entityId,
+      name: entityId,
+      category: '',
+    };
+    setSelectedEntity(entity);
+    setActiveTab('card');
+    void handleLoadCard(entityId);
+    void handleSearch(entityId);
   };
 
   if (searchError) {
@@ -101,7 +138,7 @@ function KnowledgeSearchContent() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <div>
           <h2 style={{ marginBottom: 4 }}><BookOutlined style={{ marginRight: 8, verticalAlign: 'middle' }} />Knowledge Cards</h2>
-          <span style={{ color: '#94a3b8' }}>Поиск сущностей и трассировка утверждений, доказательств и связей из книги.</span>
+          <span style={{ color: '#94a3b8' }}>Поиск сущностей, карточка знаний с provenance утверждений и трассировка доказательств из книги.</span>
         </div>
       </div>
 
@@ -165,7 +202,7 @@ function KnowledgeSearchContent() {
                       icon={<EyeOutlined />}
                       onClick={() => handleSelect(record as KnowledgeEntity)}
                     >
-                      Трассировка
+                      Открыть карточку
                     </LButton>
                   ),
                 },
@@ -188,23 +225,51 @@ function KnowledgeSearchContent() {
                 {selectedEntity.name} · {selectedEntity.entity_id}
               </span>
             </div>
-            <LButton onClick={() => { setSelectedEntity(null); setTrace(null); setTraceError(null); }} icon={<ClockCircleOutlined />}>
+            <LButton onClick={() => { setSelectedEntity(null); setTrace(null); setTraceError(null); setCard(null); setCardError(null); }} icon={<ClockCircleOutlined />}>
               Сбросить
             </LButton>
           </LSpace>
 
-          {traceLoading ? (
-            <div style={{ textAlign: 'center', padding: 48 }}><LSpin size="large" /></div>
-          ) : traceError ? (
-            <StateView
-              state="error"
-              title="Трассировка не загружена"
-              description={traceError}
-              onRetry={() => void handleSearch(selectedEntity.entity_id)}
-            />
-          ) : (
-            <KnowledgeTraceCard trace={trace ?? undefined} />
-          )}
+          <LTabs
+            activeKey={activeTab}
+            onChange={(key) => setActiveTab(key as 'card' | 'trace')}
+            items={[
+              {
+                key: 'card',
+                label: <><FileTextOutlined /> Карточка знания</>,
+                children: cardLoading ? (
+                  <div style={{ textAlign: 'center', padding: 48 }}><LSpin size="large" /></div>
+                ) : cardError ? (
+                  <StateView
+                    state="error"
+                    title="Карточка знания не загружена"
+                    description={cardError}
+                    onRetry={() => void handleLoadCard(selectedEntity.entity_id)}
+                  />
+                ) : card ? (
+                  <KnowledgeCardView card={card} onOpenEntity={handleOpenEntity} />
+                ) : (
+                  <StateView state="empty" title="Карточка знания не загружена" />
+                ),
+              },
+              {
+                key: 'trace',
+                label: <><EyeOutlined /> Трассировка</>,
+                children: traceLoading ? (
+                  <div style={{ textAlign: 'center', padding: 48 }}><LSpin size="large" /></div>
+                ) : traceError ? (
+                  <StateView
+                    state="error"
+                    title="Трассировка не загружена"
+                    description={traceError}
+                    onRetry={() => void handleSearch(selectedEntity.entity_id)}
+                  />
+                ) : (
+                  <KnowledgeTraceCard trace={trace ?? undefined} />
+                ),
+              },
+            ]}
+          />
         </>
       )}
     </div>

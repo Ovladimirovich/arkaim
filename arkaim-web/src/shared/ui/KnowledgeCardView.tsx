@@ -1,0 +1,352 @@
+'use client';
+
+import React from 'react';
+import { useRouter } from 'next/navigation';
+import { LCard, LTag, LSpace } from '@/shared/ui/light';
+import { GlobalOutlined, ClockCircleOutlined, RightOutlined } from '@ant-design/icons';
+import type {
+  KnowledgeCard,
+  KnowledgeCardSource,
+  KnowledgeCardClaim,
+} from '@/shared/api/contracts/knowledge';
+import { levelColor, confColor, isWarningLevel } from '@/shared/ui/provenance';
+
+// ── Человеческие подписи классификаций backend ────────────────────────────
+// Источники: ProvenanceCategory (narrative_engine/source_levels.py).
+// Названия отражают семантику backend, фронтенд не присваивает статусы сам.
+
+const CATEGORY_LABELS: Record<string, string> = {
+  AUTHOR_CANON: 'Канон автора',
+  DERIVED: 'Выведено из данных',
+  EXTERNAL_SOURCE: 'Внешний источник',
+  RECONSTRUCTION: 'Реконструкция',
+  HYPOTHESIS: 'Гипотеза',
+  ARTISTIC_MODEL: 'Художественная модель',
+  FUTURE_EXTRAPOLATION: 'Экстраполяция будущего',
+  UNKNOWN: 'Классификация неизвестна',
+};
+
+const SOURCE_LABELS: Record<string, string> = {
+  book: 'Книга',
+  book_os: 'OS-индекс книги',
+  genome: 'Геном книги',
+  screenplay: 'Сценарий',
+  world_model: 'Модель мира',
+  archaeology: 'Археология',
+  cross_references: 'Кросс-ссылки',
+  academic: 'Академические источники',
+};
+
+const SOURCE_LINKS: Record<string, { href: (entityId: string) => string; title: string }> = {
+  world_model: { href: (id) => `/world-engine?entity_id=${encodeURIComponent(id)}`, title: 'Открыть в Мире' },
+  screenplay: { href: () => '/studio', title: 'Открыть в Студии' },
+};
+
+function categoryLabel(category: string | undefined): string {
+  if (!category) return 'Классификация не указана';
+  return CATEGORY_LABELS[category] || category;
+}
+
+function sourceLabel(name: string): string {
+  return SOURCE_LABELS[name] || name;
+}
+
+/** Бейдж уровня источника: цвет + ⚠ по общим правилам provenance.ts. */
+function LevelBadge({ level, confidence }: { level?: string | null; confidence?: number | null }) {
+  if (!level && confidence == null) return null;
+  const color = levelColor(level);
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+      {level && (
+        <LTag
+          title={`Уровень источника: ${level}`}
+          style={{
+            margin: 0,
+            fontSize: 10,
+            background: color + '22',
+            color,
+            borderColor: color + '44',
+          }}
+        >
+          {isWarningLevel(level) ? '⚠ ' : ''}{level}
+        </LTag>
+      )}
+      {confidence != null && (
+        <span style={{ fontSize: 11, color: confColor(confidence), fontWeight: 600 }}>
+          {Math.round(confidence * 100)}%
+        </span>
+      )}
+    </span>
+  );
+}
+
+// ── Утверждение ────────────────────────────────────────────────────────────
+
+function ClaimRow({ claim }: { claim: KnowledgeCardClaim }) {
+  const prov = claim.provenance;
+  return (
+    <div style={{ padding: '8px 0', borderBottom: '1px dashed #eef2f7' }}>
+      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
+        <span style={{ fontSize: 13, lineHeight: 1.6, flex: 1 }}>{claim.text}</span>
+        <LevelBadge level={prov?.source_level} confidence={prov?.confidence} />
+      </div>
+      <div style={{ fontSize: 11, color: '#94a3b8', marginTop: 4, display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+        {prov?.source_title && <span>Источник: {prov.source_title}</span>}
+        {claim.source_ref && (
+          <span style={{ fontFamily: 'monospace' }} title={claim.source_ref}>
+            {claim.source_ref.length > 48 ? claim.source_ref.slice(0, 48) + '…' : claim.source_ref}
+          </span>
+        )}
+        {claim.chapter_title && <span>Глава: {claim.chapter_title}</span>}
+        {!prov?.source_level && prov?.confidence == null && !prov?.source_title && (
+          <span>Происхождение не указано</span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── Источник (агрегация) ──────────────────────────────────────────────────
+
+function SourceSection({ source, entityId }: { source: KnowledgeCardSource; entityId: string }) {
+  const claims = Array.isArray(source.claims) ? source.claims : [];
+  const link = SOURCE_LINKS[source.source_name];
+  const router = useRouter();
+
+  return (
+    <div style={{ border: '1px solid #eef2f7', borderRadius: 10, padding: 12, background: '#fbfdff' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+        <strong style={{ fontSize: 14 }}>{sourceLabel(source.source_name)}</strong>
+        <LTag style={{ margin: 0, fontSize: 10 }}>{categoryLabel(source.provenance_category)}</LTag>
+        <LevelBadge confidence={source.confidence} />
+        <span style={{ fontSize: 11, color: '#94a3b8' }}>утверждений: {source.claim_count}</span>
+        {link && (
+          <button
+            type="button"
+            onClick={() => router.push(link.href(entityId))}
+            style={{
+              marginLeft: 'auto', border: 'none', background: 'none', cursor: 'pointer',
+              fontSize: 11, color: '#1890ff', display: 'inline-flex', alignItems: 'center', gap: 4,
+            }}
+          >
+            {link.title} <RightOutlined style={{ fontSize: 9 }} />
+          </button>
+        )}
+      </div>
+      {source.summary && (
+        <div style={{ fontSize: 12, color: '#555', marginTop: 6 }}>{source.summary}</div>
+      )}
+      {claims.length > 0 ? (
+        <div style={{ marginTop: 6 }}>
+          {claims.map((claim, i) => <ClaimRow key={`${source.source_name}-${i}`} claim={claim} />)}
+        </div>
+      ) : (
+        <div style={{ fontSize: 12, color: '#999', marginTop: 6 }}>Нет данных</div>
+      )}
+    </div>
+  );
+}
+
+// ── Связи знания ──────────────────────────────────────────────────────────
+
+function RelationsSection({ card, onOpenEntity }: {
+  card: KnowledgeCard;
+  onOpenEntity?: (entityId: string) => void;
+}) {
+  const router = useRouter();
+  const related = Array.isArray(card.related_entities) ? card.related_entities : [];
+  const uncertainty = card.uncertainty;
+  const contradictions = Array.isArray(card.contradictions) ? card.contradictions : [];
+  const hasUnknowns = Boolean(uncertainty?.has_unknowns);
+  const unknownAspects = Array.isArray(uncertainty?.unknown_aspects) ? uncertainty!.unknown_aspects : [];
+
+  return (
+    <div style={{ display: 'grid', gap: 12 }}>
+      <div>
+        <p style={{ margin: '0 0 6px' }}>
+          <strong>Связанные сущности ({related.length})</strong>
+        </p>
+        {related.length > 0 ? (
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {related.slice(0, 24).map((rel, i) => (
+              <button
+                key={`${rel.entity_id}-${i}`}
+                type="button"
+                onClick={() => {
+                  if (onOpenEntity) onOpenEntity(rel.entity_id);
+                  else router.push(`/world-engine?entity_id=${encodeURIComponent(rel.entity_id)}`);
+                }}
+                title={rel.relation ? `Связь: ${rel.relation}` : rel.entity_id}
+                style={{
+                  border: '1px solid #e2e8f0', borderRadius: 8, background: '#fff', cursor: 'pointer',
+                  padding: '4px 10px', fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 6,
+                }}
+              >
+                <span style={{ fontFamily: 'monospace', color: '#475569' }}>
+                  {rel.entity_id.length > 28 ? rel.entity_id.slice(0, 28) + '…' : rel.entity_id}
+                </span>
+                <RightOutlined style={{ fontSize: 9, color: '#1890ff' }} />
+              </button>
+            ))}
+            {related.length > 24 && (
+              <span style={{ fontSize: 12, color: '#94a3b8', alignSelf: 'center' }}>
+                и ещё {related.length - 24}
+              </span>
+            )}
+          </div>
+        ) : (
+          <div style={{ fontSize: 12, color: '#999' }}>Нет данных</div>
+        )}
+      </div>
+
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <button
+          type="button"
+          onClick={() => router.push(`/world-engine?entity_id=${encodeURIComponent(card.metadata.entity_id)}`)}
+          style={{
+            border: '1px solid #e2e8f0', borderRadius: 8, background: '#fff', cursor: 'pointer',
+            padding: '5px 12px', fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 6,
+          }}
+        >
+          <GlobalOutlined style={{ color: '#1890ff' }} /> Открыть в Мире
+        </button>
+        <button
+          type="button"
+          onClick={() => router.push(`/temporal?entity=${encodeURIComponent(card.metadata.entity_id)}`)}
+          style={{
+            border: '1px solid #e2e8f0', borderRadius: 8, background: '#fff', cursor: 'pointer',
+            padding: '5px 12px', fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 6,
+          }}
+        >
+          <ClockCircleOutlined style={{ color: '#1890ff' }} /> Временной контекст
+        </button>
+      </div>
+
+      <div>
+        <p style={{ margin: '0 0 6px' }}>
+          <strong>Противоречия ({contradictions.length})</strong>{' '}
+          <span style={{ fontSize: 11, color: '#94a3b8' }}>показываются как есть, не разрешаются</span>
+        </p>
+        {contradictions.length > 0 ? (
+          <ul style={{ margin: 0, paddingLeft: 20 }}>
+            {contradictions.map((c, i) => (
+              <li key={i} style={{ fontSize: 12, color: '#555' }}>
+                {typeof c === 'string' ? c : JSON.stringify(c)}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div style={{ fontSize: 12, color: '#999' }}>Нет данных</div>
+        )}
+      </div>
+
+      <div>
+        <p style={{ margin: '0 0 6px' }}><strong>Неопределённость</strong></p>
+        {hasUnknowns ? (
+          <div style={{ fontSize: 12, color: '#b45309' }}>
+            ⚠ Есть непокрытые аспекты{unknownAspects.length > 0 ? `: ${unknownAspects.join('; ')}` : ''}
+          </div>
+        ) : uncertainty ? (
+          <div style={{ fontSize: 12, color: '#16a34a' }}>Неизвестных аспектов не зафиксировано</div>
+        ) : (
+          <div style={{ fontSize: 12, color: '#999' }}>Нет данных</div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── Карточка знания ───────────────────────────────────────────────────────
+
+export type KnowledgeCardViewProps = {
+  card: KnowledgeCard;
+  /** Переход к связанной сущности (страница /knowledge может открыть её карточку). */
+  onOpenEntity?: (entityId: string) => void;
+};
+
+/**
+ * Knowledge Card — reader-facing представление знаний сущности.
+ *
+ * Показывает утверждения, их классификацию, уверенность, источник и
+ * происхождение (provenance приходит из backend; фронтенд не присваивает
+ * статусы и не разрешает противоречия). Пустые секции — «Нет данных».
+ */
+export function KnowledgeCardView({ card, onOpenEntity }: KnowledgeCardViewProps) {
+  const sources = Array.isArray(card.sources) ? card.sources : [];
+  const primary = card.primary_entity;
+  const suggestions = Array.isArray(card.search_suggestions) ? card.search_suggestions : [];
+
+  return (
+    <div style={{ display: 'grid', gap: 16 }}>
+      <LCard
+        title={
+          <span>
+            <GlobalOutlined style={{ marginRight: 8 }} />
+            {card.metadata?.entity_name || card.metadata?.entity_id || 'Карточка знания'}
+          </span>
+        }
+        bordered={false}
+        style={{ background: 'var(--surface-bg)' }}
+      >
+        <div style={{ display: 'grid', gap: 10 }}>
+          {card.metadata?.coverage_note && (
+            <div style={{ fontSize: 12, color: '#64748b' }}>{card.metadata.coverage_note}</div>
+          )}
+
+          {/* Primary entity: описание + провенанс уровня World Model/MAP_DATA */}
+          {primary ? (
+            <div style={{ border: '1px solid #eef2f7', borderRadius: 10, padding: 12, background: '#fff' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <strong style={{ fontSize: 14 }}>{primary.name_ru || primary.name}</strong>
+                {primary.category && <LTag style={{ margin: 0, fontSize: 10 }}>{primary.category}</LTag>}
+                <LevelBadge level={primary.source_level} confidence={primary.confidence} />
+              </div>
+              {primary.description && (
+                <div style={{ fontSize: 13, color: '#475569', marginTop: 6, lineHeight: 1.6 }}>
+                  {primary.description}
+                </div>
+              )}
+              <div style={{ fontSize: 11, color: '#94a3b8', marginTop: 6 }}>
+                Классификация: {categoryLabel(primary.provenance_category)}
+                {primary.source && <> · Источник: {primary.source}</>}
+                {primary.provenance?.notes && <> · {primary.provenance.notes}</>}
+              </div>
+            </div>
+          ) : (
+            <div style={{ fontSize: 12, color: '#999' }}>
+              Данные о сущности отсутствуют в карточке
+            </div>
+          )}
+
+          {/* Источники с утверждениями */}
+          <div style={{ display: 'grid', gap: 12 }}>
+            <p style={{ margin: 0 }}>
+              <strong>Источники знаний ({sources.length})</strong>
+            </p>
+            {sources.length > 0 ? (
+              sources.map((source) => <SourceSection key={source.source_name} source={source} entityId={card.metadata?.entity_id || ''} />)
+            ) : (
+              <div style={{ fontSize: 12, color: '#999' }}>Нет данных</div>
+            )}
+          </div>
+
+          {/* Связи, переходы, неопределённость */}
+          <RelationsSection card={card} onOpenEntity={onOpenEntity} />
+
+          {suggestions.length > 0 && (
+            <div>
+              <p style={{ margin: '0 0 6px' }}><strong>Что можно спросить дальше</strong></p>
+              <LSpace size={6} wrap>
+                {suggestions.map((s, i) => (
+                  <LTag key={i} style={{ margin: 0 }}>{s}</LTag>
+                ))}
+              </LSpace>
+            </div>
+          )}
+        </div>
+      </LCard>
+    </div>
+  );
+}
+
+export default KnowledgeCardView;

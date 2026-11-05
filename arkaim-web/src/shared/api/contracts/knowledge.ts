@@ -201,6 +201,125 @@ export function getKnowledgeTrace(entityId: string, query?: KnowledgeTraceQuery)
   return apiCall('GET', `/knowledge/cards/trace/${encodeURIComponent(entityId)}${qs ? `?${qs}` : ''}`);
 }
 
+// ── GET /knowledge/cards/{entity_id} ────────────────────────
+//
+// Live-факт (2026-11-05): прямой ответ (direct, ENVELOPE_MAP), DTO
+// core/CORE/knowledge_card/models.py::KnowledgeCard::to_dict().
+// Агрегат знаний сущности: книга + археология + производные источники,
+// каждый claim сохраняет собственный provenance. Противоречия НЕ
+// разрешаются — показываются как данные.
+
+/** ProvenanceCategory — enum backend (narrative_engine/source_levels.py). */
+export type ProvenanceCategoryValue =
+  | 'AUTHOR_CANON'
+  | 'DERIVED'
+  | 'EXTERNAL_SOURCE'
+  | 'RECONSTRUCTION'
+  | 'HYPOTHESIS'
+  | 'ARTISTIC_MODEL'
+  | 'FUTURE_EXTRAPOLATION'
+  | 'UNKNOWN';
+
+/** SourceLevel — enum backend (narrative_engine/source_levels.py). */
+export type SourceLevelValue =
+  | 'CANON'
+  | 'AUTHOR_INTERPRETATION'
+  | 'HISTORICAL'
+  | 'MYTHOLOGICAL'
+  | 'SCIENTIFIC'
+  | 'SYSTEM_INTERPRETATION'
+  | 'USER_HYPOTHESIS';
+
+/** Provenance утверждения (claim) из карточки. */
+export interface KnowledgeCardProvenance {
+  source_level?: SourceLevelValue | string;
+  category?: ProvenanceCategoryValue | string;
+  source_url?: string | null;
+  source_title?: string | null;
+  confidence?: number;
+  added_at?: string;
+  added_by?: string;
+  notes?: string;
+}
+
+/** Утверждение внутри источника карточки. */
+export interface KnowledgeCardClaim {
+  text: string;
+  provenance?: KnowledgeCardProvenance;
+  source_ref?: string;
+  chunk_id?: string;
+  chapter_title?: string | null;
+  notes?: string;
+}
+
+/** Агрегация по одному источнику знаний (book, archaeology, genome, …). */
+export interface KnowledgeCardSource {
+  source_name: string;
+  provenance_category: ProvenanceCategoryValue | string;
+  claim_count: number;
+  claims: KnowledgeCardClaim[];
+  summary?: string;
+  confidence?: number;
+  raw_refs?: string[];
+}
+
+/** Primary entity (WorldEngine/MAP_DATA) со своим provenance. */
+export interface KnowledgeCardEntity {
+  id: string;
+  name: string;
+  name_ru?: string;
+  category?: string;
+  description?: string;
+  source?: string;
+  confidence?: number;
+  provenance_category?: ProvenanceCategoryValue | string;
+  provenance_notes?: string | null;
+  source_level?: SourceLevelValue | string;
+  provenance?: {
+    status?: string;
+    source?: string;
+    source_category?: string;
+    source_level?: string;
+    notes?: string;
+    confidence?: number;
+    source_file?: string | null;
+  };
+  properties?: Record<string, unknown>;
+}
+
+export interface KnowledgeCardContradiction {
+  [k: string]: unknown;
+}
+
+export interface KnowledgeCardRelatedEntity {
+  entity_id: string;
+  relation?: string;
+  [k: string]: unknown;
+}
+
+export interface KnowledgeCard {
+  metadata: {
+    entity_id: string;
+    entity_name: string;
+    source?: string;
+    version?: string;
+    created_at?: string;
+    coverage_note?: string;
+  };
+  primary_entity: KnowledgeCardEntity | null;
+  sources: KnowledgeCardSource[];
+  relations?: Array<{ type?: string; items?: unknown; source_ref?: string; [k: string]: unknown }>;
+  contradictions?: KnowledgeCardContradiction[];
+  uncertainty?: { has_unknowns?: boolean; unknown_aspects?: string[] } | null;
+  search_suggestions?: string[];
+  related_entities?: KnowledgeCardRelatedEntity[];
+  screenplay_links?: unknown[];
+}
+
+export function getKnowledgeCard(entityId: string): Promise<KnowledgeCard> {
+  return apiCall('GET', `/knowledge/cards/${encodeURIComponent(entityId)}`);
+}
+
 // ── GET /book/knowledge/autocomplete ─────────────────────────
 
 // Backend returns data as array of tuples: [text, type, score]

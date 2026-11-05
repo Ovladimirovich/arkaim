@@ -1,0 +1,162 @@
+import { describe, expect, it, vi, beforeEach } from 'vitest';
+import React from 'react';
+import { render, screen, fireEvent } from '@testing-library/react';
+import { KnowledgeCardView } from '@/shared/ui/KnowledgeCardView';
+import type { KnowledgeCard } from '@/shared/api/contracts/knowledge';
+
+const push = vi.fn();
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push, replace: vi.fn(), back: vi.fn() }),
+  usePathname: () => '/knowledge',
+  useSearchParams: () => new URLSearchParams(),
+}));
+
+function makeCard(overrides: Partial<KnowledgeCard> = {}): KnowledgeCard {
+  return {
+    metadata: {
+      entity_id: 'region_arkaim',
+      entity_name: 'Аркаим',
+      coverage_note: 'Данные из книги, археологии и академических источников',
+    },
+    primary_entity: {
+      id: 'region_arkaim',
+      name: 'Аркаим',
+      category: 'geography',
+      description: 'Древнее городище на Южном Урале',
+      source: 'MAP_DATA.json',
+      confidence: 0.8,
+      provenance_category: 'EXTERNAL_SOURCE',
+      provenance_notes: 'Археологическая интерпретация',
+      source_level: 'HISTORICAL',
+      provenance: {
+        status: 'available',
+        source: 'MAP_DATA.json',
+        source_level: 'HISTORICAL',
+        notes: 'Археологическая интерпретация',
+        confidence: 0.8,
+      },
+    },
+    sources: [
+      {
+        source_name: 'book',
+        provenance_category: 'AUTHOR_CANON',
+        claim_count: 2,
+        confidence: 1.0,
+        claims: [
+          {
+            text: 'Аркаим — древнее городище',
+            provenance: { source_level: 'CANON', category: 'AUTHOR_CANON', source_title: 'Наследие Аркаима', confidence: 1.0 },
+            source_ref: 'book:chunk_p_0001',
+          },
+          {
+            text: 'Городище датируется ~4000 до н.э.',
+            provenance: { source_level: 'SYSTEM_INTERPRETATION', confidence: 0.6 },
+            source_ref: 'book:chunk_p_0811',
+          },
+        ],
+      },
+      {
+        source_name: 'archaeology',
+        provenance_category: 'UNKNOWN',
+        claim_count: 0,
+        claims: [],
+      },
+    ],
+    uncertainty: { has_unknowns: true, unknown_aspects: ['Нет данных о населении'] },
+    related_entities: [{ entity_id: 'char_velik', relation: 'outgoing' }],
+    contradictions: [],
+    ...overrides,
+  } as KnowledgeCard;
+}
+
+describe('KnowledgeCardView', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('показывает утверждения с классификацией, уверенностью и источником', () => {
+    render(<KnowledgeCardView card={makeCard()} />);
+
+    // Утверждение видно
+    expect(screen.getByText('Аркаим — древнее городище')).toBeInTheDocument();
+    // Классификация источника — человекочитаемая подпись backend-категории
+    expect(screen.getByText('Канон автора')).toBeInTheDocument();
+    // Уровни источников из backend отображаются как есть
+    expect(screen.getByText('CANON')).toBeInTheDocument();
+    expect(screen.getByText('HISTORICAL')).toBeInTheDocument();
+    // Источник утверждения
+    expect(screen.getByText(/Источник: Наследие Аркаима/)).toBeInTheDocument();
+  });
+
+  it('показывает ⚠ только для не-канонических уровней (по правилам provenance.ts)', () => {
+    render(<KnowledgeCardView card={makeCard()} />);
+
+    // HISTORICAL и CANON — без предупреждения
+    expect(screen.getByText('HISTORICAL')).toBeInTheDocument();
+    expect(screen.getByText('CANON')).toBeInTheDocument();
+    // SYSTEM_INTERPRETATION — с предупреждением
+    expect(screen.getByText('⚠ SYSTEM_INTERPRETATION')).toBeInTheDocument();
+  });
+
+  it('показывает «Нет данных» для пустых секций, а не скрывает их', () => {
+    render(<KnowledgeCardView card={makeCard()} />);
+
+    // Источник без утверждений + секция противоречий — обе видимы и честно пусты
+    expect(screen.getAllByText('Нет данных').length).toBeGreaterThanOrEqual(2);
+    // Противоречия — пустой массив, секция с нулевым счётчиком
+    expect(screen.getByText(/Противоречия \(0\)/)).toBeInTheDocument();
+  });
+
+  it('показывает неопределённость с перечнем непокрытых аспектов', () => {
+    render(<KnowledgeCardView card={makeCard()} />);
+
+    expect(screen.getByText(/⚠ Есть непокрытые аспекты: Нет данных о населении/)).toBeInTheDocument();
+  });
+
+  it('переходит во временной контекст сущности', () => {
+    render(<KnowledgeCardView card={makeCard()} />);
+
+    fireEvent.click(screen.getByText('Временной контекст'));
+    expect(push).toHaveBeenCalledWith('/temporal?entity=region_arkaim');
+  });
+
+  it('переходит в Мир по кнопке и по связанной сущности', () => {
+    render(<KnowledgeCardView card={makeCard()} />);
+
+    fireEvent.click(screen.getByText('Открыть в Мире'));
+    expect(push).toHaveBeenCalledWith('/world-engine?entity_id=region_arkaim');
+
+    fireEvent.click(screen.getByText('char_velik'));
+    expect(push).toHaveBeenCalledWith('/world-engine?entity_id=char_velik');
+  });
+
+  it('передаёт переход связанной сущности в onOpenEntity, если он задан', () => {
+    const onOpenEntity = vi.fn();
+    render(<KnowledgeCardView card={makeCard()} onOpenEntity={onOpenEntity} />);
+
+    fireEvent.click(screen.getByText('char_velik'));
+    expect(onOpenEntity).toHaveBeenCalledWith('char_velik');
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it('отображает primary_entity как null — «Данные о сущности отсутствуют»', () => {
+    render(<KnowledgeCardView card={makeCard({ primary_entity: null })} />);
+
+    expect(screen.getByText('Данные о сущности отсутствуют в карточке')).toBeInTheDocument();
+  });
+
+  it('не придумывает provenance: без полей — подпись «Происхождение не указано»', () => {
+    const card = makeCard();
+    card.sources = [{
+      source_name: 'genome',
+      provenance_category: 'DERIVED',
+      claim_count: 1,
+      claims: [{ text: 'Утверждение без provenance' }],
+    }];
+    render(<KnowledgeCardView card={card} />);
+
+    expect(screen.getByText('Утверждение без provenance')).toBeInTheDocument();
+    expect(screen.getByText('Происхождение не указано')).toBeInTheDocument();
+  });
+});

@@ -47,3 +47,33 @@ describe('getKnowledgeTrace contract', () => {
     expect(url).not.toContain('limit');
   });
 });
+
+describe('getKnowledgeCard contract', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('requests the card endpoint directly, without envelope params', async () => {
+    const { apiCall } = await import('@/shared/api/client');
+    const { getKnowledgeCard } = await import('@/shared/api/contracts/knowledge');
+    vi.mocked(apiCall).mockResolvedValue({} as never);
+
+    await getKnowledgeCard('region_arkaim');
+
+    expect(apiCall).toHaveBeenCalledTimes(1);
+    const [method, url] = vi.mocked(apiCall).mock.calls[0] as [string, string];
+    expect(method).toBe('GET');
+    expect(url).toBe('/knowledge/cards/region_arkaim');
+  });
+
+  it('encodes entity ids containing reserved characters', async () => {
+    const { apiCall } = await import('@/shared/api/client');
+    const { getKnowledgeCard } = await import('@/shared/api/contracts/knowledge');
+    vi.mocked(apiCall).mockResolvedValue({} as never);
+
+    await getKnowledgeCard('archaeology:синташта/юг');
+
+    const [, url] = vi.mocked(apiCall).mock.calls[0] as [string, string];
+    expect(url).toContain(encodeURIComponent('archaeology:синташта/юг'));
+  });
+});

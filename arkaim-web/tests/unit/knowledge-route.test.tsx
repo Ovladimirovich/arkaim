@@ -27,15 +27,17 @@ vi.mock('@/shared/lib/api', () => ({
 
 vi.mock('@/shared/api/contracts/knowledge', () => ({
   getKnowledgeTrace: vi.fn(),
+  getKnowledgeCard: vi.fn(),
 }));
 
 import { api } from '@/shared/lib/api';
-import { getKnowledgeTrace } from '@/shared/api/contracts/knowledge';
+import { getKnowledgeTrace, getKnowledgeCard } from '@/shared/api/contracts/knowledge';
 import { useAuth } from '@/app/providers';
 
 const mockUseAuth = useAuth as ReturnType<typeof vi.fn> & { mockReturnValue: (v: unknown) => void };
 const mockApiGet = api.get as ReturnType<typeof vi.fn> & { mockResolvedValue: (v: unknown) => void };
 const mockGetKnowledgeTrace = getKnowledgeTrace as ReturnType<typeof vi.fn> & { mockResolvedValue: (v: unknown) => void };
+const mockGetKnowledgeCard = getKnowledgeCard as ReturnType<typeof vi.fn> & { mockResolvedValue: (v: unknown) => void };
 
 const trace: unknown = {
   entity_id: 'region_arkaim',
@@ -53,6 +55,31 @@ const trace: unknown = {
   limit: 50,
   totals: { claims: 0, evidence: 0, conflicts: 0, reasoning: 0, corrections: 0, lineage: 0 },
   next_offset: null,
+};
+
+const card: unknown = {
+  metadata: { entity_id: 'region_arkaim', entity_name: 'Аркаим', coverage_note: 'Данные из книги и археологии' },
+  primary_entity: {
+    id: 'region_arkaim',
+    name: 'Аркаим',
+    category: 'geography',
+    description: 'Древнее городище',
+    source: 'MAP_DATA.json',
+    confidence: 0.8,
+    provenance_category: 'EXTERNAL_SOURCE',
+    source_level: 'HISTORICAL',
+  },
+  sources: [
+    {
+      source_name: 'book',
+      provenance_category: 'AUTHOR_CANON',
+      claim_count: 1,
+      claims: [{ text: 'Аркаим упоминается в книге', provenance: { source_level: 'CANON', confidence: 1.0 }, source_ref: 'book:chunk_1' }],
+      confidence: 1.0,
+    },
+  ],
+  uncertainty: { has_unknowns: false, unknown_aspects: [] },
+  related_entities: [],
 };
 
 describe('Knowledge page', () => {
@@ -87,15 +114,16 @@ describe('Knowledge page', () => {
     await waitFor(() => expect(screen.getByText(/Найдено сущностей:/)).toBeInTheDocument());
     expect(screen.getByText('Аркаим')).toBeInTheDocument();
     expect(screen.getByText('region_arkaim')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Трассировка/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Открыть карточку/ })).toBeInTheDocument();
   });
 
-  it('loads and renders KnowledgeTraceCard after selecting an entity', async () => {
+  it('loads and renders KnowledgeCardView after selecting an entity (default tab)', async () => {
     mockApiGet.mockResolvedValueOnce({
       query: 'аркаим',
       entities: [{ entity_id: 'region_arkaim', name: 'Аркаим', category: 'settlement' }],
       total: 1,
     });
+    mockGetKnowledgeCard.mockResolvedValueOnce(card as never);
     mockGetKnowledgeTrace.mockResolvedValueOnce(trace as never);
 
     render(<KnowledgePage />);
@@ -103,13 +131,63 @@ describe('Knowledge page', () => {
     fireEvent.change(input, { target: { value: 'аркаим' } });
     fireEvent.click(screen.getByRole('button', { name: /Найти/ }));
 
+    await waitFor(() => expect(screen.getByRole('button', { name: /Открыть карточку/ })).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: /Открыть карточку/ }));
+
+    // Карточка — вкладка по умолчанию: утверждение и провенанс видны сразу.
+    await waitFor(() => expect(mockGetKnowledgeCard).toHaveBeenCalledWith('region_arkaim'));
+    await waitFor(() => expect(screen.getByText('Аркаим упоминается в книге')).toBeInTheDocument());
+    expect(screen.getByText('Канон автора')).toBeInTheDocument();
+    expect(screen.getByText('HISTORICAL')).toBeInTheDocument();
+    // Трассировка загружается параллельно, но остаётся на своей вкладке.
+    expect(mockGetKnowledgeTrace).toHaveBeenCalledWith('region_arkaim');
+    expect(screen.queryByText('Трассировка знаний')).toBeNull();
+  });
+
+  it('switches to the trace tab and renders KnowledgeTraceCard', async () => {
+    mockApiGet.mockResolvedValueOnce({
+      query: 'аркаим',
+      entities: [{ entity_id: 'region_arkaim', name: 'Аркаим', category: 'settlement' }],
+      total: 1,
+    });
+    mockGetKnowledgeCard.mockResolvedValueOnce(card as never);
+    mockGetKnowledgeTrace.mockResolvedValueOnce(trace as never);
+
+    render(<KnowledgePage />);
+    const input = screen.getByPlaceholderText(/Введите название сущности/);
+    fireEvent.change(input, { target: { value: 'аркаим' } });
+    fireEvent.click(screen.getByRole('button', { name: /Найти/ }));
+
+    await waitFor(() => expect(screen.getByRole('button', { name: /Открыть карточку/ })).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: /Открыть карточку/ }));
+
+    await waitFor(() => expect(mockGetKnowledgeTrace).toHaveBeenCalledWith('region_arkaim'));
     await waitFor(() => expect(screen.getByRole('button', { name: /Трассировка/ })).toBeInTheDocument());
     fireEvent.click(screen.getByRole('button', { name: /Трассировка/ }));
 
-    await waitFor(() => expect(mockGetKnowledgeTrace).toHaveBeenCalledWith('region_arkaim'));
     await waitFor(() => expect(screen.getByText('Трассировка знаний')).toBeInTheDocument());
     expect(screen.getByText('Выбрана сущность:')).toBeInTheDocument();
     expect(screen.getByText('Аркаим')).toBeInTheDocument();
+  });
+
+  it('shows an error state when card loading fails', async () => {
+    mockApiGet.mockResolvedValueOnce({
+      query: 'аркаим',
+      entities: [{ entity_id: 'region_arkaim', name: 'Аркаим', category: 'settlement' }],
+      total: 1,
+    });
+    mockGetKnowledgeCard.mockRejectedValueOnce(new Error('boom'));
+    mockGetKnowledgeTrace.mockResolvedValueOnce(trace as never);
+
+    render(<KnowledgePage />);
+    const input = screen.getByPlaceholderText(/Введите название сущности/);
+    fireEvent.change(input, { target: { value: 'аркаим' } });
+    fireEvent.click(screen.getByRole('button', { name: /Найти/ }));
+
+    await waitFor(() => expect(screen.getByRole('button', { name: /Открыть карточку/ })).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: /Открыть карточку/ }));
+
+    await waitFor(() => expect(screen.getByText(/Карточка знания не загружена/)).toBeInTheDocument());
   });
 
   it('shows an error state when trace loading fails', async () => {
@@ -118,12 +196,16 @@ describe('Knowledge page', () => {
       entities: [{ entity_id: 'region_arkaim', name: 'Аркаим', category: 'settlement' }],
       total: 1,
     });
+    mockGetKnowledgeCard.mockResolvedValueOnce(card as never);
     mockGetKnowledgeTrace.mockRejectedValueOnce(new Error('boom'));
 
     render(<KnowledgePage />);
     const input = screen.getByPlaceholderText(/Введите название сущности/);
     fireEvent.change(input, { target: { value: 'аркаим' } });
     fireEvent.click(screen.getByRole('button', { name: /Найти/ }));
+
+    await waitFor(() => expect(screen.getByRole('button', { name: /Открыть карточку/ })).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: /Открыть карточку/ }));
 
     await waitFor(() => expect(screen.getByRole('button', { name: /Трассировка/ })).toBeInTheDocument());
     fireEvent.click(screen.getByRole('button', { name: /Трассировка/ }));
