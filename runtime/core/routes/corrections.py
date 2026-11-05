@@ -8,6 +8,8 @@
 
 from __future__ import annotations
 
+import uuid
+from datetime import datetime, timezone
 from typing import Optional
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Query
@@ -24,6 +26,47 @@ def get_correction_repository() -> CorrectionRepository:
     from config import config
 
     return CorrectionRepository(data_dir=config.knowledge_repo_dir("KNOWLEDGE_CORRECTION_DIR"))
+
+
+@router.post(
+    "",
+    summary="Создать новое предложение исправления",
+    response_model=CorrectionRecord,
+)
+async def create_correction(
+    finding_id: str = Body(..., min_length=1),
+    subject_id: str = Body(..., min_length=1),
+    reason: str = Body(..., min_length=1),
+    superseded_claim_ids: list[str] = Body(default_factory=list),
+    evidence_ids: list[str] = Body(default_factory=list),
+    temporal_reference_ids: list[str] = Body(default_factory=list),
+    affected_reasoning_ids: list[str] = Body(default_factory=list),
+    repo: CorrectionRepository = Depends(get_correction_repository),
+    _: None = Depends(require_role("editor", "admin")),
+) -> CorrectionRecord:
+    """Создать новое предложение исправления в статусе PENDING.
+
+    WorldModel при этом не меняется — это делает только M10 после подтверждения.
+    """
+    correction_id = f"corr_{datetime.now(timezone.utc).strftime('%Y%m%d')}_{uuid.uuid4().hex[:8]}"
+    created_at = datetime.now(timezone.utc).isoformat()
+
+    record = CorrectionRecord(
+        id=correction_id,
+        finding_id=finding_id,
+        status=CorrectionStatus.PENDING,
+        subject_id=subject_id,
+        superseded_claim_ids=superseded_claim_ids,
+        replacement_claim_id=None,
+        evidence_ids=evidence_ids,
+        temporal_reference_ids=temporal_reference_ids,
+        affected_reasoning_ids=affected_reasoning_ids,
+        reason=reason,
+        decision_by=None,
+        created_at=created_at,
+        decided_at=None,
+    )
+    return repo.add(record)
 
 
 @router.get(
