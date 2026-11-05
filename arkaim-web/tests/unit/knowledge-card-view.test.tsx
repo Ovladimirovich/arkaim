@@ -159,4 +159,37 @@ describe('KnowledgeCardView', () => {
     expect(screen.getByText('Утверждение без provenance')).toBeInTheDocument();
     expect(screen.getByText('Происхождение не указано')).toBeInTheDocument();
   });
+
+  it('показывает ограничения утверждения из backend (notes), не скрывая их', () => {
+    const card = makeCard();
+    card.sources = [{
+      source_name: 'book',
+      provenance_category: 'AUTHOR_CANON',
+      claim_count: 1,
+      claims: [{ text: 'Утверждение с ограничеством', notes: 'Источник не даёт данных о дате' }],
+    }];
+    render(<KnowledgeCardView card={card} />);
+
+    expect(screen.getByText(/Ограничения: Источник не даёт данных о дате/)).toBeInTheDocument();
+  });
+
+  it('evidence: показывает источник и ссылку подтверждения утверждения', () => {
+    render(<KnowledgeCardView card={makeCard()} />);
+
+    expect(screen.getByText(/Источник: Наследие Аркаима/)).toBeInTheDocument();
+    expect(screen.getByText('book:chunk_p_0001')).toBeInTheDocument();
+  });
+
+  it('конфликты: содержимое противоречения видно, секция не скрывается', () => {
+    render(
+      <KnowledgeCardView
+        card={makeCard({
+          contradictions: [{ conflict_id: 'rel_1', description: 'Археологи и писатели дают разные даты' }],
+        })}
+      />,
+    );
+
+    expect(screen.getByText(/Археологи и писатели дают разные даты/)).toBeInTheDocument();
+    expect(screen.getByText(/Противоречия \(1\)/)).toBeInTheDocument();
+  });
 });

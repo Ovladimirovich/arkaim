@@ -98,6 +98,8 @@ function ClaimRow({ claim }: { claim: KnowledgeCardClaim }) {
           </span>
         )}
         {claim.chapter_title && <span>Глава: {claim.chapter_title}</span>}
+        {prov?.notes && <span>Ограничения: {prov.notes}</span>}
+        {claim.notes && <span>Ограничения: {claim.notes}</span>}
         {!prov?.source_level && prov?.confidence == null && !prov?.source_title && (
           <span>Происхождение не указано</span>
         )}
