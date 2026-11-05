@@ -32,6 +32,8 @@ vi.mock('@/shared/api/contracts/knowledge', () => ({
   confirmKnowledgeCorrection: vi.fn(),
   rejectKnowledgeCorrection: vi.fn(),
   createKnowledgeCorrection: vi.fn(),
+  deleteKnowledgeCorrection: vi.fn(),
+  updateKnowledgeCorrection: vi.fn(),
 }));
 
 import { api } from '@/shared/lib/api';

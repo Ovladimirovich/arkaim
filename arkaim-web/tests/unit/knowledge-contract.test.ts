@@ -182,6 +182,36 @@ describe('create/reject/confirm correction contract', () => {
     expect(method).toBe('POST');
     expect(url).toBe('/knowledge/corrections/corr_1/reject');
   });
+
+  it('updates a PENDING correction via PATCH /knowledge/corrections/{id}', async () => {
+    const { apiCall } = await import('@/shared/api/client');
+    const { updateKnowledgeCorrection } = await import('@/shared/api/contracts/knowledge');
+    vi.mocked(apiCall).mockResolvedValue({} as never);
+
+    await updateKnowledgeCorrection({
+      correctionId: 'corr_1',
+      reason: 'updated reason',
+      evidenceIds: ['ev_1', 'ev_2'],
+    });
+
+    const [method, url, opts] = vi.mocked(apiCall).mock.calls[0] as [string, string, { body?: unknown }];
+    expect(method).toBe('PATCH');
+    expect(url).toBe('/knowledge/corrections/corr_1');
+    expect((opts.body as Record<string, unknown>).reason).toBe('updated reason');
+    expect((opts.body as Record<string, unknown>).evidence_ids).toEqual(['ev_1', 'ev_2']);
+  });
+
+  it('deletes a PENDING correction via DELETE /knowledge/corrections/{id}', async () => {
+    const { apiCall } = await import('@/shared/api/client');
+    const { deleteKnowledgeCorrection } = await import('@/shared/api/contracts/knowledge');
+    vi.mocked(apiCall).mockResolvedValue({ id: 'corr_1', deleted: true });
+
+    await deleteKnowledgeCorrection('corr_1');
+
+    const [method, url] = vi.mocked(apiCall).mock.calls[0] as [string, string];
+    expect(method).toBe('DELETE');
+    expect(url).toBe('/knowledge/corrections/corr_1');
+  });
 });
 
 describe('getReasonings contract', () => {

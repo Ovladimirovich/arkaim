@@ -160,4 +160,63 @@ async def reject_correction(
         raise HTTPException(409, str(exc)) from exc
 
 
+@router.patch(
+    "/{correction_id}",
+    summary="Обновить PENDING-предложение об исправлении (без смены статуса)",
+    response_model=CorrectionRecord,
+)
+async def update_correction(
+    correction_id: str,
+    reason: Optional[str] = Body(None),
+    superseded_claim_ids: Optional[list[str]] = Body(None),
+    evidence_ids: Optional[list[str]] = Body(None),
+    temporal_reference_ids: Optional[list[str]] = Body(None),
+    affected_reasoning_ids: Optional[list[str]] = Body(None),
+    decision_by: Optional[str] = Body(None),
+    decided_at: Optional[str] = Body(None),
+    repo: CorrectionRepository = Depends(get_correction_repository),
+    _: None = Depends(require_role("editor", "admin")),
+) -> CorrectionRecord:
+    """PATCH: обновить PENDING-предложение без смены статуса.
+
+    Статусные переходы (PENDING→CONFIRMED/REJECTED) происходят только через
+    /confirm и /reject. Здесь — уточнение содержимого.
+    """
+    try:
+        return repo.update(
+            correction_id,
+            reason=reason,
+            superseded_claim_ids=superseded_claim_ids,
+            evidence_ids=evidence_ids,
+            temporal_reference_ids=temporal_reference_ids,
+            affected_reasoning_ids=affected_reasoning_ids,
+            decision_by=decision_by,
+            decided_at=decided_at,
+        )
+    except KeyError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
+
+
+@router.delete(
+    "/{correction_id}",
+    summary="Удалить PENDING-предложение об исправлении",
+    response_model=dict,
+)
+async def delete_correction(
+    correction_id: str,
+    repo: CorrectionRepository = Depends(get_correction_repository),
+    _: None = Depends(require_role("editor", "admin")),
+) -> dict:
+    """DELETE: отозвать PENDING-предложение. CONFIRMED/REJECTED (lineage) не удаляются."""
+    try:
+        repo.delete(correction_id)
+        return {"id": correction_id, "deleted": True}
+    except KeyError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
+
+
 __all__ = ["router", "get_correction_repository", "CorrectionStatus"]

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { KnowledgeCardView } from '@/shared/ui/KnowledgeCardView';
 import type { KnowledgeCard } from '@/shared/api/contracts/knowledge';
 import type { KnowledgeCorrection } from '@/shared/api/contracts/knowledge';
@@ -237,6 +237,64 @@ describe('KnowledgeCardView corrections', () => {
     expect(screen.getByText('до')).toBeInTheDocument();
     expect(screen.getByText('claim_old')).toBeInTheDocument();
     expect(screen.queryByText('после')).toBeNull();
+  });
+
+  it('показывает кнопку удаления для PENDING-исправлений с canDecide', () => {
+    const onDeleteCorrection = vi.fn().mockResolvedValue(undefined);
+    const corrections: KnowledgeCorrection[] = [
+      {
+        id: 'corr_del',
+        finding_id: 'finding_1',
+        status: 'PENDING',
+        subject_id: 'region_arkaim',
+        superseded_claim_ids: ['claim_1'],
+        replacement_claim_id: null,
+        evidence_ids: ['ev_1'],
+        temporal_reference_ids: [],
+        affected_reasoning_ids: [],
+        reason: 'Удаление неактуального предложения',
+        decision_by: null,
+        created_at: '2026-11-05T12:00:00Z',
+        decided_at: null,
+      },
+    ];
+    render(
+      <KnowledgeCardView
+        card={makeCard()}
+        corrections={corrections}
+        canDecide={true}
+        onDecideCorrection={async () => {}}
+        onDeleteCorrection={onDeleteCorrection}
+      />,
+    );
+
+    expect(screen.getByText('corr_del')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Удалить'));
+    expect(onDeleteCorrection).toHaveBeenCalledWith(corrections[0]);
+  });
+
+  it('не показывает кнопку удаления, если нет canDecide', () => {
+    const corrections: KnowledgeCorrection[] = [
+      {
+        id: 'corr_del2',
+        finding_id: 'finding_1',
+        status: 'PENDING',
+        subject_id: 'region_arkaim',
+        superseded_claim_ids: [],
+        replacement_claim_id: null,
+        evidence_ids: [],
+        temporal_reference_ids: [],
+        affected_reasoning_ids: [],
+        reason: 'Тестовое предложение',
+        decision_by: null,
+        created_at: '2026-11-05T12:00:00Z',
+        decided_at: null,
+      },
+    ];
+    render(<KnowledgeCardView card={makeCard()} corrections={corrections} canDecide={false} />);
+
+    expect(screen.getByText('corr_del2')).toBeInTheDocument();
+    expect(screen.queryByText('Удалить')).toBeNull();
   });
 
 });

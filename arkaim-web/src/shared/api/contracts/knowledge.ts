@@ -420,6 +420,37 @@ export function createKnowledgeCorrection(input: CreateKnowledgeCorrectionInput)
   });
 }
 
+/** Обновление PENDING-предложения без смены статуса (PATCH). */
+export interface UpdateKnowledgeCorrectionInput {
+  correctionId: string;
+  reason?: string;
+  supersededClaimIds?: string[];
+  evidenceIds?: string[];
+  temporalReferenceIds?: string[];
+  affectedReasoningIds?: string[];
+  decisionBy?: string;
+  decidedAt?: string;
+}
+
+export function updateKnowledgeCorrection(input: UpdateKnowledgeCorrectionInput): Promise<KnowledgeCorrection> {
+  return apiCall('PATCH', `/knowledge/corrections/${encodeURIComponent(input.correctionId)}`, {
+    body: {
+      reason: input.reason,
+      superseded_claim_ids: input.supersededClaimIds,
+      evidence_ids: input.evidenceIds,
+      temporal_reference_ids: input.temporalReferenceIds,
+      affected_reasoning_ids: input.affectedReasoningIds,
+      decision_by: input.decisionBy,
+      decided_at: input.decidedAt,
+    },
+  });
+}
+
+/** Удаление PENDING-предложения (DELETE). CONFIRMED/REJECTED-линейи не удаляются. */
+export function deleteKnowledgeCorrection(correctionId: string): Promise<{ id: string; deleted: boolean }> {
+  return apiCall('DELETE', `/knowledge/corrections/${encodeURIComponent(correctionId)}`);
+}
+
 // ── GET /knowledge/reasoning ────────────────────────────────────────
 //
 // M6 — детерминированный cross-source reasoning (DeterministicReasoner).

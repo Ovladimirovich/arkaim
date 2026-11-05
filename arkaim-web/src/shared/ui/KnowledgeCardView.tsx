@@ -404,9 +404,11 @@ export type KnowledgeCardViewProps = {
   corrections?: KnowledgeCorrection[];
   /** Решение по исправлению (confirm/reject) — контролируемое действие редактора. */
   onDecideCorrection?: (correction: KnowledgeCorrection, decision: 'confirm' | 'reject') => Promise<void>;
+  /** Удаление PENDING-предложения (без решения) — только editor/admin. */
+  onDeleteCorrection?: (correction: KnowledgeCorrection) => Promise<void>;
   /** Создание нового предложения об исправлении — только editor/admin. */
   onCreateCorrection?: () => void;
-  /** Решение доступно только editor/admin (backend require_role на confirm/reject/create). */
+  /** Решение доступно только editor/admin (backend require_role на confirm/reject/create/delete). */
   canDecide?: boolean;
 };
 
@@ -415,11 +417,13 @@ export type KnowledgeCardViewProps = {
 function CorrectionsSection({
   corrections,
   onDecideCorrection,
+  onDeleteCorrection,
   onCreateCorrection,
   canDecide,
 }: {
   corrections?: KnowledgeCorrection[];
   onDecideCorrection?: (correction: KnowledgeCorrection, decision: 'confirm' | 'reject') => Promise<void>;
+  onDeleteCorrection?: (correction: KnowledgeCorrection) => Promise<void>;
   onCreateCorrection?: () => void;
   canDecide?: boolean;
 }) {
@@ -519,6 +523,20 @@ function CorrectionsSection({
                 </button>
               </div>
             )}
+            {correction.status === 'PENDING' && canDecide && onDeleteCorrection && (
+              <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  onClick={() => void onDeleteCorrection(correction)}
+                  style={{
+                    border: '1px solid #fecaca', borderRadius: 8, background: '#fff', color: '#dc2626', cursor: 'pointer',
+                    padding: '5px 12px', fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 6,
+                  }}
+                >
+                  Удалить
+                </button>
+              </div>
+            )}
           </div>
         ))
       ) : (
@@ -535,7 +553,7 @@ function CorrectionsSection({
  * происхождение (provenance приходит из backend; фронтенд не присваивает
  * статусы и не разрешает противоречия). Пустые секции — «Нет данных».
  */
-export function KnowledgeCardView({ card, onOpenEntity, corrections, onDecideCorrection, onCreateCorrection, canDecide }: KnowledgeCardViewProps) {
+export function KnowledgeCardView({ card, onOpenEntity, corrections, onDecideCorrection, onDeleteCorrection, onCreateCorrection, canDecide }: KnowledgeCardViewProps) {
   const sources = Array.isArray(card.sources) ? card.sources : [];
   const primary = card.primary_entity;
   const suggestions = Array.isArray(card.search_suggestions) ? card.search_suggestions : [];
@@ -601,6 +619,7 @@ export function KnowledgeCardView({ card, onOpenEntity, corrections, onDecideCor
           <CorrectionsSection
             corrections={corrections}
             onDecideCorrection={onDecideCorrection}
+            onDeleteCorrection={onDeleteCorrection}
             onCreateCorrection={onCreateCorrection}
             canDecide={canDecide}
           />

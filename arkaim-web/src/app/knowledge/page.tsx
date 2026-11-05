@@ -6,7 +6,7 @@ import { useAuth } from '@/app/providers';
 import { ProtectedRoute } from '@/shared/lib/guards';
 import { KnowledgeTraceCard } from '@/shared/ui/KnowledgeTraceCard';
 import { KnowledgeCardView } from '@/shared/ui/KnowledgeCardView';
-import { getKnowledgeTrace, getKnowledgeCard, getKnowledgeCorrections, confirmKnowledgeCorrection, rejectKnowledgeCorrection, createKnowledgeCorrection, type KnowledgeTrace, type KnowledgeCard, type KnowledgeCorrection } from '@/shared/api/contracts/knowledge';
+import { getKnowledgeTrace, getKnowledgeCard, getKnowledgeCorrections, confirmKnowledgeCorrection, rejectKnowledgeCorrection, createKnowledgeCorrection, deleteKnowledgeCorrection, type KnowledgeTrace, type KnowledgeCard, type KnowledgeCorrection } from '@/shared/api/contracts/knowledge';
 import { CreateCorrectionModal } from '@/shared/ui/CreateCorrectionModal';
 import { LCard, LInput, LButton, LSpace, LSpin, LEmpty, LTable, LTag, LTabs, toast } from '@/shared/ui/light';
 import { SearchOutlined, BookOutlined, EyeOutlined, ClockCircleOutlined, FileTextOutlined } from '@ant-design/icons';
@@ -155,6 +155,18 @@ function KnowledgeSearchContent() {
       await handleLoadCorrections(values.subjectId);
     } catch {
       toast.error('Не удалось создать исправление');
+    }
+  };
+
+  const handleDeleteCorrection = async (correction: KnowledgeCorrection) => {
+    const confirmed = window.confirm('Удалить это PENDING-предложение об исправлении? Решение не будет зафиксировано.');
+    if (!confirmed) return;
+    try {
+      await deleteKnowledgeCorrection(correction.id);
+      toast.success('Исправление удалено');
+      await handleLoadCorrections(selectedEntity?.entity_id ?? card?.metadata?.entity_id ?? '');
+    } catch {
+      toast.error('Не удалось удалить исправление');
     }
   };
 
@@ -313,6 +325,7 @@ function KnowledgeSearchContent() {
                     onOpenEntity={handleOpenEntity}
                     corrections={corrections}
                     onDecideCorrection={handleDecideCorrection}
+                    onDeleteCorrection={handleDeleteCorrection}
                     canDecide={canDecide}
                     onCreateCorrection={() => setShowCreateCorrection(true)}
                   />
