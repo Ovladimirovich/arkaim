@@ -320,6 +320,49 @@ export function getKnowledgeCard(entityId: string): Promise<KnowledgeCard> {
   return apiCall('GET', `/knowledge/cards/${encodeURIComponent(entityId)}`);
 }
 
+// ── GET /knowledge/corrections ───────────────────────────────────────
+//
+// M7 — публичный API CorrectionRepository (runtime/core/routes/corrections.py).
+// Предложения исправлений приходят из находок M10; статус PENDING — решение
+// принимает человек (мутация WorldModel — только менеджер M10).
+
+/** Статусы предложения исправления (core/CORE/schemas/correction.py::CorrectionStatus). */
+export type KnowledgeCorrectionStatus = 'PENDING' | 'CONFIRMED' | 'REJECTED';
+
+/** CorrectionRecord — одна линия исправления (M7). */
+export interface KnowledgeCorrection {
+  id: string;
+  finding_id: string;
+  status: KnowledgeCorrectionStatus;
+  subject_id: string;
+  superseded_claim_ids: string[];
+  replacement_claim_id: string | null;
+  evidence_ids: string[];
+  temporal_reference_ids: string[];
+  affected_reasoning_ids: string[];
+  reason: string;
+  decision_by: string | null;
+  created_at: string;
+  decided_at: string | null;
+}
+
+export interface KnowledgeCorrectionQuery {
+  status?: string;
+  subject_id?: string;
+}
+
+export function getKnowledgeCorrections(query?: KnowledgeCorrectionQuery): Promise<KnowledgeCorrection[]> {
+  const params = new URLSearchParams();
+  if (query?.status) params.set('status', query.status);
+  if (query?.subject_id) params.set('subject_id', query.subject_id);
+  const qs = params.toString();
+  return apiCall('GET', `/knowledge/corrections${qs ? `?${qs}` : ''}`);
+}
+
+export function getKnowledgeCorrection(correctionId: string): Promise<KnowledgeCorrection> {
+  return apiCall('GET', `/knowledge/corrections/${encodeURIComponent(correctionId)}`);
+}
+
 // ── GET /book/knowledge/autocomplete ─────────────────────────
 
 // Backend returns data as array of tuples: [text, type, score]

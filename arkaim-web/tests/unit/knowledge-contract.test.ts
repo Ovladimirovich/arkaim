@@ -77,3 +77,47 @@ describe('getKnowledgeCard contract', () => {
     expect(url).toContain(encodeURIComponent('archaeology:синташта/юг'));
   });
 });
+
+describe('getKnowledgeCorrections contract', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('requests the corrections list endpoint directly', async () => {
+    const { apiCall } = await import('@/shared/api/client');
+    const { getKnowledgeCorrections } = await import('@/shared/api/contracts/knowledge');
+    vi.mocked(apiCall).mockResolvedValue([] as never);
+
+    await getKnowledgeCorrections();
+
+    expect(apiCall).toHaveBeenCalledTimes(1);
+    const [method, url] = vi.mocked(apiCall).mock.calls[0] as [string, string];
+    expect(method).toBe('GET');
+    expect(url).toBe('/knowledge/corrections');
+  });
+
+  it('passes status and subject_id filters as query params', async () => {
+    const { apiCall } = await import('@/shared/api/client');
+    const { getKnowledgeCorrections } = await import('@/shared/api/contracts/knowledge');
+    vi.mocked(apiCall).mockResolvedValue([] as never);
+
+    await getKnowledgeCorrections({ status: 'PENDING', subject_id: 'region_arkaim' });
+
+    const [, url] = vi.mocked(apiCall).mock.calls[0] as [string, string];
+    expect(url).toContain('/knowledge/corrections?');
+    expect(url).toContain('status=PENDING');
+    expect(url).toContain('subject_id=region_arkaim');
+  });
+
+  it('requests a single correction by id', async () => {
+    const { apiCall } = await import('@/shared/api/client');
+    const { getKnowledgeCorrection } = await import('@/shared/api/contracts/knowledge');
+    vi.mocked(apiCall).mockResolvedValue({} as never);
+
+    await getKnowledgeCorrection('corr_1');
+
+    const [method, url] = vi.mocked(apiCall).mock.calls[0] as [string, string];
+    expect(method).toBe('GET');
+    expect(url).toBe('/knowledge/corrections/corr_1');
+  });
+});
