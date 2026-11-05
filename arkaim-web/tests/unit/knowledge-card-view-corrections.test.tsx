@@ -297,4 +297,114 @@ describe('KnowledgeCardView corrections', () => {
     expect(screen.queryByText('Удалить')).toBeNull();
   });
 
+  it('показывает кнопку «Редактировать» для PENDING-исправлений с canDecide и onEditCorrection', () => {
+    const onEditCorrection = vi.fn();
+    const corrections: KnowledgeCorrection[] = [
+      {
+        id: 'corr_edit',
+        finding_id: 'finding_1',
+        status: 'PENDING',
+        subject_id: 'region_arkaim',
+        superseded_claim_ids: ['claim_old_1'],
+        replacement_claim_id: null,
+        evidence_ids: ['ev_1'],
+        temporal_reference_ids: [],
+        affected_reasoning_ids: ['reasoning_1'],
+        reason: 'Требуется уточнение',
+        decision_by: null,
+        created_at: '2026-11-05T12:00:00Z',
+        decided_at: null,
+      },
+    ];
+    render(
+      <KnowledgeCardView
+        card={makeCard()}
+        corrections={corrections}
+        canDecide={true}
+        onDecideCorrection={async () => {}}
+        onEditCorrection={onEditCorrection}
+      />,
+    );
+
+    expect(screen.getByText('corr_edit')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Редактировать'));
+    expect(onEditCorrection).toHaveBeenCalledWith(corrections[0]);
+  });
+
+  it('не показывает кнопку «Редактировать» без canDecide', () => {
+    const corrections: KnowledgeCorrection[] = [
+      {
+        id: 'corr_edit2',
+        finding_id: 'finding_1',
+        status: 'PENDING',
+        subject_id: 'region_arkaim',
+        superseded_claim_ids: [],
+        replacement_claim_id: null,
+        evidence_ids: [],
+        temporal_reference_ids: [],
+        affected_reasoning_ids: [],
+        reason: 'Предложение',
+        decision_by: null,
+        created_at: '2026-11-05T12:00:00Z',
+        decided_at: null,
+      },
+    ];
+    render(<KnowledgeCardView card={makeCard()} corrections={corrections} canDecide={false} />);
+
+    expect(screen.getByText('corr_edit2')).toBeInTheDocument();
+    expect(screen.queryByText('Редактировать')).toBeNull();
+  });
+
+  it('не показывает кнопки решения/удаления/редактирования для CONFIRMED и REJECTED', () => {
+    const corrections: KnowledgeCorrection[] = [
+      {
+        id: 'corr_conf',
+        finding_id: 'finding_1',
+        status: 'CONFIRMED',
+        subject_id: 'region_arkaim',
+        superseded_claim_ids: ['claim_old'],
+        replacement_claim_id: 'claim_new',
+        evidence_ids: ['ev_1'],
+        temporal_reference_ids: [],
+        affected_reasoning_ids: [],
+        reason: 'Подтверждено',
+        decision_by: 'editor_1',
+        created_at: '2026-11-05T12:00:00Z',
+        decided_at: '2026-11-05T13:00:00Z',
+      },
+      {
+        id: 'corr_rej',
+        finding_id: 'finding_1',
+        status: 'REJECTED',
+        subject_id: 'region_arkaim',
+        superseded_claim_ids: [],
+        replacement_claim_id: null,
+        evidence_ids: [],
+        temporal_reference_ids: [],
+        affected_reasoning_ids: [],
+        reason: 'Отклонено',
+        decision_by: 'editor_1',
+        created_at: '2026-11-05T12:00:00Z',
+        decided_at: '2026-11-05T13:00:00Z',
+      },
+    ];
+    render(
+      <KnowledgeCardView
+        card={makeCard()}
+        corrections={corrections}
+        canDecide={true}
+        onDecideCorrection={async () => {}}
+        onEditCorrection={vi.fn()}
+        onDeleteCorrection={async () => {}}
+      />,
+    );
+
+    expect(screen.getByText('corr_conf')).toBeInTheDocument();
+    expect(screen.getByText('corr_rej')).toBeInTheDocument();
+    expect(screen.queryByText('Подтвердить исправление')).toBeNull();
+    expect(screen.queryByText('Отклонить исправление')).toBeNull();
+    expect(screen.queryByText('Удалить')).toBeNull();
+    expect(screen.queryByText('Редактировать')).toBeNull();
+  });
+
 });

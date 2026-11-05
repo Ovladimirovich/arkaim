@@ -108,13 +108,12 @@ class CorrectionRepository:
         evidence_ids: list[str] | None = None,
         temporal_reference_ids: list[str] | None = None,
         affected_reasoning_ids: list[str] | None = None,
-        decision_by: str | None = None,
-        decided_at: str | None = None,
     ) -> CorrectionRecord:
         """Обновить PENDING-коррекцию без смены статуса (PATCH-семантика).
 
         Запрещено: смена статуса здесь — только через confirm/reject.
-        Позволено: уточнение reason, evidence, affected_reasoning и т.д.
+        Запрещено: установка decision_by/decided_at — это метаданные принятого решения,
+        а PENDING означает, что решение ещё не принято.
         """
         record = self.get(correction_id)
         if record is None:
@@ -133,10 +132,6 @@ class CorrectionRepository:
             updates["temporal_reference_ids"] = temporal_reference_ids
         if affected_reasoning_ids is not None:
             updates["affected_reasoning_ids"] = affected_reasoning_ids
-        if decision_by is not None:
-            updates["decision_by"] = decision_by
-        if decided_at is not None:
-            updates["decided_at"] = decided_at
 
         if not updates:
             return record

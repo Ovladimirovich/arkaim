@@ -428,8 +428,6 @@ export interface UpdateKnowledgeCorrectionInput {
   evidenceIds?: string[];
   temporalReferenceIds?: string[];
   affectedReasoningIds?: string[];
-  decisionBy?: string;
-  decidedAt?: string;
 }
 
 export function updateKnowledgeCorrection(input: UpdateKnowledgeCorrectionInput): Promise<KnowledgeCorrection> {
@@ -440,8 +438,6 @@ export function updateKnowledgeCorrection(input: UpdateKnowledgeCorrectionInput)
       evidence_ids: input.evidenceIds,
       temporal_reference_ids: input.temporalReferenceIds,
       affected_reasoning_ids: input.affectedReasoningIds,
-      decision_by: input.decisionBy,
-      decided_at: input.decidedAt,
     },
   });
 }

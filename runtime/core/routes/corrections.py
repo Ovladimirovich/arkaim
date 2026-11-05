@@ -172,8 +172,6 @@ async def update_correction(
     evidence_ids: Optional[list[str]] = Body(None),
     temporal_reference_ids: Optional[list[str]] = Body(None),
     affected_reasoning_ids: Optional[list[str]] = Body(None),
-    decision_by: Optional[str] = Body(None),
-    decided_at: Optional[str] = Body(None),
     repo: CorrectionRepository = Depends(get_correction_repository),
     _: None = Depends(require_role("editor", "admin")),
 ) -> CorrectionRecord:
@@ -181,6 +179,8 @@ async def update_correction(
 
     Статусные переходы (PENDING→CONFIRMED/REJECTED) происходят только через
     /confirm и /reject. Здесь — уточнение содержимого.
+    decision_by/decided_at не обновляются: это метаданные принятого решения,
+    а PENDING означает, что решение ещё не принято.
     """
     try:
         return repo.update(
@@ -190,8 +190,6 @@ async def update_correction(
             evidence_ids=evidence_ids,
             temporal_reference_ids=temporal_reference_ids,
             affected_reasoning_ids=affected_reasoning_ids,
-            decision_by=decision_by,
-            decided_at=decided_at,
         )
     except KeyError as exc:
         raise HTTPException(404, str(exc)) from exc

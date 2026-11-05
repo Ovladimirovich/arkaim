@@ -6,8 +6,9 @@ import { useAuth } from '@/app/providers';
 import { ProtectedRoute } from '@/shared/lib/guards';
 import { KnowledgeTraceCard } from '@/shared/ui/KnowledgeTraceCard';
 import { KnowledgeCardView } from '@/shared/ui/KnowledgeCardView';
-import { getKnowledgeTrace, getKnowledgeCard, getKnowledgeCorrections, confirmKnowledgeCorrection, rejectKnowledgeCorrection, createKnowledgeCorrection, deleteKnowledgeCorrection, type KnowledgeTrace, type KnowledgeCard, type KnowledgeCorrection } from '@/shared/api/contracts/knowledge';
+import { getKnowledgeTrace, getKnowledgeCard, getKnowledgeCorrections, confirmKnowledgeCorrection, rejectKnowledgeCorrection, createKnowledgeCorrection, deleteKnowledgeCorrection, updateKnowledgeCorrection, type KnowledgeTrace, type KnowledgeCard, type KnowledgeCorrection } from '@/shared/api/contracts/knowledge';
 import { CreateCorrectionModal } from '@/shared/ui/CreateCorrectionModal';
+import { EditCorrectionModal } from '@/shared/ui/EditCorrectionModal';
 import { LCard, LInput, LButton, LSpace, LSpin, LEmpty, LTable, LTag, LTabs, toast } from '@/shared/ui/light';
 import { SearchOutlined, BookOutlined, EyeOutlined, ClockCircleOutlined, FileTextOutlined } from '@ant-design/icons';
 import { StateView } from '@/shared/ui/StateView';
@@ -55,6 +56,7 @@ function KnowledgeSearchContent() {
   const [corrections, setCorrections] = useState<KnowledgeCorrection[]>([]);
 
   const [showCreateCorrection, setShowCreateCorrection] = useState(false);
+  const [editingCorrection, setEditingCorrection] = useState<KnowledgeCorrection | null>(null);
 
   const [activeTab, setActiveTab] = useState<'card' | 'trace'>('card');
 
@@ -167,6 +169,35 @@ function KnowledgeSearchContent() {
       await handleLoadCorrections(selectedEntity?.entity_id ?? card?.metadata?.entity_id ?? '');
     } catch {
       toast.error('Не удалось удалить исправление');
+    }
+  };
+
+  const handleEditCorrection = (correction: KnowledgeCorrection) => {
+    setEditingCorrection(correction);
+  };
+
+  const handleUpdateCorrection = async (values: {
+    reason: string;
+    evidenceIds: string[];
+    affectedReasoningIds: string[];
+    supersededClaimIds: string[];
+    temporalReferenceIds: string[];
+  }) => {
+    if (!editingCorrection) return;
+    try {
+      await updateKnowledgeCorrection({
+        correctionId: editingCorrection.id,
+        reason: values.reason,
+        evidenceIds: values.evidenceIds,
+        affectedReasoningIds: values.affectedReasoningIds,
+        supersededClaimIds: values.supersededClaimIds,
+        temporalReferenceIds: values.temporalReferenceIds,
+      });
+      toast.success('Исправление обновлено');
+      setEditingCorrection(null);
+      await handleLoadCorrections(selectedEntity?.entity_id ?? card?.metadata?.entity_id ?? '');
+    } catch {
+      toast.error('Не удалось обновить исправление');
     }
   };
 
@@ -326,6 +357,7 @@ function KnowledgeSearchContent() {
                     corrections={corrections}
                     onDecideCorrection={handleDecideCorrection}
                     onDeleteCorrection={handleDeleteCorrection}
+                    onEditCorrection={handleEditCorrection}
                     canDecide={canDecide}
                     onCreateCorrection={() => setShowCreateCorrection(true)}
                   />
@@ -360,6 +392,15 @@ function KnowledgeSearchContent() {
           subjectId={selectedEntity.entity_id}
           onClose={() => setShowCreateCorrection(false)}
           onSubmit={handleCreateCorrection}
+        />
+      )}
+
+      {editingCorrection && (
+        <EditCorrectionModal
+          open={!!editingCorrection}
+          correction={editingCorrection}
+          onClose={() => setEditingCorrection(null)}
+          onSubmit={handleUpdateCorrection}
         />
       )}
     </div>

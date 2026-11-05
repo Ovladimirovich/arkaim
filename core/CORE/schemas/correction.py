@@ -43,6 +43,10 @@ class CorrectionRecord(BaseModel):
         if self.status is CorrectionStatus.PENDING:
             if self.replacement_claim_id:
                 raise ValueError("pending correction cannot claim replacement claim")
+            # PENDING — решение не принято: метаданные решения отсутствуют.
+            # Это предотвращает ложное впечатление «решение принято, но не зафиксировано».
+            if self.decision_by or self.decided_at:
+                raise ValueError("pending correction must not have decision metadata")
         elif self.status is CorrectionStatus.CONFIRMED:
             if not self.replacement_claim_id or not self.decision_by or not self.decided_at:
                 raise ValueError("confirmed correction requires replacement, decision owner and timestamp")
