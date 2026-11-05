@@ -137,7 +137,7 @@ describe('Knowledge page', () => {
     // Карточка — вкладка по умолчанию: утверждение и провенанс видны сразу.
     await waitFor(() => expect(mockGetKnowledgeCard).toHaveBeenCalledWith('region_arkaim'));
     await waitFor(() => expect(screen.getByText('Аркаим упоминается в книге')).toBeInTheDocument());
-    expect(screen.getByText('Канон автора')).toBeInTheDocument();
+    expect(screen.getAllByText('Канон автора').length).toBeGreaterThan(0);
     expect(screen.getByText('HISTORICAL')).toBeInTheDocument();
     // Трассировка загружается параллельно, но остаётся на своей вкладке.
     expect(mockGetKnowledgeTrace).toHaveBeenCalledWith('region_arkaim');

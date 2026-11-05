@@ -9,7 +9,7 @@ import type {
   KnowledgeCardSource,
   KnowledgeCardClaim,
 } from '@/shared/api/contracts/knowledge';
-import { levelColor, confColor, isWarningLevel } from '@/shared/ui/provenance';
+import { levelColor, confColor, isWarningLevel, evidenceStatusFromSourceLevel } from '@/shared/ui/provenance';
 
 // ── Человеческие подписи классификаций backend ────────────────────────────
 // Источники: ProvenanceCategory (narrative_engine/source_levels.py).
@@ -84,11 +84,27 @@ function LevelBadge({ level, confidence }: { level?: string | null; confidence?:
 
 function ClaimRow({ claim }: { claim: KnowledgeCardClaim }) {
   const prov = claim.provenance;
+  const evidenceStatus = evidenceStatusFromSourceLevel(prov?.source_level);
   return (
     <div style={{ padding: '8px 0', borderBottom: '1px dashed #eef2f7' }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
         <span style={{ fontSize: 13, lineHeight: 1.6, flex: 1 }}>{claim.text}</span>
-        <LevelBadge level={prov?.source_level} confidence={prov?.confidence} />
+        <span style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+          <LevelBadge level={prov?.source_level} confidence={prov?.confidence} />
+          {evidenceStatus && (
+            <LTag
+              title={`Статус доказательства: ${evidenceStatus.label}`}
+              style={{
+                margin: 0, fontSize: 10,
+                background: evidenceStatus.warning ? 'rgba(251,146,60,0.13)' : 'rgba(74,222,128,0.13)',
+                color: evidenceStatus.warning ? '#fb923c' : '#4ade80',
+                borderColor: evidenceStatus.warning ? 'rgba(251,146,60,0.27)' : 'rgba(74,222,128,0.27)',
+              }}
+            >
+              {evidenceStatus.warning ? '⚠ ' : ''}{evidenceStatus.label}
+            </LTag>
+          )}
+        </span>
       </div>
       <div style={{ fontSize: 11, color: '#94a3b8', marginTop: 4, display: 'flex', gap: 10, flexWrap: 'wrap' }}>
         {prov?.source_title && <span>Источник: {prov.source_title}</span>}
@@ -144,6 +160,76 @@ function SourceSection({ source, entityId }: { source: KnowledgeCardSource; enti
         </div>
       ) : (
         <div style={{ fontSize: 12, color: '#999', marginTop: 6 }}>Нет данных</div>
+      )}
+    </div>
+  );
+}
+
+// ── Обоснованность ─────────────────────────────────────────────────────────
+
+function ConfidenceSection({ card }: { card: KnowledgeCard }) {
+  const sources = Array.isArray(card.sources) ? card.sources : [];
+  const contradictions = Array.isArray(card.contradictions) ? card.contradictions : [];
+
+  const assessedSources = sources
+    .map((source) => ({ source, claims: Array.isArray(source.claims) ? source.claims : [] }))
+    .filter((entry) => entry.claims.length > 0);
+
+  const contested = contradictions.length > 0;
+
+  return (
+    <div style={{ display: 'grid', gap: 12 }}>
+      <div>
+        <p style={{ margin: '0 0 6px' }}><strong>Обоснованность</strong></p>
+        {contested ? (
+          <div style={{ fontSize: 12, color: '#b45309' }}>
+            ⚠ Оспаривается: есть неразрешённые противоречия ({contradictions.length}).
+            Отдельные утверждения могут оставаться подтверждёнными.
+          </div>
+        ) : (
+          <div style={{ fontSize: 12, color: '#16a34a' }}>Конфликтов не зафиксировано.</div>
+        )}
+      </div>
+
+      {assessedSources.length > 0 ? (
+        assessedSources.map(({ source, claims }) => {
+          const confirmed = claims.filter(
+            (c) => c.provenance != null && evidenceStatusFromSourceLevel(c.provenance.source_level)?.status === 'CONFIRMED',
+          ).length;
+          const hypotheses = claims.filter(
+            (c) => c.provenance != null && evidenceStatusFromSourceLevel(c.provenance.source_level)?.status === 'HYPOTHESIS',
+          ).length;
+          const insufficient = claims.filter((c) => {
+            const status = c.provenance != null ? evidenceStatusFromSourceLevel(c.provenance.source_level) : null;
+            return status == null;
+          }).length;
+          return (
+            <div key={source.source_name} style={{ border: '1px solid #eef2f7', borderRadius: 10, padding: 12, background: '#fbfdff' }}>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                <strong style={{ fontSize: 14 }}>{sourceLabel(source.source_name)}</strong>
+                <LTag style={{ margin: 0, fontSize: 10 }}>{categoryLabel(source.provenance_category)}</LTag>
+                <span style={{ fontSize: 11, color: '#94a3b8' }}>утверждений: {source.claim_count}</span>
+                {confirmed > 0 && (
+                  <LTag style={{ margin: 0, fontSize: 10, background: 'rgba(74,222,128,0.13)', color: '#4ade80', borderColor: 'rgba(74,222,128,0.27)' }}>
+                    Подтверждено: {confirmed}
+                  </LTag>
+                )}
+                {hypotheses > 0 && (
+                  <LTag style={{ margin: 0, fontSize: 10, background: 'rgba(248,113,113,0.13)', color: '#f87171', borderColor: 'rgba(248,113,113,0.27)' }}>
+                    Гипотеза: {hypotheses}
+                  </LTag>
+                )}
+                {insufficient > 0 && (
+                  <LTag style={{ margin: 0, fontSize: 10, background: 'rgba(148,163,184,0.13)', color: '#94a3b8', borderColor: 'rgba(148,163,184,0.27)' }}>
+                    Недостаточно данных: {insufficient}
+                  </LTag>
+                )}
+              </div>
+            </div>
+          );
+        })
+      ) : (
+        <div style={{ fontSize: 12, color: '#999' }}>Нет данных</div>
       )}
     </div>
   );
@@ -331,6 +417,9 @@ export function KnowledgeCardView({ card, onOpenEntity }: KnowledgeCardViewProps
               <div style={{ fontSize: 12, color: '#999' }}>Нет данных</div>
             )}
           </div>
+
+          {/* Обоснованность: статусы утверждений и учёт конфликтов */}
+          <ConfidenceSection card={card} />
 
           {/* Связи, переходы, неопределённость */}
           <RelationsSection card={card} onOpenEntity={onOpenEntity} />

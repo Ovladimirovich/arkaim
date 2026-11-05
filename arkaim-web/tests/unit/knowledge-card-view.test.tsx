@@ -81,7 +81,8 @@ describe('KnowledgeCardView', () => {
     // Утверждение видно
     expect(screen.getByText('Аркаим — древнее городище')).toBeInTheDocument();
     // Классификация источника — человекочитаемая подпись backend-категории
-    expect(screen.getByText('Канон автора')).toBeInTheDocument();
+    // (дублируется в секции источников и блоке обоснованности — проверяем наличие)
+    expect(screen.getAllByText('Канон автора').length).toBeGreaterThan(0);
     // Уровни источников из backend отображаются как есть
     expect(screen.getByText('CANON')).toBeInTheDocument();
     expect(screen.getByText('HISTORICAL')).toBeInTheDocument();
@@ -158,6 +159,40 @@ describe('KnowledgeCardView', () => {
 
     expect(screen.getByText('Утверждение без provenance')).toBeInTheDocument();
     expect(screen.getByText('Происхождение не указано')).toBeInTheDocument();
+  });
+
+  it('показывает статус доказательства утверждения: CANON → «Подтверждено», HYPOTHESIS → «Гипотеза»', () => {
+    const card = makeCard();
+    card.sources = [
+      { source_name: 'book', provenance_category: 'AUTHOR_CANON', claim_count: 1, claims: [{ text: 'Утверждение канон', provenance: { source_level: 'CANON', confidence: 1.0 } }] },
+      { source_name: 'archaeology', provenance_category: 'HYPOTHESIS', claim_count: 1, claims: [{ text: 'Гипотеза о дате', provenance: { source_level: 'HYPOTHESIS', confidence: 0.4 } }] },
+    ];
+    render(<KnowledgeCardView card={card} />);
+
+    expect(screen.getByText('Подтверждено')).toBeInTheDocument();
+    expect(screen.getByText('⚠ Гипотеза')).toBeInTheDocument();
+  });
+
+  it('блок «Обоснованность» показывает подтверждённые и гипотетические утверждения по источникам', () => {
+    const card = makeCard();
+    card.sources = [
+      { source_name: 'book', provenance_category: 'AUTHOR_CANON', claim_count: 2, claims: [
+        { text: 'Аркаим — древнее городище', provenance: { source_level: 'CANON', confidence: 1.0 } },
+        { text: 'Городище датируется ~4000 до н.э.', provenance: { source_level: 'SYSTEM_INTERPRETATION', confidence: 0.6 } },
+      ] },
+      { source_name: 'archaeology', provenance_category: 'HYPOTHESIS', claim_count: 1, claims: [{ text: 'Гипотеза о дате', provenance: { source_level: 'HYPOTHESIS', confidence: 0.4 } }] },
+    ];
+    render(<KnowledgeCardView card={card} />);
+
+    expect(screen.getByText('Обоснованность')).toBeInTheDocument();
+    expect(screen.getByText(/Подтверждено: 1/)).toBeInTheDocument();
+    expect(screen.getByText(/Гипотеза: 1/)).toBeInTheDocument();
+  });
+
+  it('блок «Обоснованность» помечает оспаривание при наличии противоречий', () => {
+    render(<KnowledgeCardView card={makeCard({ contradictions: [{ conflict_id: 'rel_1', description: 'Археологи и писатели дают разные даты' }] })} />);
+
+    expect(screen.getByText(/Оспаривается/)).toBeInTheDocument();
   });
 
   it('показывает ограничения утверждения из backend (notes), не скрывая их', () => {
