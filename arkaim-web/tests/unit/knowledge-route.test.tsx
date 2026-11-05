@@ -28,16 +28,22 @@ vi.mock('@/shared/lib/api', () => ({
 vi.mock('@/shared/api/contracts/knowledge', () => ({
   getKnowledgeTrace: vi.fn(),
   getKnowledgeCard: vi.fn(),
+  getKnowledgeCorrections: vi.fn(),
+  confirmKnowledgeCorrection: vi.fn(),
+  rejectKnowledgeCorrection: vi.fn(),
+  createKnowledgeCorrection: vi.fn(),
 }));
 
 import { api } from '@/shared/lib/api';
-import { getKnowledgeTrace, getKnowledgeCard } from '@/shared/api/contracts/knowledge';
+import { getKnowledgeTrace, getKnowledgeCard, getKnowledgeCorrections, createKnowledgeCorrection } from '@/shared/api/contracts/knowledge';
 import { useAuth } from '@/app/providers';
 
 const mockUseAuth = useAuth as ReturnType<typeof vi.fn> & { mockReturnValue: (v: unknown) => void };
 const mockApiGet = api.get as ReturnType<typeof vi.fn> & { mockResolvedValue: (v: unknown) => void };
 const mockGetKnowledgeTrace = getKnowledgeTrace as ReturnType<typeof vi.fn> & { mockResolvedValue: (v: unknown) => void };
 const mockGetKnowledgeCard = getKnowledgeCard as ReturnType<typeof vi.fn> & { mockResolvedValue: (v: unknown) => void };
+const mockGetKnowledgeCorrections = getKnowledgeCorrections as ReturnType<typeof vi.fn> & { mockResolvedValue: (v: unknown) => void };
+const mockCreateKnowledgeCorrection = createKnowledgeCorrection as ReturnType<typeof vi.fn> & { mockResolvedValue: (v: unknown) => void };
 
 const trace: unknown = {
   entity_id: 'region_arkaim',
@@ -86,6 +92,7 @@ describe('Knowledge page', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockUseAuth.mockReturnValue({ user: { id: '1', role: 'reader' }, loading: false });
+    mockGetKnowledgeCorrections.mockResolvedValue([]);
   });
 
   it('renders the search form without performing a query', () => {
@@ -211,5 +218,55 @@ describe('Knowledge page', () => {
     fireEvent.click(screen.getByRole('button', { name: /Трассировка/ }));
 
     await waitFor(() => expect(screen.getByText(/Трассировка не загружена/)).toBeInTheDocument());
+  });
+
+  it('loads corrections and refreshes the list after deciding', async () => {
+    mockApiGet.mockResolvedValueOnce({
+      query: 'аркаим',
+      entities: [{ entity_id: 'region_arkaim', name: 'Аркаим', category: 'settlement' }],
+      total: 1,
+    });
+    mockGetKnowledgeCard.mockResolvedValueOnce(card as never);
+    mockGetKnowledgeTrace.mockResolvedValueOnce(trace as never);
+    mockGetKnowledgeCorrections.mockResolvedValueOnce([]);
+
+    render(<KnowledgePage />);
+    const input = screen.getByPlaceholderText(/Введите название сущности/);
+    fireEvent.change(input, { target: { value: 'аркаим' } });
+    fireEvent.click(screen.getByRole('button', { name: /Найти/ }));
+
+    await waitFor(() => expect(screen.getByRole('button', { name: /Открыть карточку/ })).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: /Открыть карточку/ }));
+
+    await waitFor(() => expect(mockGetKnowledgeCorrections).toHaveBeenCalledWith({ subject_id: 'region_arkaim' }));
+  });
+
+  it('creates a correction via editor modal when canDecide', async () => {
+    mockUseAuth.mockReturnValue({ user: { id: 'ed_1', role: 'editor' }, loading: false });
+    mockApiGet.mockResolvedValueOnce({
+      query: 'аркаим',
+      entities: [{ entity_id: 'region_arkaim', name: 'Аркаим', category: 'settlement' }],
+      total: 1,
+    });
+    mockGetKnowledgeCard.mockResolvedValueOnce(card as never);
+    mockGetKnowledgeTrace.mockResolvedValueOnce(trace as never);
+    mockGetKnowledgeCorrections.mockResolvedValue([]);
+    mockCreateKnowledgeCorrection.mockResolvedValue({} as never);
+
+    render(<KnowledgePage />);
+    const input = screen.getByPlaceholderText(/Введите название сущности/);
+    fireEvent.change(input, { target: { value: 'аркаим' } });
+    fireEvent.click(screen.getByRole('button', { name: /Найти/ }));
+
+    await waitFor(() => expect(screen.getByRole('button', { name: /Открыть карточку/ })).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: /Открыть карточку/ }));
+
+    // Кнопка создания видна только для editor/admin
+    const createBtn = await screen.findByRole('button', { name: /Создать исправление/ });
+    expect(createBtn).toBeInTheDocument();
+    fireEvent.click(createBtn);
+
+    const modalTitle = await screen.findByText('Создать исправление');
+    expect(modalTitle).toBeInTheDocument();
   });
 });

@@ -6,7 +6,8 @@ import { useAuth } from '@/app/providers';
 import { ProtectedRoute } from '@/shared/lib/guards';
 import { KnowledgeTraceCard } from '@/shared/ui/KnowledgeTraceCard';
 import { KnowledgeCardView } from '@/shared/ui/KnowledgeCardView';
-import { getKnowledgeTrace, getKnowledgeCard, getKnowledgeCorrections, confirmKnowledgeCorrection, rejectKnowledgeCorrection, type KnowledgeTrace, type KnowledgeCard, type KnowledgeCorrection } from '@/shared/api/contracts/knowledge';
+import { getKnowledgeTrace, getKnowledgeCard, getKnowledgeCorrections, confirmKnowledgeCorrection, rejectKnowledgeCorrection, createKnowledgeCorrection, type KnowledgeTrace, type KnowledgeCard, type KnowledgeCorrection } from '@/shared/api/contracts/knowledge';
+import { CreateCorrectionModal } from '@/shared/ui/CreateCorrectionModal';
 import { LCard, LInput, LButton, LSpace, LSpin, LEmpty, LTable, LTag, LTabs, toast } from '@/shared/ui/light';
 import { SearchOutlined, BookOutlined, EyeOutlined, ClockCircleOutlined, FileTextOutlined } from '@ant-design/icons';
 import { StateView } from '@/shared/ui/StateView';
@@ -52,6 +53,8 @@ function KnowledgeSearchContent() {
   const [cardError, setCardError] = useState<string | null>(null);
 
   const [corrections, setCorrections] = useState<KnowledgeCorrection[]>([]);
+
+  const [showCreateCorrection, setShowCreateCorrection] = useState(false);
 
   const [activeTab, setActiveTab] = useState<'card' | 'trace'>('card');
 
@@ -141,6 +144,17 @@ function KnowledgeSearchContent() {
       await handleLoadCorrections(selectedEntity?.entity_id ?? card?.metadata?.entity_id ?? '');
     } catch {
       toast.error('Не удалось сохранить решение об исправлении');
+    }
+  };
+
+  const handleCreateCorrection = async (values: { findingId: string; subjectId: string; reason: string }) => {
+    try {
+      await createKnowledgeCorrection(values);
+      toast.success('Исправление создано');
+      setShowCreateCorrection(false);
+      await handleLoadCorrections(values.subjectId);
+    } catch {
+      toast.error('Не удалось создать исправление');
     }
   };
 
@@ -300,6 +314,7 @@ function KnowledgeSearchContent() {
                     corrections={corrections}
                     onDecideCorrection={handleDecideCorrection}
                     canDecide={canDecide}
+                    onCreateCorrection={() => setShowCreateCorrection(true)}
                   />
                 ) : (
                   <StateView state="empty" title="Карточка знания не загружена" />
@@ -324,6 +339,15 @@ function KnowledgeSearchContent() {
             ]}
           />
         </>
+      )}
+
+      {showCreateCorrection && selectedEntity && (
+        <CreateCorrectionModal
+          open={showCreateCorrection}
+          subjectId={selectedEntity.entity_id}
+          onClose={() => setShowCreateCorrection(false)}
+          onSubmit={handleCreateCorrection}
+        />
       )}
     </div>
   );

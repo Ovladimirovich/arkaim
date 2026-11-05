@@ -122,9 +122,29 @@ describe('getKnowledgeCorrections contract', () => {
   });
 });
 
-describe('confirm/reject correction contract', () => {
+describe('create/reject/confirm correction contract', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  it('creates a new correction via POST /knowledge/corrections', async () => {
+    const { apiCall } = await import('@/shared/api/client');
+    const { createKnowledgeCorrection } = await import('@/shared/api/contracts/knowledge');
+    vi.mocked(apiCall).mockResolvedValue({} as never);
+
+    await createKnowledgeCorrection({
+      findingId: 'finding_1',
+      subjectId: 'region_arkaim',
+      reason: 'Даты не совпадают',
+      supersededClaimIds: ['claim_old'],
+    });
+
+    const [method, url, opts] = vi.mocked(apiCall).mock.calls[0] as [string, string, { body?: unknown }];
+    expect(method).toBe('POST');
+    expect(url).toBe('/knowledge/corrections');
+    expect((opts.body as Record<string, unknown>).finding_id).toBe('finding_1');
+    expect((opts.body as Record<string, unknown>).subject_id).toBe('region_arkaim');
+    expect((opts.body as Record<string, unknown>).reason).toBe('Даты не совпадают');
   });
 
   it('confirms a correction with required fields', async () => {

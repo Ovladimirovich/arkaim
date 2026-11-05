@@ -395,6 +395,31 @@ export function rejectKnowledgeCorrection(input: KnowledgeCorrectionDecisionInpu
   });
 }
 
+/** Создание нового исправления (PENDING-предложение, без замены claim — только M10 может подтвердить). */
+export interface CreateKnowledgeCorrectionInput {
+  findingId: string;
+  subjectId: string;
+  reason: string;
+  supersededClaimIds?: string[];
+  evidenceIds?: string[];
+  temporalReferenceIds?: string[];
+  affectedReasoningIds?: string[];
+}
+
+export function createKnowledgeCorrection(input: CreateKnowledgeCorrectionInput): Promise<KnowledgeCorrection> {
+  return apiCall('POST', '/knowledge/corrections', {
+    body: {
+      finding_id: input.findingId,
+      subject_id: input.subjectId,
+      reason: input.reason,
+      superseded_claim_ids: input.supersededClaimIds ?? [],
+      evidence_ids: input.evidenceIds ?? [],
+      temporal_reference_ids: input.temporalReferenceIds ?? [],
+      affected_reasoning_ids: input.affectedReasoningIds ?? [],
+    },
+  });
+}
+
 // ── GET /knowledge/reasoning ────────────────────────────────────────
 //
 // M6 — детерминированный cross-source reasoning (DeterministicReasoner).
