@@ -62,6 +62,10 @@ export const ENVELOPE_MAP: Record<string, Envelope> = {
   'GET /knowledge/cards/trace/{entity_id}': 'direct',
   'GET /knowledge/cards/search': 'direct',
   'GET /knowledge/cards/{entity_id}': 'direct',
+  'GET /knowledge/reasoning': 'direct',
+  'GET /knowledge/reasoning/{reasoning_id}': 'direct',
+  'GET /knowledge/corrections': 'direct',
+  'GET /knowledge/corrections/{correction_id}': 'direct',
   // ── temporal (F3; live-проверено шагом 0: все enveloped {ok, data, ...}) ──
   'GET /book/temporal/chain': 'enveloped',
   'GET /book/temporal/chains': 'enveloped',

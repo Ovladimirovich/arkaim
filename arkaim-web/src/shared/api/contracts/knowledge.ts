@@ -363,6 +363,52 @@ export function getKnowledgeCorrection(correctionId: string): Promise<KnowledgeC
   return apiCall('GET', `/knowledge/corrections/${encodeURIComponent(correctionId)}`);
 }
 
+// ── GET /knowledge/reasoning ────────────────────────────────────────
+//
+// M6 — детерминированный cross-source reasoning (DeterministicReasoner).
+// Сопоставление ≥2 различных source claims; результат не может стать CANON.
+
+/** Статусы производного вывода рассуждения (core/CORE/schemas/reasoning.py::ReasoningStatus). */
+export type ReasoningStatusValue = 'RESOLVED' | 'REJECTED' | 'HYPOTHESIS';
+
+/** Вход рассуждения: claim + привязанные evidence. */
+export interface KnowledgeReasoningInput {
+  claim_id: string;
+  evidence_ids: string[];
+}
+
+/** ReasoningResult — производный вывод, полученный из нескольких источников. */
+export interface KnowledgeReasoning {
+  id: string;
+  status: ReasoningStatusValue;
+  output_claim_id: string;
+  output_text: string;
+  category: string;
+  input_claims: KnowledgeReasoningInput[];
+  method_id: string;
+  method_version: string;
+  confidence: number;
+  uncertainty_reasons: string[];
+  metadata?: Record<string, unknown>;
+}
+
+export interface KnowledgeReasoningQuery {
+  subject_id?: string;
+  status?: string;
+}
+
+export function getReasonings(query?: KnowledgeReasoningQuery): Promise<KnowledgeReasoning[]> {
+  const params = new URLSearchParams();
+  if (query?.subject_id) params.set('subject_id', query.subject_id);
+  if (query?.status) params.set('status', query.status);
+  const qs = params.toString();
+  return apiCall('GET', `/knowledge/reasoning${qs ? `?${qs}` : ''}`);
+}
+
+export function getReasoning(reasoningId: string): Promise<KnowledgeReasoning> {
+  return apiCall('GET', `/knowledge/reasoning/${encodeURIComponent(reasoningId)}`);
+}
+
 // ── GET /book/knowledge/autocomplete ─────────────────────────
 
 // Backend returns data as array of tuples: [text, type, score]

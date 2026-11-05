@@ -27,7 +27,7 @@ const trace: KnowledgeTrace = {
   temporal: [{ claim_ref: 'book:chunk:chunk-1', status: 'PROJECTED_FROM_WORLD_REF' }],
   conflicts: [],
   conflict_notes: [{ id: 'note:abc123', kind: 'contradiction', description: 'Разночтение о датировке' }],
-  reasoning: [{ text: 'Сопоставление источников' }],
+    reasoning: [{ text: 'Сопоставление источников', status: 'RESOLVED', method_id: 'deterministic.source_aggregation', confidence: 0.85 }],
   corrections: [],
   lineage: [{
     conflict_id: 'conflict-1',
@@ -63,6 +63,9 @@ describe('KnowledgeTraceCard', () => {
     expect(screen.getByText('Temporal position')).toBeTruthy();
     expect(screen.getByText('Temporal references (1)')).toBeTruthy();
     expect(screen.getByText('Сопоставление источников')).toBeTruthy();
+    expect(screen.getByText('Рассуждения (cross-source) (1)')).toBeTruthy();
+    expect(screen.getByText(/· статус: RESOLVED/)).toBeTruthy();
+    expect(screen.getByText(/· метод: deterministic.source_aggregation/)).toBeTruthy();
     expect(screen.getByText('Конфликты (0)')).toBeTruthy();
     expect(screen.getByText('Заметки о противоречиях (1)')).toBeTruthy();
     expect(screen.getByText('Разночтение о датировке')).toBeTruthy();

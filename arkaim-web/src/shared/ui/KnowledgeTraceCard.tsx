@@ -192,6 +192,36 @@ function TraceList({ title, items }: { title: string; items: readonly unknown[] 
   );
 }
 
+/** Cross-source reasoning: результат агрегации источников (M6) с его явными полями. */
+function ReasoningList({ reasoning }: { reasoning: readonly unknown[] | undefined }) {
+  if (!hasEntries(reasoning)) {
+    return <div style={{ color: '#999' }}>Данных нет</div>;
+  }
+  return (
+    <div>
+      <p style={{ margin: '12px 0 6px' }}><strong>Рассуждения (cross-source) ({reasoning.length})</strong></p>
+      <ul style={{ margin: 0, paddingLeft: 20 }}>
+        {reasoning.map((item, index) => {
+          const record = item !== null && typeof item === 'object' ? (item as Record<string, unknown>) : {};
+          const outputText = typeof record['output_text'] === 'string' ? String(record['output_text']) : '';
+          const status = typeof record['status'] === 'string' ? String(record['status']) : '';
+          const confidence = typeof record['confidence'] === 'number' ? String(record['confidence']) : '';
+          const method = typeof record['method_id'] === 'string' ? String(record['method_id']) : '';
+          const text = outputText || label(item);
+          return (
+            <li key={`${index}`} style={{ marginBottom: 6 }}>
+              <span>{text}</span>
+              {status ? <span> · статус: {status}</span> : null}
+              {confidence !== '' ? <span> · уверенность: {confidence}</span> : null}
+              {method ? <span> · метод: {method}</span> : null}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
 function DetailValue({ label: text, value }: { label: string; value: unknown }) {
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(130px, 0.35fr) 1fr', gap: 8, marginTop: 5 }}>
@@ -315,7 +345,7 @@ export function KnowledgeTraceCard({ trace, loading, error }: KnowledgeTraceCard
         <TraceList title="Временные связи" items={trace.temporal} />
         <TraceList title="Конфликты" items={trace.conflicts} />
         <TraceList title="Заметки о противоречиях" items={trace.conflict_notes} />
-        <TraceList title="Рассуждения" items={trace.reasoning} />
+        <ReasoningList reasoning={trace.reasoning} />
         <TraceList title="Исправления" items={trace.corrections} />
         <div>
           <p style={{ margin: '12px 0 6px' }}><strong>Lineage ({lineage ? lineage.length : 0})</strong></p>

@@ -121,3 +121,47 @@ describe('getKnowledgeCorrections contract', () => {
     expect(url).toBe('/knowledge/corrections/corr_1');
   });
 });
+
+describe('getReasonings contract', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('requests the reasoning list endpoint directly', async () => {
+    const { apiCall } = await import('@/shared/api/client');
+    const { getReasonings } = await import('@/shared/api/contracts/knowledge');
+    vi.mocked(apiCall).mockResolvedValue([] as never);
+
+    await getReasonings();
+
+    expect(apiCall).toHaveBeenCalledTimes(1);
+    const [method, url] = vi.mocked(apiCall).mock.calls[0] as [string, string];
+    expect(method).toBe('GET');
+    expect(url).toBe('/knowledge/reasoning');
+  });
+
+  it('passes subject_id and status filters as query params', async () => {
+    const { apiCall } = await import('@/shared/api/client');
+    const { getReasonings } = await import('@/shared/api/contracts/knowledge');
+    vi.mocked(apiCall).mockResolvedValue([] as never);
+
+    await getReasonings({ subject_id: 'world_model', status: 'RESOLVED' });
+
+    const [, url] = vi.mocked(apiCall).mock.calls[0] as [string, string];
+    expect(url).toContain('/knowledge/reasoning?');
+    expect(url).toContain('subject_id=world_model');
+    expect(url).toContain('status=RESOLVED');
+  });
+
+  it('requests a single reasoning by id', async () => {
+    const { apiCall } = await import('@/shared/api/client');
+    const { getReasoning } = await import('@/shared/api/contracts/knowledge');
+    vi.mocked(apiCall).mockResolvedValue({} as never);
+
+    await getReasoning('reasoning_1');
+
+    const [method, url] = vi.mocked(apiCall).mock.calls[0] as [string, string];
+    expect(method).toBe('GET');
+    expect(url).toBe('/knowledge/reasoning/reasoning_1');
+  });
+});
