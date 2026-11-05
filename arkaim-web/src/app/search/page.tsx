@@ -15,26 +15,73 @@ import { LSpin } from '@/shared/ui/light/LSpin';
 import { LInput } from '@/shared/ui/light/LInput';
 import { LButton } from '@/shared/ui/light/LButton';
 import { StateView } from '@/shared/ui/StateView';
+import { confColor, factProvenanceColor, factProvenanceLabel, isFactProvenanceWarning } from '@/shared/ui/provenance';
 
-type SearchResult = {
-  id: string;
-  text: string;
-  score: number;
-  metadata?: Record<string, unknown>;
+// Формы ответов подтверждены живым backend (probe 2026-11-05):
+// - GET /book/knowledge/search → {ok, data: KnowledgeItem[], total}
+// - GET /book/os/facts/search  → FactResult[]  (голый массив, НЕ {facts})
+// - GET /book/os/entities      → EntityResult[] (голый массив, НЕ {entities})
+
+type KnowledgeItem = {
+  source: 'expansion' | 'genome';
+  topic?: string;        // expansion: тема
+  score?: number;
+  data?: {
+    source?: string;     // путь к файлу знаний, напр. core\KNOWLEDGE\THEMES_DEEP.json.themes[1]
+    confidence?: number;
+    validation_score?: number;
+    hidden_meaning?: string;
+    content?: string;
+    metadata?: { layers?: { literal?: string }; [k: string]: unknown };
+    [k: string]: unknown;
+  };
+  type?: string;         // genome: theme|character|symbol|conflict
+  name?: string;         // genome
+  description?: string;  // genome
 };
 
 type FactResult = {
   id: string;
   statement: string;
   entity_id: string;
+  doc_id: string;
+  provenance: string;    // source|derived|interpretation|external|hypothesis
   confidence: number;
 };
 
 type EntityResult = {
+  id: string;
   name: string;
   type?: string;
-  resolved?: string;
+  aliases?: string[];
+  description?: string;
+  first_seen?: string | null;
 };
+
+const GENOME_TYPE_LABELS: Record<string, string> = {
+  theme: 'Тема',
+  character: 'Персонаж',
+  symbol: 'Символ',
+  conflict: 'Конфликт',
+  expansion: 'Расширение',
+};
+
+function knowledgeTitle(item: KnowledgeItem): string {
+  return (item.source === 'genome' ? item.name : item.topic) || '';
+}
+
+function knowledgeSnippet(item: KnowledgeItem): string {
+  if (item.source === 'genome') return item.description || '';
+  const d = item.data;
+  if (!d) return '';
+  return d.hidden_meaning || d.metadata?.layers?.literal || d.content || '';
+}
+
+/** Происхождение знания: файл KNOWLEDGE (для расширений) или «Геном книги». */
+function knowledgeOrigin(item: KnowledgeItem): string {
+  if (item.source === 'genome') return 'Геном книги';
+  return String(item.data?.source || '—');
+}
 
 type Interpretation = {
   id: string;
@@ -98,7 +145,9 @@ function GlobalSearchPanel() {
     refetch: refetchKnowledge,
   } = useQuery({
     queryKey: ['search-knowledge', searchQuery],
-    queryFn: () => api.post<{ results: SearchResult[] }>('/book/os/search', { query: searchQuery, n_results: 5 }),
+    queryFn: () => api.get<{ ok: boolean; data: KnowledgeItem[]; total: number }>(
+      `/book/knowledge/search?q=${encodeURIComponent(searchQuery)}&limit=5`,
+    ),
     enabled: searchQuery.length >= 2,
   });
 
@@ -115,7 +164,7 @@ function GlobalSearchPanel() {
   });
 
   const isLoading = knowledgeLoading || communityLoading;
-  const knowledgeResults = knowledgeData?.results || [];
+  const knowledgeResults = knowledgeData?.data || [];
   const interpretations = communityData?.interpretations || [];
   const artifacts = communityData?.artifacts || [];
   const totalResults = knowledgeResults.length + interpretations.length + artifacts.length;
@@ -156,17 +205,28 @@ function GlobalSearchPanel() {
           {knowledgeResults.length > 0 && (
             <div style={{ flex: '1 1 400px' }}>
               <LCard title={<><BookOutlined /> Знания ({knowledgeResults.length})</>} size="small">
-                {knowledgeResults.map((item: SearchResult) => (
-                  <div key={item.id} style={{ padding: '8px 0', borderBottom: '1px solid #f5f5f5' }}>
-                    <LSpace size={8}>
-                      <LTag color={item.score > 0.7 ? 'green' : item.score > 0.4 ? 'blue' : 'default'}>
-                        {(item.score * 100).toFixed(0)}%
+                {knowledgeResults.map((item: KnowledgeItem, i: number) => (
+                  <div key={`${item.source}-${knowledgeTitle(item)}-${i}`} style={{ padding: '8px 0', borderBottom: '1px solid #f5f5f5' }}>
+                    <LSpace size={8} wrap>
+                      <LTag color={item.source === 'genome' ? 'purple' : 'blue'}>
+                        {item.source === 'genome' ? 'Геном книги' : 'Расширение знаний'}
                       </LTag>
-                      <span style={{ fontSize: 13, maxWidth: 300, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                        {item.text.substring(0, 80)}...
-                      </span>
+                      <strong style={{ fontSize: 13 }}>{knowledgeTitle(item)}</strong>
+                      {item.data?.confidence != null && (
+                        <span style={{ fontSize: 12, color: confColor(item.data.confidence), fontWeight: 600 }}>
+                          {Math.round(item.data.confidence * 100)}%
+                        </span>
+                      )}
                     </LSpace>
-                    <div style={{ fontSize: 11, color: '#999', marginTop: 2 }}>{String(item.metadata?.doc_id || '')}</div>
+                    {knowledgeSnippet(item) && (
+                      <div style={{ fontSize: 12, color: '#555', marginTop: 2 }}>
+                        {knowledgeSnippet(item).substring(0, 100)}...
+                      </div>
+                    )}
+                    <div style={{ fontSize: 11, color: '#999', marginTop: 2 }}>
+                      Происхождение: {knowledgeOrigin(item)}
+                      {item.data?.validation_score != null && ` · валидация ${Math.round(item.data.validation_score * 100)}%`}
+                    </div>
                   </div>
                 ))}
               </LCard>
@@ -219,7 +279,7 @@ function GlobalSearchPanel() {
 
 function KnowledgeSearchPanel() {
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState<SearchResult[]>([]);
+  const [results, setResults] = useState<KnowledgeItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -230,8 +290,10 @@ function KnowledgeSearchPanel() {
     setSearched(true);
     setError(null);
     try {
-      const data = await api.post<{ results: SearchResult[] }>('/book/os/search', { query: query.trim(), n_results: 20 });
-      setResults(data.results || []);
+      const data = await api.get<{ ok: boolean; data: KnowledgeItem[]; total: number }>(
+        `/book/knowledge/search?q=${encodeURIComponent(query.trim())}&limit=20`,
+      );
+      setResults(Array.isArray(data?.data) ? data.data : []);
     } catch (e) {
       setError(e);
       setResults([]);
@@ -254,21 +316,60 @@ function KnowledgeSearchPanel() {
 
   const columns = [
     {
-      title: 'Релевантность', dataIndex: 'score', key: 'score', width: 100,
-      render: (v: unknown) => {
-      const score = v as number;
-      return (
-        <LTag color={score > 0.7 ? 'green' : score > 0.4 ? 'blue' : 'default'}>{((v as number) * 100).toFixed(0)}%</LTag>
-      );
-    },
-    },
-    {
-      title: 'Текст', dataIndex: 'text', key: 'text',
-      render: (v: unknown) => <span style={{ fontSize: 13 }}>{(v as string).length > 200 ? (v as string).slice(0, 200) + '...' : v as string}</span>,
+      title: 'Источник', key: 'source', width: 150,
+      render: (_: unknown, record: unknown) => {
+        const r = record as KnowledgeItem;
+        return (
+          <LTag color={r.source === 'genome' ? 'purple' : 'blue'}>
+            {r.source === 'genome' ? (GENOME_TYPE_LABELS[r.type || ''] || 'Геном') : 'Расширение'}
+          </LTag>
+        );
+      },
     },
     {
-      title: 'Документ', key: 'doc',
-      render: (_: unknown, r: unknown) => <LTag>{String((r as SearchResult).metadata?.doc_id || '—')}</LTag>,
+      title: 'Название', key: 'title',
+      render: (_: unknown, record: unknown) => {
+        const r = record as KnowledgeItem;
+        return <strong style={{ fontSize: 13 }}>{knowledgeTitle(r) || '—'}</strong>;
+      },
+    },
+    {
+      title: 'Происхождение', key: 'origin',
+      render: (_: unknown, record: unknown) => {
+        const r = record as KnowledgeItem;
+        return (
+          <span style={{ fontSize: 11, color: '#666', fontFamily: 'monospace' }} title={knowledgeOrigin(r)}>
+            {knowledgeOrigin(r)}
+          </span>
+        );
+      },
+    },
+    {
+      title: 'Достоверность', key: 'confidence', width: 160,
+      render: (_: unknown, record: unknown) => {
+        const r = record as KnowledgeItem;
+        const conf = r.data?.confidence;
+        const val = r.data?.validation_score;
+        if (conf == null && val == null) return <span style={{ color: '#999' }}>—</span>;
+        return (
+          <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
+            {conf != null && (
+              <span style={{ color: confColor(conf), fontWeight: 600, fontSize: 12 }}>{Math.round(conf * 100)}%</span>
+            )}
+            {val != null && (
+              <span style={{ color: '#999', fontSize: 11 }}>валидация {Math.round(val * 100)}%</span>
+            )}
+          </span>
+        );
+      },
+    },
+    {
+      title: 'Описание', key: 'description',
+      render: (_: unknown, record: unknown) => {
+        const s = knowledgeSnippet(record as KnowledgeItem);
+        if (!s) return <span style={{ color: '#999' }}>—</span>;
+        return <span style={{ fontSize: 13 }}>{s.length > 200 ? s.slice(0, 200) + '...' : s}</span>;
+      },
     },
   ];
 
@@ -399,8 +500,8 @@ function FactsSearchPanel() {
     setSearched(true);
     setError(null);
     try {
-      const data = await api.get<{ facts: FactResult[] }>(`/book/os/facts/search?statement=${encodeURIComponent(query.trim())}`);
-      setResults(data.facts || []);
+      const data = await api.get<FactResult[]>(`/book/os/facts/search?statement=${encodeURIComponent(query.trim())}`);
+      setResults(Array.isArray(data) ? data : []);
     } catch (e) {
       setError(e);
       setResults([]);
@@ -425,10 +526,27 @@ function FactsSearchPanel() {
     { title: 'Утверждение', dataIndex: 'statement', key: 'statement', render: (v: unknown) => <span>{v as string}</span> },
     { title: 'Сущность', dataIndex: 'entity_id', key: 'entity', render: (v: unknown) => <LTag>{v as string}</LTag> },
     {
-      title: 'Уверенность', dataIndex: 'confidence', key: 'confidence',
-      render: (v: unknown) => (
-        <LTag color={(v as number) > 0.7 ? 'green' : (v as number) > 0.4 ? 'blue' : 'default'}>{((v as number) * 100).toFixed(0)}%</LTag>
-      ),
+      title: 'Происхождение', key: 'provenance', width: 200,
+      render: (_: unknown, record: unknown) => {
+        const r = record as FactResult;
+        const color = factProvenanceColor(r.provenance);
+        const warn = isFactProvenanceWarning(r.provenance);
+        return (
+          <LTag
+            title={r.doc_id}
+            style={{ margin: 0, background: color + '22', color, borderColor: color + '44' }}
+          >
+            {warn ? '⚠ ' : ''}{factProvenanceLabel(r.provenance)}
+          </LTag>
+        );
+      },
+    },
+    {
+      title: 'Уверенность', dataIndex: 'confidence', key: 'confidence', width: 130,
+      render: (v: unknown) => {
+        const c = v as number;
+        return <span style={{ color: confColor(c), fontWeight: 600 }}>{Math.round(c * 100)}%</span>;
+      },
     },
   ];
 
@@ -466,8 +584,8 @@ function EntitiesSearchPanel() {
     setSearched(true);
     setError(null);
     try {
-      const data = await api.get<{ entities: EntityResult[] }>(`/book/os/entities?query=${encodeURIComponent(query.trim())}`);
-      setResults(data.entities || []);
+      const data = await api.get<EntityResult[]>(`/book/os/entities?query=${encodeURIComponent(query.trim())}`);
+      setResults(Array.isArray(data) ? data : []);
     } catch (e) {
       setError(e);
       setResults([]);
@@ -490,8 +608,23 @@ function EntitiesSearchPanel() {
 
   const columns = [
     { title: 'Название', dataIndex: 'name', key: 'name', render: (v: unknown) => <strong>{v as string}</strong> },
-    { title: 'Тип', dataIndex: 'type', key: 'type', render: (v: unknown) => v ? <LTag>{v as string}</LTag> : '—' },
-    { title: 'Разрешено', dataIndex: 'resolved', key: 'resolved', render: (v: unknown) => (v as string) || '—' },
+    { title: 'Тип', dataIndex: 'type', key: 'type', width: 140, render: (v: unknown) => v ? <LTag>{v as string}</LTag> : '—' },
+    {
+      title: 'Описание', key: 'description',
+      render: (_: unknown, record: unknown) => {
+        const d = (record as EntityResult).description || '';
+        if (!d) return <span style={{ color: '#999' }}>—</span>;
+        return <span style={{ fontSize: 12, color: '#555' }}>{d.length > 160 ? d.slice(0, 160) + '...' : d}</span>;
+      },
+    },
+    {
+      title: 'ID', dataIndex: 'id', key: 'id', width: 180,
+      render: (v: unknown) => {
+        const s = String(v ?? '');
+        if (!s) return '—';
+        return <span style={{ fontSize: 11, color: '#999', fontFamily: 'monospace' }} title={s}>{s.length > 24 ? s.slice(0, 24) + '…' : s}</span>;
+      },
+    },
   ];
 
   return (
@@ -507,7 +640,7 @@ function EntitiesSearchPanel() {
       {loading ? (
         <div style={{ textAlign: 'center', padding: 48 }}><LSpin /></div>
       ) : results.length > 0 ? (
-        <LTable columns={columns} dataSource={results} rowKey="name" size="small" pagination={{ pageSize: 10 }} />
+        <LTable columns={columns} dataSource={results} rowKey="id" size="small" pagination={{ pageSize: 10 }} />
       ) : searched ? (
         <LEmpty description="Сущностей не найдено" />
       ) : null}

@@ -296,17 +296,35 @@ function librarySuccessByPath(url: unknown): Response {
 
 function searchSuccessByPath(url: unknown): Response {
   const path = String(url);
-  if (path.includes('/book/os/search')) {
+  // Контракт подтверждён живым backend: GET /book/knowledge/search → {ok, data:[...]}
+  if (path.includes('/book/knowledge/search')) {
     return jsonResponse({
-      results: [{ id: 'k1', text: 'Аркаим — древнее городище', score: 0.9, metadata: { doc_id: '1' } }],
+      ok: true,
+      data: [{
+        source: 'expansion',
+        topic: 'Аркаим',
+        score: 10,
+        data: {
+          source: 'core\\KNOWLEDGE\\THEMES_DEEP.json.themes[1]',
+          confidence: 0.9,
+          validation_score: 0.7,
+          hidden_meaning: 'Аркаим — древнее городище на Южном Урале',
+        },
+      }],
+      total: 1,
     });
   }
   if (path.includes('/book/community/search')) return jsonResponse({ interpretations: [], artifacts: [], total: 0 });
+  // Факты и сущности backend отдаёт ГОЛЫМ массивом (не {facts}/{entities})
   if (path.includes('/book/os/facts/search')) {
-    return jsonResponse({ facts: [{ id: 'f1', statement: 'Аркаим основан в XIII веке', entity_id: 'region_arkaim', confidence: 0.9 }] });
+    return jsonResponse([
+      { id: 'f1', statement: 'Аркаим основан в XIII веке', entity_id: 'region_arkaim', doc_id: 'doc1', provenance: 'source', confidence: 0.9 },
+    ]);
   }
   if (path.includes('/book/os/entities')) {
-    return jsonResponse({ entities: [{ name: 'Аркаим', type: 'городище', resolved: 'region_arkaim' }] });
+    return jsonResponse([
+      { id: 'e1', name: 'Аркаим', type: 'городище', aliases: [], description: 'Древнее городище', first_seen: null },
+    ]);
   }
   if (path.includes('/book/graph/entity/')) {
     return jsonResponse({ neighbors: [{ id: 'n1', name: 'Аркаим', type: 'город', relationship: 'часть' }] });

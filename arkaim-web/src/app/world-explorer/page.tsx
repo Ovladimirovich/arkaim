@@ -10,25 +10,29 @@ import { useWsEvent } from '@/shared/lib/ws-hooks';
 import { useAuth } from '@/app/providers';
 import { acceptHypothesis, rejectHypothesis, getScenarios, supersedeScenario } from '@/shared/api/contracts/worldExplorer';
 import type { ScenarioSummary } from '@/shared/api/contracts/worldExplorer';
+import { confColor, levelColor, isWarningLevel } from '@/shared/ui/provenance';
 
 type Epoch = { id: string; name: string; name_ru: string; order: number };
 type Hypothesis = { id: string; title: string; description: string; type: string; epoch: string; confidence: number; tags: string[]; status?: string };
 type RankedBranch = { rank: number; branch_type: string; title: string; quality_score: number; quality_summary?: string; strengths: string[]; weaknesses: string[]; impact_score: number; contradictions: number; delta_changes: number };
 type ExplorationResult = { request: { prompt: string; epoch?: string; location?: string; branch_count: number }; hypothesis: Hypothesis | null; scenario: { branch_count: number; best_branch_id: string; summary: string }; ranked_branches: RankedBranch[]; duration_ms: number; summary: string };
 type CompatibilityResult = { overall_score: number; is_compatible: boolean; risk_level: string; axis_scores: { axis: string; score: number; violations_count: number; warnings_count: number }[]; violations_count: number; warnings_count: number; recommendations: string[] };
-type Possibility = { id: string; title: string; title_ru: string; description: string; category: string; confidence: number; tags: string[] };
+type Possibility = { id: string; title: string; title_ru: string; description: string; category: string; confidence: number; source_level?: string; tags: string[] };
 type HistoryItem = { id: string; timestamp: number; prompt: string; epoch?: string; result: ExplorationResult };
 type HistoryApiItem = { id: string | number; created_at: string; prompt: string; epoch?: string; result?: ExplorationResult; duration_ms?: number; summary?: string; overall_score?: number; branch_count_actual?: number };
 type GeneratedTextResponse = { system_instruction: string; user_prompt: string };
 type StoryEngineResponse = { data: { system_instruction: string; user_prompt: string; style: string; max_length: number; branch_title: string; quality_score: number; constraints_summary?: string } };
 type WorldExplorerStats = { world_model: string; patterns_count: number; epochs_count: number; locations_count: number; events_count: number };
-type FreePoint = { id: string; title: string; description: string; epoch?: string; category: string; confidence: number };
+// Фактическая форма ответа GET /book/world-explorer/free-points (probe 2026-11-05):
+// {type, id, title, description, potential} — confidence/category на backend НЕТ.
+type FreePoint = { id: string; title: string; description: string; type?: string; potential?: number; epoch?: string; category?: string; confidence?: number };
 type FeedbackItem = { id: number; rating: number; comment: string; branch_title: string; branch_type: string; created_at: string };
 
 const RISK_COLORS: Record<string, string> = { low: '#52c41a', medium: '#faad14', high: '#ff7a45', rejected: '#ff4d4f' };
 const BRANCH_TYPE_LABELS: Record<string, string> = { conservative: 'Консервативное', moderate: 'Умеренное', radical: 'Радикальное', unexpected: 'Неожиданное' };
 const HYPOTHESIS_STATUS_LABELS: Record<string, string> = { proposed: 'Предложена', accepted: 'Принята', rejected: 'Отклонена', superseded: 'Заменена' };
 const HYPOTHESIS_STATUS_COLORS: Record<string, string> = { proposed: 'blue', accepted: 'green', rejected: 'red', superseded: 'orange' };
+const FREE_POINT_TYPE_LABELS: Record<string, string> = { character: 'Персонаж', event: 'Событие', technology: 'Технология', epoch_character: 'Персонажи эпохи' };
 const CRITERIA_LABELS: Record<string, string> = { canon_alignment: 'Канон', logical_consistency: 'Логика', thematic_depth: 'Глубина', dramatic_potential: 'Драма', originality: 'Оригинал' };
 const PROGRESS_STEPS = [
   { key: 'compatibility', label: 'Проверка совместимости' },
@@ -242,7 +246,7 @@ function WorldExplorerContent() {
   const loadFreePoints = async () => {
     setFreePointsLoading(true);
     try {
-      const res: { ok: true; data: { id: string; title: string; description: string; epoch?: string; category: string; confidence: number }[] } = await api.get<{ ok: true; data: { id: string; title: string; description: string; epoch?: string; category: string; confidence: number }[] }>(`/book/world-explorer/free-points${epoch ? `?epoch=${epoch}` : ''}`);
+      const res = await api.get<{ ok: boolean; data: FreePoint[]; count: number }>(`/book/world-explorer/free-points${epoch ? `?epoch=${epoch}` : ''}`);
       setFreePoints(res.data ?? []);
     } catch { setFreePoints([]); }
     setFreePointsLoading(false);
@@ -513,6 +517,11 @@ const sendToStoryEngine = async (branch: RankedBranch) => {
             {hypsLoading ? <div style={{ textAlign: 'center', padding: 48 }}><LSpin /></div> : hypotheses.length === 0 ? <LEmpty description="Нет гипотез" /> : hypotheses.map(hyp => (
               <div key={hyp.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 12, borderBottom: '1px solid #f0f0f0' }}>
                 <div><LTag>{hyp.type}</LTag> <strong>{hyp.title}</strong>
+                  {hyp.confidence != null && (
+                    <span style={{ fontSize: 12, color: confColor(hyp.confidence), fontWeight: 600, marginLeft: 8 }}>
+                      {Math.round(hyp.confidence * 100)}%
+                    </span>
+                  )}
                   {hyp.status && hyp.status !== 'proposed' && (
                     <LTag color={HYPOTHESIS_STATUS_COLORS[hyp.status] || 'default'}>
                       {HYPOTHESIS_STATUS_LABELS[hyp.status] || hyp.status}
@@ -623,8 +632,30 @@ const sendToStoryEngine = async (branch: RankedBranch) => {
             <LCard style={{ marginBottom: 16 }}><LSelect placeholder="Эпоха" value={epoch} onChange={setEpoch} options={epochOptions} style={{ width: 250 }} /></LCard>
             {possLoading ? <div style={{ textAlign: 'center', padding: 48 }}><LSpin /></div> : possibilities.length === 0 ? <LEmpty description="Нет возможностей" /> : possibilities.map(p => (
               <div key={p.id} style={{ padding: 12, borderBottom: '1px solid #f0f0f0' }}>
-                <LTag color="blue">{p.category}</LTag> <strong>{p.title_ru}</strong>
-                <div style={{ fontSize: 12, color: '#666' }}>{p.description}</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <LTag color="blue">{p.category}</LTag>
+                  <strong>{p.title_ru}</strong>
+                  {/* Провенанс возможности из backend: source_level + confidence */}
+                  {p.source_level && (
+                    <LTag
+                      style={{
+                        margin: 0,
+                        fontSize: 10,
+                        background: levelColor(p.source_level) + '22',
+                        color: levelColor(p.source_level),
+                        borderColor: levelColor(p.source_level) + '44',
+                      }}
+                    >
+                      {isWarningLevel(p.source_level) ? '⚠ ' : ''}{p.source_level}
+                    </LTag>
+                  )}
+                  {p.confidence != null && (
+                    <span style={{ fontSize: 12, color: confColor(p.confidence), fontWeight: 600 }}>
+                      {Math.round(p.confidence * 100)}%
+                    </span>
+                  )}
+                </div>
+                <div style={{ fontSize: 12, color: '#666', marginTop: 4 }}>{p.description}</div>
               </div>
             ))}
           </>
@@ -697,13 +728,21 @@ const sendToStoryEngine = async (branch: RankedBranch) => {
                   <div key={fp.id} style={{ padding: 12, borderBottom: '1px solid #f0f0f0', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                        <LTag color="blue">{fp.category}</LTag>
+                        <LTag color="blue">{fp.category || FREE_POINT_TYPE_LABELS[fp.type || ''] || fp.type || '—'}</LTag>
                         <span style={{ fontSize: 11, color: '#999' }}>{fp.epoch || '—'}</span>
                       </div>
                       <strong>{fp.title}</strong>
                       <div style={{ fontSize: 12, color: '#666', marginTop: 4 }}>{fp.description}</div>
+                      <div style={{ fontSize: 11, color: '#999', marginTop: 4 }}>
+                        Потенциал развития сюжета — не достоверность факта
+                      </div>
                     </div>
-                    <LBadge count={Math.round((fp.confidence || 0) * 100)} color="#1890ff" style={{ fontSize: 12 }} />
+                    {/* Потенциал (potential с backend), а не confidence: таких данных у точки нет */}
+                    {fp.potential != null && (
+                      <span style={{ fontSize: 13, fontWeight: 600, color: confColor(fp.potential), whiteSpace: 'nowrap' }}>
+                        {Math.round(fp.potential * 100)}%
+                      </span>
+                    )}
                   </div>
                 ))}
               </div>

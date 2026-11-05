@@ -13,26 +13,13 @@
 import { useRouter } from 'next/navigation';
 import { ClockCircleOutlined, GlobalOutlined, ExclamationCircleOutlined } from '@ant-design/icons';
 import { LButton, LTag } from '@/shared/ui/light';
+import { levelColor, confColor } from '@/shared/ui/provenance';
 import type { RelatedEntity } from '@/shared/api/contracts/book';
-
-/** Цветовая карта уровней достоверности World Engine. */
-function levelColor(level: string | null | undefined): string {
-  switch (level) {
-    case 'CANON': return '#4ade80';
-    case 'AUTHOR_INTERPRETATION': return '#60a5fa';
-    case 'HISTORICAL': return '#60a5fa';
-    case 'MYTHOLOGICAL': return '#facc15';
-    case 'SCIENTIFIC': return '#facc15';
-    case 'SYSTEM_INTERPRETATION': return '#fb923c';
-    case 'USER_HYPOTHESIS': return '#f87171';
-    default: return '#94a3b8';
-  }
-}
 
 /** Бейдж уровня: предупреждение для интерпретаций и гипотез. */
 function LevelBadge({ source_level }: { source_level: string | null | undefined }) {
   if (!source_level) return null;
-  const isWarning = source_level !== 'CANON' && source_level !== 'AUTHOR_INTERPRETATION' && source_level !== 'HISTORICAL';
+  const isWarning = source_level !== 'CANON' && source_level !== 'HISTORICAL';
   return (
     <LTag
       style={{
@@ -66,7 +53,6 @@ export function EntityCard({ entity, sessionId }: { entity: RelatedEntity; sessi
   };
 
   const conf = entity.confidence;
-  const confColor = conf == null ? '#94a3b8' : conf >= 0.7 ? '#4ade80' : conf >= 0.5 ? '#facc15' : '#f87171';
   const isLowConfidence = conf != null && conf < 0.5;
 
   return (
@@ -87,7 +73,7 @@ export function EntityCard({ entity, sessionId }: { entity: RelatedEntity; sessi
         )}
         {/* Индикатор достоверности из World Engine: процент + бейдж уровня */}
         {conf != null && (
-          <span style={{ fontSize: 12, color: confColor, fontWeight: 600 }}>
+          <span style={{ fontSize: 12, color: confColor(conf), fontWeight: 600 }}>
             {Math.round(conf * 100)}%
           </span>
         )}

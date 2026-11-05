@@ -54,6 +54,11 @@ export interface WorldEntity {
   category?: string;
   strength?: number;
   description?: string;
+  // Провенанс из World Model (фактические поля API /book/world/entity/{id}/context)
+  confidence?: number | null;
+  source_level?: string | null;
+  source?: string | null;
+  provenance_notes?: string | null;
   [k: string]: unknown;
 }
 

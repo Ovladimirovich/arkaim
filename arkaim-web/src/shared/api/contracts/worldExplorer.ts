@@ -92,6 +92,8 @@ export interface Possibility {
   description?: string;
   category?: string;
   confidence?: number;
+  /** Уровень источника World Engine (CANON / SYSTEM_INTERPRETATION / …). */
+  source_level?: string;
   tags?: string[];
   [k: string]: unknown;
 }
@@ -282,13 +284,19 @@ export interface DeepExplorationResponse {
 
 // ── Свободные точки мира ────────────────────────────────────
 
+// Фактическая форма ответа GET /book/world-explorer/free-points (probe 2026-11-05):
+// {type, id, title, description, potential} — поля category/confidence backend не отдаёт.
 export interface FreePoint {
   id: string;
   title: string;
   description: string;
+  /** Тип точки: character | event | technology | epoch_character */
+  type?: string;
+  /** Потенциал развития сюжета (0..1) — НЕ достоверность факта. */
+  potential?: number;
   epoch?: string;
-  category: string;
-  confidence: number;
+  category?: string;
+  confidence?: number;
 }
 
 export interface FreePointsResponse {

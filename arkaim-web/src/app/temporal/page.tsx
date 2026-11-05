@@ -22,6 +22,7 @@ import {
   getTemporalContext,
   type TemporalNode,
 } from '@/shared/api/contracts/temporal';
+import { getWorldEntityContext } from '@/shared/api/contracts/world';
 import { ProtectedRoute } from '@/shared/lib/guards';
 import {
   LAlert,
@@ -31,6 +32,7 @@ import {
   LSpin,
   LTag,
 } from '@/shared/ui/light';
+import { levelColor, confColor } from '@/shared/ui/provenance';
 
 const EPOCH_COLORS: Record<string, string> = {
   pre_arkaim: '#FFD700',
@@ -80,6 +82,13 @@ function TemporalContent() {
     enabled: Boolean(selectedEpoch),
   });
 
+  /** Провенанс фокусной сущности из World Model — загружается только при навигации из EntityCard. */
+  const entityContextQuery = useQuery({
+    queryKey: ['world-entity-context', entityId],
+    queryFn: () => getWorldEntityContext(entityId),
+    enabled: Boolean(entityId),
+  });
+
   const backQuery = new URLSearchParams({ entity_id: entityId });
   if (sessionId) backQuery.set('session', sessionId);
 
@@ -126,7 +135,54 @@ function TemporalContent() {
             description="Показана полная реальная временная цепочка. Фронтенд не придумывает неподтвержденную связь."
           />
         )}
-        <LCard title={<span><ClockCircleOutlined /> {hasExplicitEntityLinks ? 'Связанные эпохи' : 'Временная цепочка книги'}</span>}>
+        <LCard title={<div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <ClockCircleOutlined />
+          <span>{hasExplicitEntityLinks ? 'Связанные эпохи' : 'Временная цепочка книги'}</span>
+          {/* Провенанс цепочки: confidence + уровень источника (данные backend, не выдуманы) */}
+          {chainQuery.data?.confidence != null && (
+            <span style={{ fontSize: 11, color: confColor(chainQuery.data.confidence), fontWeight: 600 }}>
+              {Math.round(chainQuery.data.confidence * 100)}%
+            </span>
+          )}
+          {chainQuery.data?.provenance?.[0]?.source_level && (
+            <LTag
+              style={{
+                margin: 0,
+                fontSize: 10,
+                background: levelColor(chainQuery.data.provenance[0].source_level) + '22',
+                color: levelColor(chainQuery.data.provenance[0].source_level),
+                borderColor: levelColor(chainQuery.data.provenance[0].source_level) + '44',
+              }}
+            >
+              {chainQuery.data.provenance[0].source_level}
+            </LTag>
+          )}
+          {/* Провенанс фокусной сущности из World Model (навигация из EntityCard) */}
+          {entityId && entityContextQuery.data && (
+            <>
+              <span style={{ color: '#475569' }}>|</span>
+              <span style={{ fontSize: 12, color: '#94a3b8' }}>{entityContextQuery.data.entity.name}</span>
+              {entityContextQuery.data.entity.confidence != null && (
+                <span style={{ fontSize: 11, color: confColor(entityContextQuery.data.entity.confidence), fontWeight: 600 }}>
+                  {Math.round(entityContextQuery.data.entity.confidence * 100)}%
+                </span>
+              )}
+              {entityContextQuery.data.entity.source_level && (
+                <LTag
+                  style={{
+                    margin: 0,
+                    fontSize: 10,
+                    background: levelColor(entityContextQuery.data.entity.source_level) + '22',
+                    color: levelColor(entityContextQuery.data.entity.source_level),
+                    borderColor: levelColor(entityContextQuery.data.entity.source_level) + '44',
+                  }}
+                >
+                  {entityContextQuery.data.entity.source_level}
+                </LTag>
+              )}
+            </>
+          )}
+        </div>}>
           <div style={{ display: 'grid', gap: 12 }}>
             {visibleNodes.map((node) => {
               const color = EPOCH_COLORS[node.era_id] || '#64748b';
@@ -154,6 +210,25 @@ function TemporalContent() {
                     <span aria-hidden="true" style={{ color, fontSize: 18 }}>●</span>
                     <strong>{node.label}</strong>
                     {node.is_anchor && <LTag style={{ margin: 0 }}>Якорь</LTag>}
+                    {/* Провенанс узла: confidence + уровень источника из backend */}
+                    {node.confidence != null && (
+                      <span style={{ fontSize: 11, color: confColor(node.confidence), fontWeight: 600 }}>
+                        {Math.round(node.confidence * 100)}%
+                      </span>
+                    )}
+                    {node.provenance?.[0]?.source_level && (
+                      <LTag
+                        style={{
+                          margin: 0,
+                          fontSize: 10,
+                          background: levelColor(node.provenance[0].source_level) + '22',
+                          color: levelColor(node.provenance[0].source_level),
+                          borderColor: levelColor(node.provenance[0].source_level) + '44',
+                        }}
+                      >
+                        {node.provenance[0].source_level}
+                      </LTag>
+                    )}
                   </div>
                   <div style={{ fontSize: 12, color: '#94a3b8' }}>{node.era_id}</div>
                   <div style={{ fontSize: 12, color: '#94a3b8' }}>{formatBounds(node)}</div>
