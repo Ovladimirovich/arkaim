@@ -8,6 +8,7 @@ import type {
   KnowledgeCard,
   KnowledgeCardSource,
   KnowledgeCardClaim,
+  KnowledgeCorrection,
 } from '@/shared/api/contracts/knowledge';
 import { levelColor, confColor, isWarningLevel, evidenceStatusFromSourceLevel } from '@/shared/ui/provenance';
 
@@ -399,7 +400,87 @@ export type KnowledgeCardViewProps = {
   card: KnowledgeCard;
   /** Переход к связанной сущности (страница /knowledge может открыть её карточку). */
   onOpenEntity?: (entityId: string) => void;
+  /** Исправления (correction proposals) для текущей субъектной области. */
+  corrections?: KnowledgeCorrection[];
+  /** Решение по исправлению (confirm/reject) — контролируемое действие редактора. */
+  onDecideCorrection?: (correction: KnowledgeCorrection, decision: 'confirm' | 'reject') => Promise<void>;
+  /** Решение доступно только editor/admin (backend require_role на confirm/reject). */
+  canDecide?: boolean;
 };
+
+// ── Исправления ────────────────────────────────────────────────────────────
+
+function CorrectionsSection({
+  corrections,
+  onDecideCorrection,
+  canDecide,
+}: {
+  corrections?: KnowledgeCorrection[];
+  onDecideCorrection?: (correction: KnowledgeCorrection, decision: 'confirm' | 'reject') => Promise<void>;
+  canDecide?: boolean;
+}) {
+  if (corrections === undefined) {
+    return null;
+  }
+  return (
+    <div style={{ display: 'grid', gap: 12 }}>
+      <p style={{ margin: '0 0 6px' }}><strong>Исправления ({corrections.length})</strong></p>
+      {corrections.length > 0 ? (
+        corrections.map((correction) => (
+          <div key={correction.id} style={{ border: '1px solid #eef2f7', borderRadius: 10, padding: 12, background: '#fbfdff' }}>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+              <strong style={{ fontSize: 13 }}>{correction.id}</strong>
+              <span style={{ fontSize: 11, color: '#94a3b8' }}>{correction.subject_id}</span>
+              <span
+                style={{
+                  fontSize: 10, padding: '0px 7px', lineHeight: '20px', borderRadius: 4, border: '1px solid var(--foreground)',
+                  color: 'var(--foreground)', background: 'var(--card-border)', whiteSpace: 'nowrap', margin: 0,
+                }}
+              >
+                {correction.status}
+              </span>
+            </div>
+            {correction.reason && <div style={{ fontSize: 12, color: '#555', marginTop: 6 }}>{correction.reason}</div>}
+            <div style={{ fontSize: 11, color: '#94a3b8', marginTop: 4 }}>
+              Заменяющий claim: {correction.replacement_claim_id || '—'}
+              {' · '}Superseded claims: {correction.superseded_claim_ids.length > 0 ? correction.superseded_claim_ids.join(', ') : '—'}
+            </div>
+            {correction.status === 'PENDING' && canDecide && onDecideCorrection && (
+              <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
+                {correction.replacement_claim_id ? (
+                  <button
+                    type="button"
+                    onClick={() => void onDecideCorrection(correction, 'confirm')}
+                    style={{
+                      border: '1px solid #e2e8f0', borderRadius: 8, background: '#fff', cursor: 'pointer',
+                      padding: '5px 12px', fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 6,
+                    }}
+                  >
+                    Подтвердить исправление
+                  </button>
+                ) : (
+                  <span style={{ fontSize: 12, color: '#999' }}>Замена утверждения не указана — подтверждение недоступно.</span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => void onDecideCorrection(correction, 'reject')}
+                  style={{
+                    border: '1px solid #e2e8f0', borderRadius: 8, background: '#fff', cursor: 'pointer',
+                    padding: '5px 12px', fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 6,
+                  }}
+                >
+                  Отклонить исправление
+                </button>
+              </div>
+            )}
+          </div>
+        ))
+      ) : (
+        <div style={{ fontSize: 12, color: '#999' }}>Нет данных</div>
+      )}
+    </div>
+  );
+}
 
 /**
  * Knowledge Card — reader-facing представление знаний сущности.
@@ -408,7 +489,7 @@ export type KnowledgeCardViewProps = {
  * происхождение (provenance приходит из backend; фронтенд не присваивает
  * статусы и не разрешает противоречия). Пустые секции — «Нет данных».
  */
-export function KnowledgeCardView({ card, onOpenEntity }: KnowledgeCardViewProps) {
+export function KnowledgeCardView({ card, onOpenEntity, corrections, onDecideCorrection, canDecide }: KnowledgeCardViewProps) {
   const sources = Array.isArray(card.sources) ? card.sources : [];
   const primary = card.primary_entity;
   const suggestions = Array.isArray(card.search_suggestions) ? card.search_suggestions : [];
@@ -469,6 +550,13 @@ export function KnowledgeCardView({ card, onOpenEntity }: KnowledgeCardViewProps
 
           {/* Обоснованность: статусы утверждений и учёт конфликтов */}
           <ConfidenceSection card={card} />
+
+          {/* Исправления (correction proposals) — только если backend вернул их для субъекта */}
+          <CorrectionsSection
+            corrections={corrections}
+            onDecideCorrection={onDecideCorrection}
+            canDecide={canDecide}
+          />
 
           {/* Связи, переходы, неопределённость */}
           <RelationsSection card={card} onOpenEntity={onOpenEntity} />

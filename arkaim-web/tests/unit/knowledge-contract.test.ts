@@ -122,6 +122,48 @@ describe('getKnowledgeCorrections contract', () => {
   });
 });
 
+describe('confirm/reject correction contract', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('confirms a correction with required fields', async () => {
+    const { apiCall } = await import('@/shared/api/client');
+    const { confirmKnowledgeCorrection } = await import('@/shared/api/contracts/knowledge');
+    vi.mocked(apiCall).mockResolvedValue({} as never);
+
+    await confirmKnowledgeCorrection({
+      correctionId: 'corr_1',
+      replacementClaimId: 'claim_2',
+      reason: 'reason',
+      decisionBy: 'editor_1',
+      decidedAt: '2026-11-05T12:00:00Z',
+      affectedReasoningIds: ['reasoning_1'],
+    });
+
+    const [method, url] = vi.mocked(apiCall).mock.calls[0] as [string, string];
+    expect(method).toBe('POST');
+    expect(url).toBe('/knowledge/corrections/corr_1/confirm');
+  });
+
+  it('rejects a correction with required fields', async () => {
+    const { apiCall } = await import('@/shared/api/client');
+    const { rejectKnowledgeCorrection } = await import('@/shared/api/contracts/knowledge');
+    vi.mocked(apiCall).mockResolvedValue({} as never);
+
+    await rejectKnowledgeCorrection({
+      correctionId: 'corr_1',
+      reason: 'reason',
+      decisionBy: 'editor_1',
+      decidedAt: '2026-11-05T12:00:00Z',
+    });
+
+    const [method, url] = vi.mocked(apiCall).mock.calls[0] as [string, string];
+    expect(method).toBe('POST');
+    expect(url).toBe('/knowledge/corrections/corr_1/reject');
+  });
+});
+
 describe('getReasonings contract', () => {
   beforeEach(() => {
     vi.clearAllMocks();

@@ -363,6 +363,38 @@ export function getKnowledgeCorrection(correctionId: string): Promise<KnowledgeC
   return apiCall('GET', `/knowledge/corrections/${encodeURIComponent(correctionId)}`);
 }
 
+/** Решение по PENDING-исправлению: подтверждение (требует заменяющий claim) или отклонение (требует причины). */
+export interface KnowledgeCorrectionDecisionInput {
+  correctionId: string;
+  replacementClaimId?: string;
+  reason?: string;
+  decisionBy: string;
+  decidedAt: string;
+  affectedReasoningIds?: string[];
+}
+
+export function confirmKnowledgeCorrection(input: KnowledgeCorrectionDecisionInput): Promise<KnowledgeCorrection> {
+  return apiCall('POST', `/knowledge/corrections/${encodeURIComponent(input.correctionId)}/confirm`, {
+    body: {
+      replacement_claim_id: input.replacementClaimId ?? '',
+      decision_by: input.decisionBy,
+      decided_at: input.decidedAt,
+      affected_reasoning_ids: input.affectedReasoningIds,
+    },
+  });
+}
+
+export function rejectKnowledgeCorrection(input: KnowledgeCorrectionDecisionInput & { reason: string }): Promise<KnowledgeCorrection> {
+  return apiCall('POST', `/knowledge/corrections/${encodeURIComponent(input.correctionId)}/reject`, {
+    body: {
+      reason: input.reason,
+      decision_by: input.decisionBy,
+      decided_at: input.decidedAt,
+      affected_reasoning_ids: input.affectedReasoningIds,
+    },
+  });
+}
+
 // ── GET /knowledge/reasoning ────────────────────────────────────────
 //
 // M6 — детерминированный cross-source reasoning (DeterministicReasoner).

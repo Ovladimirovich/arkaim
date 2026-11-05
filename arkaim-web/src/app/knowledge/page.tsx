@@ -2,10 +2,11 @@
 
 import React, { useState } from 'react';
 import { api } from '@/shared/lib/api';
+import { useAuth } from '@/app/providers';
 import { ProtectedRoute } from '@/shared/lib/guards';
 import { KnowledgeTraceCard } from '@/shared/ui/KnowledgeTraceCard';
 import { KnowledgeCardView } from '@/shared/ui/KnowledgeCardView';
-import { getKnowledgeTrace, getKnowledgeCard, type KnowledgeTrace, type KnowledgeCard } from '@/shared/api/contracts/knowledge';
+import { getKnowledgeTrace, getKnowledgeCard, getKnowledgeCorrections, confirmKnowledgeCorrection, rejectKnowledgeCorrection, type KnowledgeTrace, type KnowledgeCard, type KnowledgeCorrection } from '@/shared/api/contracts/knowledge';
 import { LCard, LInput, LButton, LSpace, LSpin, LEmpty, LTable, LTag, LTabs, toast } from '@/shared/ui/light';
 import { SearchOutlined, BookOutlined, EyeOutlined, ClockCircleOutlined, FileTextOutlined } from '@ant-design/icons';
 import { StateView } from '@/shared/ui/StateView';
@@ -29,6 +30,11 @@ function errorDescription(error: unknown): string {
 }
 
 function KnowledgeSearchContent() {
+  const { user } = useAuth();
+  // EDITOR/ADMIN — только они могут подтверждать/отклонять исправления
+  // (backend: require_role('editor', 'admin') на /knowledge/corrections/*/{confirm,reject}).
+  const canDecide = user ? user.role === 'editor' || user.role === 'admin' : false;
+
   const [searchQuery, setSearchQuery] = useState('');
   const [entities, setEntities] = useState<KnowledgeEntity[]>([]);
   const [total, setTotal] = useState<number | null>(null);
@@ -44,6 +50,8 @@ function KnowledgeSearchContent() {
   const [card, setCard] = useState<KnowledgeCard | null>(null);
   const [cardLoading, setCardLoading] = useState(false);
   const [cardError, setCardError] = useState<string | null>(null);
+
+  const [corrections, setCorrections] = useState<KnowledgeCorrection[]>([]);
 
   const [activeTab, setActiveTab] = useState<'card' | 'trace'>('card');
 
@@ -99,11 +107,49 @@ function KnowledgeSearchContent() {
     }
   };
 
+  const handleLoadCorrections = async (subjectId: string) => {
+    setCorrections([]);
+    try {
+      const next = await getKnowledgeCorrections({ subject_id: subjectId });
+      setCorrections(Array.isArray(next) ? next : []);
+    } catch {
+      setCorrections([]);
+    }
+  };
+
+  const handleDecideCorrection = async (correction: KnowledgeCorrection, decision: 'confirm' | 'reject') => {
+    const decidedAt = new Date().toISOString();
+    const decisionBy = user?.id ?? correction.decision_by ?? 'reader';
+    try {
+      if (decision === 'confirm') {
+        await confirmKnowledgeCorrection({
+          correctionId: correction.id,
+          replacementClaimId: correction.replacement_claim_id ?? '',
+          decisionBy,
+          decidedAt,
+          affectedReasoningIds: correction.affected_reasoning_ids,
+        });
+      } else {
+        await rejectKnowledgeCorrection({
+          correctionId: correction.id,
+          reason: correction.reason || 'Пользователь отклонил предложение об исправлении',
+          decisionBy,
+          decidedAt,
+          affectedReasoningIds: correction.affected_reasoning_ids,
+        });
+      }
+      await handleLoadCorrections(selectedEntity?.entity_id ?? card?.metadata?.entity_id ?? '');
+    } catch {
+      toast.error('Не удалось сохранить решение об исправлении');
+    }
+  };
+
   const handleSelect = (entity: KnowledgeEntity) => {
     setSelectedEntity(entity);
     setActiveTab('card');
     void handleLoadCard(entity.entity_id);
     void handleSearch(entity.entity_id);
+    void handleLoadCorrections(entity.entity_id);
   };
 
   /** Открыть связанную сущность прямо из карточки (переход в той же странице). */
@@ -117,6 +163,7 @@ function KnowledgeSearchContent() {
     setActiveTab('card');
     void handleLoadCard(entityId);
     void handleSearch(entityId);
+    void handleLoadCorrections(entityId);
   };
 
   if (searchError) {
@@ -225,7 +272,7 @@ function KnowledgeSearchContent() {
                 {selectedEntity.name} · {selectedEntity.entity_id}
               </span>
             </div>
-            <LButton onClick={() => { setSelectedEntity(null); setTrace(null); setTraceError(null); setCard(null); setCardError(null); }} icon={<ClockCircleOutlined />}>
+            <LButton onClick={() => { setSelectedEntity(null); setTrace(null); setTraceError(null); setCard(null); setCardError(null); setCorrections([]); }} icon={<ClockCircleOutlined />}>
               Сбросить
             </LButton>
           </LSpace>
@@ -247,7 +294,13 @@ function KnowledgeSearchContent() {
                     onRetry={() => void handleLoadCard(selectedEntity.entity_id)}
                   />
                 ) : card ? (
-                  <KnowledgeCardView card={card} onOpenEntity={handleOpenEntity} />
+                  <KnowledgeCardView
+                    card={card}
+                    onOpenEntity={handleOpenEntity}
+                    corrections={corrections}
+                    onDecideCorrection={handleDecideCorrection}
+                    canDecide={canDecide}
+                  />
                 ) : (
                   <StateView state="empty" title="Карточка знания не загружена" />
                 ),
