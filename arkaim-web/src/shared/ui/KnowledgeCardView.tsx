@@ -51,6 +51,20 @@ function sourceLabel(name: string): string {
   return SOURCE_LABELS[name] || name;
 }
 
+/** Читаемый текст элемента связи (entity_id / label / description …). */
+function relationItemText(item: unknown): string {
+  if (typeof item === 'string') return item;
+  if (typeof item === 'number' || typeof item === 'boolean') return String(item);
+  if (item !== null && typeof item === 'object') {
+    const record = item as Record<string, unknown>;
+    for (const key of ['entity_id', 'target_id', 'source_id', 'name', 'label', 'description', 'id']) {
+      const value = record[key];
+      if (typeof value === 'string' && value) return value;
+    }
+  }
+  return 'Нет данных';
+}
+
 /** Бейдж уровня источника: цвет + ⚠ по общим правилам provenance.ts. */
 function LevelBadge({ level, confidence }: { level?: string | null; confidence?: number | null }) {
   if (!level && confidence == null) return null;
@@ -243,6 +257,7 @@ function RelationsSection({ card, onOpenEntity }: {
 }) {
   const router = useRouter();
   const related = Array.isArray(card.related_entities) ? card.related_entities : [];
+  const relations = Array.isArray(card.relations) ? card.relations : [];
   const uncertainty = card.uncertainty;
   const contradictions = Array.isArray(card.contradictions) ? card.contradictions : [];
   const hasUnknowns = Boolean(uncertainty?.has_unknowns);
@@ -282,6 +297,39 @@ function RelationsSection({ card, onOpenEntity }: {
               </span>
             )}
           </div>
+        ) : (
+          <div style={{ fontSize: 12, color: '#999' }}>Нет данных</div>
+        )}
+      </div>
+
+      <div>
+        <p style={{ margin: '0 0 6px' }}>
+          <strong>Связи между источниками ({relations.length})</strong>{' '}
+          <span style={{ fontSize: 11, color: '#94a3b8' }}>World Engine relations / Knowledge Core</span>
+        </p>
+        {relations.length > 0 ? (
+          relations.map((relation, i) => (
+            <div
+              key={`${relation.source_ref ?? 'rel'}-${i}`}
+              style={{ border: '1px solid #eef2f7', borderRadius: 10, padding: 12, background: '#fbfdff', marginBottom: 8 }}
+            >
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                <strong style={{ fontSize: 13 }}>{relation.type || 'Связь'}</strong>
+                {relation.source_ref && (
+                  <span style={{ fontSize: 11, color: '#94a3b8', fontFamily: 'monospace' }}>{relation.source_ref}</span>
+                )}
+              </div>
+              {Array.isArray(relation.items) ? (
+                <div style={{ marginTop: 8, display: 'grid', gap: 4 }}>
+                  {relation.items.map((item, j) => (
+                    <div key={`${i}-${j}`} style={{ fontSize: 12, color: '#555' }}>{relationItemText(item)}</div>
+                  ))}
+                </div>
+              ) : (
+                <div style={{ fontSize: 12, color: '#999', marginTop: 8 }}>Нет данных</div>
+              )}
+            </div>
+          ))
         ) : (
           <div style={{ fontSize: 12, color: '#999' }}>Нет данных</div>
         )}

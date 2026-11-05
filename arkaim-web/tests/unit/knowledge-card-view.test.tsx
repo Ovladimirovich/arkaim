@@ -195,6 +195,20 @@ describe('KnowledgeCardView', () => {
     expect(screen.getByText(/Оспаривается/)).toBeInTheDocument();
   });
 
+  it('отображает связи между источниками из backend (relations)', () => {
+    render(
+      <KnowledgeCardView
+        card={makeCard({
+          relations: [{ type: 'geography', items: ['region_arkaim', 'region_gardarika'], source_ref: 'world_model:region_arkaim:relations' }],
+        })}
+      />,
+    );
+
+    expect(screen.getByText(/Связи между источниками/)).toBeInTheDocument();
+    expect(screen.getAllByText('geography').length).toBeGreaterThan(0);
+    expect(screen.getByText('region_arkaim')).toBeInTheDocument();
+  });
+
   it('показывает ограничения утверждения из backend (notes), не скрывая их', () => {
     const card = makeCard();
     card.sources = [{
