@@ -40,7 +40,14 @@ export interface RelatedEntity {
   name: string;
   description?: string;
   provenance?: ProvenanceItem | null;
-  confidence?: number;
+  /** Достоверность сущности из World Engine (0.0–1.0). */
+  confidence?: number | null;
+  /** Уровень достоверности: CANON / HISTORICAL / SYSTEM_INTERPRETATION / USER_HYPOTHESIS … */
+  source_level?: string | null;
+  /** Категория происхождения: SYSTEM_INTERPRETATION / EXTERNAL_SOURCE / HYPOTHESIS … */
+  source?: string | null;
+  /** Текстовое обоснование из World Engine (если есть). */
+  provenance_notes?: string | null;
 }
 
 export interface AskAnswer {

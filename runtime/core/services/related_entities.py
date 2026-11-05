@@ -111,6 +111,11 @@ class _Candidate:
     specificity: int
     in_question: bool = False
     name_coverage: int = 0
+    # Поля достоверности из World Engine (берутся из WORLD_MODEL/*.json)
+    confidence: float | None = None  # 0.0–1.0 из поля entity.confidence
+    source_level: str | None = None  # CANON / HISTORICAL / SYSTEM_INTERPRETATION …
+    source: str | None = None  # provenance_category: SYSTEM_INTERPRETATION / EXTERNAL_SOURCE …
+    provenance_notes: str | None = None  # текстовое обоснование из provenance_notes
 
     @property
     def sort_key(self) -> tuple[bool, int, int, int, str, str]:
@@ -243,6 +248,10 @@ def _score_entity(
     query_stems: set[str],
     answer_stems: set[str],
     answer_text: str,
+    confidence: float | None = None,
+    source_level: str | None = None,
+    source: str | None = None,
+    provenance_notes: str | None = None,
 ) -> _Candidate:
     score = 0
     name_stems = _stems(name)
@@ -305,6 +314,10 @@ def _score_entity(
         specificity=_specificity(entity_type),
         in_question=in_question,
         name_coverage=name_coverage,
+        confidence=confidence,
+        source_level=source_level,
+        source=source,
+        provenance_notes=provenance_notes,
     )
 
 
@@ -353,6 +366,10 @@ def resolve_related_entities(
                 query_stems=query_stems,
                 answer_stems=answer_stems,
                 answer_text=answer_text,
+                confidence=item.get("confidence"),
+                source_level=item.get("source_level"),
+                source=item.get("source"),
+                provenance_notes=item.get("provenance_notes"),
             )
             if candidate.score >= MIN_SCORE:
                 candidates.append(candidate)
@@ -406,6 +423,14 @@ def resolve_related_entities(
                     "entity_type": candidate.entity_type,
                     "name": candidate.name,
                     "description": candidate.description[:160],
+                    "confidence": candidate.confidence,
+                    "source_level": candidate.source_level,
+                    "source": candidate.source,
+                    "provenance_notes": (
+                        candidate.provenance_notes[:160]
+                        if candidate.provenance_notes
+                        else None
+                    ),
                 }
                 for candidate in unique[:MAX_RESULTS]
             ],
