@@ -16,6 +16,7 @@ import { LInput } from '@/shared/ui/light/LInput';
 import { LButton } from '@/shared/ui/light/LButton';
 import { StateView } from '@/shared/ui/StateView';
 import { confColor, factProvenanceColor, factProvenanceLabel, isFactProvenanceWarning } from '@/shared/ui/provenance';
+import { CorrectionsReasoningsSection } from '@/shared/ui/CorrectionsReasoningsSection';
 
 // Формы ответов подтверждены живым backend (probe 2026-11-05):
 // - GET /book/knowledge/search → {ok, data: KnowledgeItem[], total}
@@ -577,12 +578,14 @@ function EntitiesSearchPanel() {
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
   const [error, setError] = useState<unknown>(null);
+  const [selectedEntity, setSelectedEntity] = useState<EntityResult | null>(null);
 
   const handleSearch = async () => {
     if (!query.trim()) return;
     setLoading(true);
     setSearched(true);
     setError(null);
+    setSelectedEntity(null);
     try {
       const data = await api.get<EntityResult[]>(`/book/os/entities?query=${encodeURIComponent(query.trim())}`);
       setResults(Array.isArray(data) ? data : []);
@@ -625,6 +628,21 @@ function EntitiesSearchPanel() {
         return <span style={{ fontSize: 11, color: '#999', fontFamily: 'monospace' }} title={s}>{s.length > 24 ? s.slice(0, 24) + '…' : s}</span>;
       },
     },
+    {
+      title: '', key: 'actions', width: 100,
+      render: (_: unknown, record: unknown) => {
+        const r = record as EntityResult;
+        return (
+          <LButton
+            size="small"
+            type={selectedEntity?.id === r.id ? 'primary' : 'default'}
+            onClick={() => setSelectedEntity(selectedEntity?.id === r.id ? null : r)}
+          >
+            {selectedEntity?.id === r.id ? 'Скрыть' : 'Подробнее'}
+          </LButton>
+        );
+      },
+    },
   ];
 
   return (
@@ -640,7 +658,14 @@ function EntitiesSearchPanel() {
       {loading ? (
         <div style={{ textAlign: 'center', padding: 48 }}><LSpin /></div>
       ) : results.length > 0 ? (
-        <LTable columns={columns} dataSource={results} rowKey="id" size="small" pagination={{ pageSize: 10 }} />
+        <>
+          <LTable columns={columns} dataSource={results} rowKey="id" size="small" pagination={{ pageSize: 10 }} />
+          {selectedEntity && (
+            <div style={{ marginTop: 16 }}>
+              <CorrectionsReasoningsSection subjectId={selectedEntity.id} />
+            </div>
+          )}
+        </>
       ) : searched ? (
         <LEmpty description="Сущностей не найдено" />
       ) : null}

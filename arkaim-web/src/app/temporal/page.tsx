@@ -33,6 +33,7 @@ import {
   LTag,
 } from '@/shared/ui/light';
 import { levelColor, confColor } from '@/shared/ui/provenance';
+import { CorrectionsReasoningsSection } from '@/shared/ui/CorrectionsReasoningsSection';
 
 const EPOCH_COLORS: Record<string, string> = {
   pre_arkaim: '#FFD700',
@@ -347,6 +348,13 @@ function TemporalContent() {
       </div>
 
       {renderBody()}
+
+      {entityId && (
+        <CorrectionsReasoningsSection
+          subjectId={entityId}
+          title={`Исправления и рассуждения для ${entityId}`}
+        />
+      )}
     </div>
   );
 }
