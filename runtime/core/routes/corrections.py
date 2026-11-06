@@ -16,7 +16,7 @@ from fastapi import APIRouter, Body, Depends, HTTPException, Query
 
 from auth.rbac import require_role
 from knowledge.correction_repository import CorrectionRepository
-from knowledge.id_validation import CorrectionIdValidator, IdFormatError
+from knowledge.id_validation import CorrectionIdValidator
 from schemas.correction import CorrectionRecord, CorrectionStatus
 
 router = APIRouter(prefix="/knowledge/corrections", tags=["Corrections"])
@@ -30,8 +30,31 @@ def get_correction_repository() -> CorrectionRepository:
 
 
 def get_id_validator() -> CorrectionIdValidator:
-    """Factory: in-memory валидатор ID (формат + принадлежность, без lookups на claims)."""
-    return CorrectionIdValidator()
+    """Factory: реальные lookups через DI (Вариант А).
+
+    Подключает существующие реестры Knowledge Core — без собственного поиска
+    и без второго хранилища (источники и честные границы описаны в
+    ``core/routes/correction_lookups.py``):
+      claims/evidence → Knowledge Card субъекта (+ M17-линкер, M2-store),
+      reasoning       → ReasoningRepository (+ принадлежность контексту),
+      temporal        → canonical temporal nodes WorldModel,
+      subject         → entity-resolution Knowledge Card / WorldKnowledgeResolver.
+    """
+    from core.routes.correction_lookups import (
+        CardClaimLookup,
+        CardEvidenceLookup,
+        RepositoryReasoningLookup,
+        WorldTemporalLookup,
+        subject_exists,
+    )
+
+    return CorrectionIdValidator(
+        claim_lookup=CardClaimLookup(),
+        evidence_lookup=CardEvidenceLookup(),
+        reasoning_lookup=RepositoryReasoningLookup(),
+        temporal_lookup=WorldTemporalLookup(),
+        subject_exists=subject_exists,
+    )
 
 
 @router.post(
@@ -206,9 +229,7 @@ async def update_correction(
         affected_reasoning_ids=affected_reasoning_ids,
     )
     if not result.ok:
-        problems = [
-            f"{e.field_name}: {e.reason}" for e in result.errors
-        ]
+        problems = [f"{e.field_name}: {e.reason}" for e in result.errors]
         raise HTTPException(
             status_code=422,
             detail={

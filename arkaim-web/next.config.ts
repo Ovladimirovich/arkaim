@@ -31,6 +31,11 @@ const nextConfig: NextConfig = {
         // :path+ требует хотя бы один сегмент, чтобы /book не перехватывался.
         { source: '/book/:path+', destination: `${BACKEND}/book/:path*` },
         { source: '/knowledge/cards/:path+', destination: `${BACKEND}/knowledge/cards/:path*` },
+        // M7: corrections/reasoning — только API, фронтенд-страниц нет.
+        // :path* матчит и голый путь (/knowledge/reasoning), иначе Next.js
+        // отдаёт свой HTML-404 вместо ответа backend'а (владелец видел 404).
+        { source: '/knowledge/corrections/:path*', destination: `${BACKEND}/knowledge/corrections/:path*` },
+        { source: '/knowledge/reasoning/:path*', destination: `${BACKEND}/knowledge/reasoning/:path*` },
         { source: '/notifications/:path+', destination: `${BACKEND}/book/notifications/:path*` },
         // Stream API — /v1/stream для SSE
         // Analytics — /analytics на верхнем уровне (без /api/ префикса)

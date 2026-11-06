@@ -16,14 +16,10 @@ CORE_DIR = Path(__file__).resolve().parent.parent.parent / "core" / "CORE"
 if str(CORE_DIR) not in sys.path:
     sys.path.insert(0, str(CORE_DIR))
 
-import pytest
 
 from knowledge.correction_repository import CorrectionRepository
 from knowledge.id_validation import (
     CorrectionIdValidator,
-    EvidenceLookup,
-    IdFormatError,
-    ReasoningLookup,
 )
 from schemas.correction import CorrectionRecord, CorrectionStatus
 
@@ -42,6 +38,7 @@ def _make_pending(correction_id: str = "corr_test") -> CorrectionRecord:
 
 
 # ── Формат ID ──────────────────────────────────────────────────────────────────
+
 
 class TestIdFormat:
     def setup_method(self):
@@ -82,6 +79,7 @@ class TestIdFormat:
 
 
 # ── Валидация PATCH ────────────────────────────────────────────────────────────
+
 
 class TestPatchValidation:
     def setup_method(self):
@@ -126,21 +124,41 @@ class TestPatchValidation:
         assert result.ok
 
 
-# ── Валидация внешних ссылок (reasoning/evidence/claims) ────────────────────────
+# ── Валидация внешних ссылок (reasoning/evidence/claims/temporal) ─────────────
+
+
+class _ReasoningRecord:
+    """Минимальная запись reasoning для проверки принадлежности контексту."""
+
+    def __init__(
+        self,
+        reasoning_id: str,
+        subject_id: str | None = None,
+        subjects: list[str] | None = None,
+    ):
+        self.id = reasoning_id
+        self.subject_id = subject_id
+        self.metadata = {"subjects": [{"subject_id": s} for s in (subjects or [])]}
+
 
 class _MockReasoningLookup:
-    def __init__(self, existing: set[str]):
-        self._existing = existing
+    def __init__(self, existing: set[str] | dict[str, object]):
+        if isinstance(existing, set):
+            self._existing = {rid: _ReasoningRecord(rid) for rid in existing}
+        else:
+            self._existing = existing
 
-    def exists(self, reasoning_id: str) -> bool:
-        return reasoning_id in self._existing
+    def get(self, reasoning_id: str):
+        return self._existing.get(reasoning_id)
 
 
 class _MockClaimLookup:
     def __init__(self, existing: set[str]):
         self._existing = existing
+        self.calls: list[tuple[str, str | None]] = []
 
-    def exists(self, claim_id: str) -> bool:
+    def exists(self, claim_id: str, subject_id: str | None = None) -> bool:
+        self.calls.append((claim_id, subject_id))
         return claim_id in self._existing
 
 
@@ -148,8 +166,23 @@ class _MockEvidenceLookup:
     def __init__(self, existing: set[str]):
         self._existing = existing
 
-    def exists(self, evidence_id: str) -> bool:
+    def exists(self, evidence_id: str, subject_id: str | None = None) -> bool:
         return evidence_id in self._existing
+
+
+class _MockTemporalLookup:
+    """node_id → entity_ids (пустой список = глобальный узел)."""
+
+    def __init__(self, nodes: dict[str, list[str]]):
+        self._nodes = nodes
+
+    def exists(self, temporal_id: str, subject_id: str | None = None) -> bool:
+        if temporal_id not in self._nodes:
+            return False
+        entity_ids = self._nodes[temporal_id]
+        if not entity_ids or not subject_id:
+            return True
+        return subject_id in entity_ids
 
 
 class TestReferenceValidation:
@@ -207,6 +240,7 @@ class TestReferenceValidation:
 
 # ── Валидация subject-контекста ─────────────────────────────────────────────────
 
+
 class TestSubjectOwnership:
     def test_unknown_subject_rejected(self):
         validator = CorrectionIdValidator(
@@ -226,3 +260,148 @@ class TestSubjectOwnership:
         record.subject_id = "region_arkaim"
         result = validator.validate(record)
         assert result.ok, [str(e) for e in result.errors]
+
+
+# ── Валидация temporal-ссылок ─────────────────────────────────────────────────
+
+
+class TestTemporalReferenceValidation:
+    def test_missing_temporal_rejected(self):
+        validator = CorrectionIdValidator(
+            temporal_lookup=_MockTemporalLookup({"temporal_today": []}),
+        )
+        record = _make_pending()
+        result = validator.validate_patch(record, temporal_reference_ids=["temporal_missing"])
+        assert not result.ok
+        assert any("temporal_missing" in e.reason for e in result.errors)
+
+    def test_global_temporal_node_passes_for_any_subject(self):
+        validator = CorrectionIdValidator(
+            temporal_lookup=_MockTemporalLookup({"temporal_today": []}),
+        )
+        record = _make_pending()
+        result = validator.validate_patch(record, temporal_reference_ids=["temporal_today"])
+        assert result.ok, [str(e) for e in result.errors]
+
+    def test_entity_scoped_temporal_requires_matching_subject(self):
+        validator = CorrectionIdValidator(
+            temporal_lookup=_MockTemporalLookup({"temporal_satya_yuga": ["region_hyperborea", "region_oceania"]}),
+        )
+        record = _make_pending()  # subject_id = region_arkaim
+        result = validator.validate_patch(record, temporal_reference_ids=["temporal_satya_yuga"])
+        assert not result.ok
+        assert any("temporal_satya_yuga" in e.reason and "контексте" in e.reason for e in result.errors)
+
+    def test_entity_scoped_temporal_passes_for_owning_subject(self):
+        validator = CorrectionIdValidator(
+            temporal_lookup=_MockTemporalLookup({"temporal_satya_yuga": ["region_hyperborea", "region_arkaim"]}),
+        )
+        record = _make_pending()
+        result = validator.validate_patch(record, temporal_reference_ids=["temporal_satya_yuga"])
+        assert result.ok, [str(e) for e in result.errors]
+
+    def test_empty_temporal_list_does_not_call_lookup(self):
+        class _Boom:
+            def exists(self, temporal_id: str, subject_id: str | None = None) -> bool:
+                raise AssertionError("lookup не должен вызываться для пустого списка")
+
+        record = _make_pending()
+        result = CorrectionIdValidator(temporal_lookup=_Boom()).validate_patch(record)
+        assert result.ok, [str(e) for e in result.errors]
+
+
+# ── Принадлежность reasoning контексту знания ─────────────────────────────────
+
+
+class TestReasoningOwnership:
+    def test_reasoning_of_other_subject_rejected(self):
+        validator = CorrectionIdValidator(
+            reasoning_lookup=_MockReasoningLookup({"r1": _ReasoningRecord("r1", subject_id="other_entity")}),
+        )
+        record = _make_pending()  # subject_id = region_arkaim
+        result = validator.validate_patch(record, affected_reasoning_ids=["r1"])
+        assert not result.ok
+        assert any("другому контексту" in e.reason for e in result.errors)
+
+    def test_reasoning_of_same_subject_passes(self):
+        validator = CorrectionIdValidator(
+            reasoning_lookup=_MockReasoningLookup({"r1": _ReasoningRecord("r1", subject_id="region_arkaim")}),
+        )
+        record = _make_pending()
+        result = validator.validate_patch(record, affected_reasoning_ids=["r1"])
+        assert result.ok, [str(e) for e in result.errors]
+
+    def test_reasoning_scoped_via_metadata_subjects_passes(self):
+        validator = CorrectionIdValidator(
+            reasoning_lookup=_MockReasoningLookup({"r1": _ReasoningRecord("r1", subjects=["region_arkaim"])}),
+        )
+        record = _make_pending()
+        result = validator.validate_patch(record, affected_reasoning_ids=["r1"])
+        assert result.ok, [str(e) for e in result.errors]
+
+    def test_unscoped_reasoning_is_global_and_passes(self):
+        """Запись без привязки (subject_id и metadata.subjects пусты) — глобальная."""
+        validator = CorrectionIdValidator(
+            reasoning_lookup=_MockReasoningLookup({"r1": _ReasoningRecord("r1", subject_id=None, subjects=[])}),
+        )
+        record = _make_pending()
+        result = validator.validate_patch(record, affected_reasoning_ids=["r1"])
+        assert result.ok, [str(e) for e in result.errors]
+
+    def test_missing_reasoning_reports_not_exists(self):
+        validator = CorrectionIdValidator(reasoning_lookup=_MockReasoningLookup(set()))
+        record = _make_pending()
+        result = validator.validate_patch(record, affected_reasoning_ids=["nope"])
+        assert not result.ok
+        assert any("не существует" in e.reason for e in result.errors)
+
+
+# ── Принадлежность claims/evidence контексту знания ───────────────────────────
+
+
+class TestSubjectScopedLookups:
+    def test_claim_lookup_receives_subject_context(self):
+        lookup = _MockClaimLookup({"claim_own"})
+        validator = CorrectionIdValidator(claim_lookup=lookup)
+        record = _make_pending()
+        result = validator.validate_patch(record, superseded_claim_ids=["claim_own"])
+        assert result.ok, [str(e) for e in result.errors]
+        assert lookup.calls == [("claim_own", "region_arkaim")]
+
+    def test_claim_of_foreign_context_rejected(self):
+        """Claim, которого нет в контексте субъекта, — чужой объект."""
+        validator = CorrectionIdValidator(claim_lookup=_MockClaimLookup(set()))
+        record = _make_pending()
+        result = validator.validate_patch(record, superseded_claim_ids=["claim_from_other_card"])
+        assert not result.ok
+        assert any("claim_from_other_card" in e.reason and "контексте 'region_arkaim'" in e.reason for e in result.errors)
+
+    def test_evidence_of_foreign_context_rejected(self):
+        validator = CorrectionIdValidator(evidence_lookup=_MockEvidenceLookup(set()))
+        record = _make_pending()
+        result = validator.validate_patch(record, evidence_ids=["ev_foreign"])
+        assert not result.ok
+        assert any("ev_foreign" in e.reason for e in result.errors)
+
+
+# ── Понятность ошибок: без каскада при неверном контексте ─────────────────────
+
+
+class TestErrorClarity:
+    def test_invalid_subject_suppresses_reference_cascade(self):
+        """Если контекст не найден — одна понятная причина, без шума по ссылкам."""
+        validator = CorrectionIdValidator(
+            subject_exists=lambda sid: False,
+            claim_lookup=_MockClaimLookup({"c1"}),
+            temporal_lookup=_MockTemporalLookup({"temporal_today": []}),
+        )
+        record = _make_pending()
+        record.subject_id = "unknown_entity"
+        result = validator.validate_patch(
+            record,
+            superseded_claim_ids=["c1"],
+            temporal_reference_ids=["temporal_today"],
+        )
+        assert not result.ok
+        assert len(result.errors) == 1, [str(e) for e in result.errors]
+        assert "unknown_entity" in result.errors[0].reason

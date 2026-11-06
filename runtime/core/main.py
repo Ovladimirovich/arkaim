@@ -414,15 +414,32 @@ from fastapi.responses import JSONResponse as _JSONResponse
 
 @app.exception_handler(HTTPException)
 async def http_exception_handler(request: Request, exc: HTTPException):
+    """Единый envelope для HTTPException.
+
+    detail может быть строкой (обычный случай) или объектом вида
+    ``{"message": str, "errors": [str, ...]}`` — тогда шапка уходит в
+    ``error.message``, а перечень проблем в ``error.details`` (тот же формат,
+    что у handler'а RequestValidationError). Раньше dict превращался в
+    ``str(dict)`` (Python-repr), и пользователь видел его в тосте.
+    """
+    detail = exc.detail
+    message = str(detail)
+    details = None
+    if isinstance(detail, dict):
+        message = str(detail.get("message") or message)
+        errors = detail.get("errors")
+        details = errors if isinstance(errors, list) else None
+
+    error: dict[str, object] = {
+        "code": f"HTTP_{exc.status_code}",
+        "message": message,
+    }
+    if details is not None:
+        error["details"] = details
+
     return _JSONResponse(
         status_code=exc.status_code,
-        content={
-            "ok": False,
-            "error": {
-                "code": f"HTTP_{exc.status_code}",
-                "message": str(exc.detail),
-            },
-        },
+        content={"ok": False, "error": error},
     )
 
 

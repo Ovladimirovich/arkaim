@@ -223,14 +223,23 @@ function KnowledgeSearchContent() {
       setEditingCorrection(null);
       await handleLoadCorrections(selectedEntity?.entity_id ?? card?.metadata?.entity_id ?? '');
     } catch (e: unknown) {
-      // ApiError: 422 от backend содержит .details (массив {message: …} или объект)
+      // ApiError: 422 от backend — error.message (шапка) + error.details (перечень)
       const apiError = e as { details?: unknown; message?: string; status?: number } | null;
       let msg: string;
       if (apiError?.status === 422 && apiError.details) {
         const d = apiError.details;
-        msg = Array.isArray(d)
-          ? d.map((item) => (typeof item === 'object' && item !== null ? String((item as Record<string, unknown>).message ?? JSON.stringify(item)) : String(item))).join('\n')
-          : JSON.stringify(d);
+        if (Array.isArray(d)) {
+          const lines = d.map((item) =>
+            typeof item === 'object' && item !== null
+              ? String((item as Record<string, unknown>).message ?? JSON.stringify(item))
+              : String(item),
+          );
+          // Шапка + конкретные проблемы; введённые данные не теряются —
+          // модалка не закрывается.
+          msg = apiError.message ? `${apiError.message}:\n${lines.join('\n')}` : lines.join('\n');
+        } else {
+          msg = JSON.stringify(d);
+        }
       } else if (apiError?.message) {
         msg = apiError.message;
       } else if (e instanceof Error) {
