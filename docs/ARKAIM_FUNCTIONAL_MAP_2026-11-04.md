@@ -255,9 +255,9 @@
 |---|---|
 | Пользователь | Через world-explorer: explore branches, future-extrapolation, alternatives. |
 | Система должна | WorldEngineV2 + FutureExtrapolator; gates. |
-| Реально работает | ✅ частично; GATED boundaries. |
-| Подтверждено | TESTS (частично). |
-| Предстоит | USER-FLOW-VERIFIED; OWNER-GATE (Stage2/EDM). |
+| Реально работает | ✅ частично; GATED boundaries. UI world-explorer подключён к backend endpoint'ам (explore/validate/hypotheses/scenarios/feedback/history). USER-FLOW-VERIFIED в живом браузере: исследование → 3 линии → сравнение (0.850/0.815) → история → F5. |
+| Подтверждено | TESTS: backend 185 passed (world_explorer, stage5 lifecycle, future extrapolation, temporal expansion); frontend 5 UC5 component tests. |
+| Предстоит | OWNER-GATE (Stage2/EDM) — не включались, не проверяются в рамках этапа. |
 
 ### UC6. Диалог с книгой и честная оценка достоверности
 
@@ -361,7 +361,7 @@
 | UC2 | IMPLEMENTED + TESTS | world/ask/world-explorer tests | USER-FLOW; F5 |
 | UC3 | **ACCEPTED** (2026-11-06) — backend TESTED, UI-навигация интегрирована и принята; USER-FLOW-VERIFIED (`region_arkaim → region_gardarika → region_sintashta`); short-ID резолв — НЕ закрыт | related tests, 5 UI-тестов KnowledgeCardView, live user-flow | short-ID resolution; F5 для related-flow |
 | UC4 | TESTED (M9); user-flow pending | temporal tests | USER-FLOW; F5 |
-| UC5 | PARTIAL (gates) | partial tests | USER-FLOW; OWNER-GATE |
+| UC5 | PARTIAL (gates) — backend + frontend реализованы и проверены; USER-FLOW-VERIFIED в браузере; OWNER-GATE (Stage2/EDM) не трогался | backend 185 tests, frontend 5 UC5 tests, live browser flow | OWNER-GATE (Stage2/EDM) |
 | UC6 | **INTEGRATION-VERIFIED** (JSON path); SSE DEFERRED; event-log gap | P0 E2E (real Pulse+Voice+keeper → `/book/ask` → confidence_state), 13+223 tests, frontend 283 | SSE; event-log; LLM-voice E2E; USER-FLOW UI |
 | UC7 | IMPLEMENTED (code); production NOT verified | ADR+code; media contract PARTIAL | REAL integration; USER-FLOW |
 | UC8 | TESTED (endpoints); F5 NOT | history tests | USER-FLOW; F5 |
