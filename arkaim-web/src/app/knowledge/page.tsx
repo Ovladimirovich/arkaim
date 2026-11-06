@@ -222,8 +222,23 @@ function KnowledgeSearchContent() {
       toast.success('Исправление обновлено');
       setEditingCorrection(null);
       await handleLoadCorrections(selectedEntity?.entity_id ?? card?.metadata?.entity_id ?? '');
-    } catch {
-      toast.error('Не удалось обновить исправление');
+    } catch (e: unknown) {
+      // ApiError: 422 от backend содержит .details (массив {message: …} или объект)
+      const apiError = e as { details?: unknown; message?: string; status?: number } | null;
+      let msg: string;
+      if (apiError?.status === 422 && apiError.details) {
+        const d = apiError.details;
+        msg = Array.isArray(d)
+          ? d.map((item) => (typeof item === 'object' && item !== null ? String((item as Record<string, unknown>).message ?? JSON.stringify(item)) : String(item))).join('\n')
+          : JSON.stringify(d);
+      } else if (apiError?.message) {
+        msg = apiError.message;
+      } else if (e instanceof Error) {
+        msg = e.message;
+      } else {
+        msg = 'Не удалось обновить исправление';
+      }
+      toast.error(msg);
     }
   };
 

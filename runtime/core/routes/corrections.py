@@ -16,6 +16,7 @@ from fastapi import APIRouter, Body, Depends, HTTPException, Query
 
 from auth.rbac import require_role
 from knowledge.correction_repository import CorrectionRepository
+from knowledge.id_validation import CorrectionIdValidator, IdFormatError
 from schemas.correction import CorrectionRecord, CorrectionStatus
 
 router = APIRouter(prefix="/knowledge/corrections", tags=["Corrections"])
@@ -26,6 +27,11 @@ def get_correction_repository() -> CorrectionRepository:
     from config import config
 
     return CorrectionRepository(data_dir=config.knowledge_repo_dir("KNOWLEDGE_CORRECTION_DIR"))
+
+
+def get_id_validator() -> CorrectionIdValidator:
+    """Factory: in-memory валидатор ID (формат + принадлежность, без lookups на claims)."""
+    return CorrectionIdValidator()
 
 
 @router.post(
@@ -173,6 +179,7 @@ async def update_correction(
     temporal_reference_ids: Optional[list[str]] = Body(None),
     affected_reasoning_ids: Optional[list[str]] = Body(None),
     repo: CorrectionRepository = Depends(get_correction_repository),
+    validator: CorrectionIdValidator = Depends(get_id_validator),
     _: None = Depends(require_role("editor", "admin")),
 ) -> CorrectionRecord:
     """PATCH: обновить PENDING-предложение без смены статуса.
@@ -181,7 +188,35 @@ async def update_correction(
     /confirm и /reject. Здесь — уточнение содержимого.
     decision_by/decided_at не обновляются: это метаданные принятого решения,
     а PENDING означает, что решение ещё не принято.
+
+    Строгая валидация ID: перед сохранением проверяется формат всех ID-ссылок.
+    Ошибки валидации возвращаются как 422 (Bad Request) с перечнем проблем,
+    чтобы пользователь мог их устранить без потери введённых данных.
     """
+    record = repo.get(correction_id)
+    if record is None:
+        raise HTTPException(404, f"correction not found: {correction_id}")
+
+    # Строгая валидация ID-ссылок (формат + принадлежность)
+    result = validator.validate_patch(
+        record,
+        superseded_claim_ids=superseded_claim_ids,
+        evidence_ids=evidence_ids,
+        temporal_reference_ids=temporal_reference_ids,
+        affected_reasoning_ids=affected_reasoning_ids,
+    )
+    if not result.ok:
+        problems = [
+            f"{e.field_name}: {e.reason}" for e in result.errors
+        ]
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "message": "ID-ссылки не прошли валидацию",
+                "errors": problems,
+            },
+        )
+
     try:
         return repo.update(
             correction_id,
