@@ -261,4 +261,133 @@ describe('KnowledgeCardView', () => {
     expect(screen.getByText(/Археологи и писатели дают разные даты/)).toBeInTheDocument();
     expect(screen.getByText(/Противоречия \(1\)/)).toBeInTheDocument();
   });
+
+  // ── UC3 / D3: UI-навигация по связям Knowledge Graph ─────────────────────
+
+  it('связи: исходящая связь (source → target) открывает связанную сущность', () => {
+    render(
+      <KnowledgeCardView
+        card={makeCard({
+          related_entities: [],
+          relations: [
+            {
+              type: 'outgoing',
+              items: [
+                {
+                  id: 'rel_1',
+                  source_id: 'region_arkaim',
+                  target_id: 'region_hyperborea',
+                  relation_type: 'geographic',
+                  description: 'Регионы одного типа: region',
+                  bidirectional: true,
+                },
+              ],
+              source_ref: 'world_model:region_arkaim:relations',
+            },
+          ],
+        })}
+      />,
+    );
+
+    expect(screen.getByText('Регионы одного типа: region')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Регионы одного типа: region'));
+    expect(push).toHaveBeenCalledWith('/world-engine?entity_id=region_hyperborea');
+  });
+
+  it('связи: входящая связь (source → card) открывает источник, ссылающийся на сущность', () => {
+    render(
+      <KnowledgeCardView
+        card={makeCard({
+          related_entities: [],
+          relations: [
+            {
+              type: 'incoming',
+              items: [
+                {
+                  id: 'rel_2',
+                  source_id: 'char_velik',
+                  target_id: 'region_arkaim',
+                  relation_type: 'located_in',
+                  description: 'Велик находится в Аркаиме',
+                  bidirectional: true,
+                },
+              ],
+              source_ref: 'world_model:region_arkaim:relations',
+            },
+          ],
+        })}
+      />,
+    );
+
+    expect(screen.getByText('Велик находится в Аркаиме')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Велик находится в Аркаиме'));
+    expect(push).toHaveBeenCalledWith('/world-engine?entity_id=char_velik');
+  });
+
+  it('связи: группа items в виде массива строк — клик ведёт на id связанной сущности', () => {
+    render(
+      <KnowledgeCardView
+        card={makeCard({
+          related_entities: [],
+          relations: [{ type: 'geographic', items: ['region_gardarika'], source_ref: 'world_model:region_arkaim:relations' }],
+        })}
+      />,
+    );
+
+    fireEvent.click(screen.getByText('region_gardarika'));
+    expect(push).toHaveBeenCalledWith('/world-engine?entity_id=region_gardarika');
+  });
+
+  it('связи: сама карточка (self-reference) не становится целью перехода', () => {
+    render(
+      <KnowledgeCardView
+        card={makeCard({
+          related_entities: [],
+          relations: [
+            {
+              type: 'outgoing',
+              items: [
+                { id: 'rel_3', source_id: 'region_arkaim', target_id: 'region_arkaim', relation_type: 'located_in', description: 'Самопринадлежность' },
+              ],
+              source_ref: 'world_model:region_arkaim:relations',
+            },
+          ],
+        })}
+      />,
+    );
+
+    expect(screen.queryByRole('button', { name: /Самопринадлежность/ })).toBeNull();
+  });
+
+  it('связи: без связей секция честно показывает «Нет данных»', () => {
+    render(<KnowledgeCardView card={makeCard({ related_entities: [], relations: [] })} />);
+
+    expect(screen.getByText(/Связанные сущности \(0\)/)).toBeInTheDocument();
+    expect(screen.getByText(/Связи между источниками \(0\)/)).toBeInTheDocument();
+  });
+
+  it('связи: переход через onOpenEntity получает целевой entity_id исходящей связи', () => {
+    const onOpenEntity = vi.fn();
+    render(
+      <KnowledgeCardView
+        card={makeCard({
+          related_entities: [],
+          relations: [
+            {
+              type: 'outgoing',
+              items: [
+                { id: 'rel_1', source_id: 'region_arkaim', target_id: 'region_hyperborea', relation_type: 'geographic', description: 'Регионы одного типа: region' },
+              ],
+              source_ref: 'world_model:region_arkaim:relations',
+            },
+          ],
+        })}
+        onOpenEntity={onOpenEntity}
+      />,
+    );
+
+    fireEvent.click(screen.getByText('Регионы одного типа: region'));
+    expect(onOpenEntity).toHaveBeenCalledWith('region_hyperborea');
+    expect(push).not.toHaveBeenCalled();
+  });
 });

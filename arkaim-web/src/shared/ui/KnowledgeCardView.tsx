@@ -52,18 +52,57 @@ function sourceLabel(name: string): string {
   return SOURCE_LABELS[name] || name;
 }
 
+/** Нормализация items группы связей: строка или массив (в backend бывают оба). */
+function relationGroupItems(relation: { type?: string; items?: unknown; source_ref?: string }): unknown[] {
+  if (typeof relation.items === 'string') return [relation.items];
+  if (Array.isArray(relation.items)) return relation.items;
+  return [];
+}
+
 /** Читаемый текст элемента связи (entity_id / label / description …). */
 function relationItemText(item: unknown): string {
   if (typeof item === 'string') return item;
   if (typeof item === 'number' || typeof item === 'boolean') return String(item);
   if (item !== null && typeof item === 'object') {
     const record = item as Record<string, unknown>;
-    for (const key of ['entity_id', 'target_id', 'source_id', 'name', 'label', 'description', 'id']) {
+    for (const key of ['name', 'label', 'entity_name', 'description', 'notes', 'entity_id', 'target_id', 'source_id', 'id', 'relation_type', 'relation', 'type']) {
       const value = record[key];
       if (typeof value === 'string' && value) return value;
     }
   }
   return 'Нет данных';
+}
+
+/** Идентификатор связанной сущности из элемента связи (объект или простой id).
+ *  Направление учитывается: для исходящей связи (source → target) связанной
+ *  сущностью является цель, для входящей — источник. Сама карточка
+ *  (cardEntityId) не является целью перехода.
+ */
+function relationItemEntityId(
+  item: unknown,
+  relationType?: string | null,
+  cardEntityId?: string | null,
+): string | null {
+  const withoutSelf = (candidate: string | null | undefined): string | null => {
+    if (candidate && candidate !== cardEntityId) return candidate;
+    return null;
+  };
+  if (typeof item === 'string') return withoutSelf(item);
+  if (item === null || typeof item !== 'object') return null;
+  const record = item as Record<string, unknown>;
+  const sourceId = typeof record.source_id === 'string' ? record.source_id : null;
+  const targetId = typeof record.target_id === 'string' ? record.target_id : null;
+  const entityId = typeof record.entity_id === 'string' ? record.entity_id : null;
+  if (relationType === 'incoming') {
+    // Связь X → card: связанная сущность — это X (source).
+    return withoutSelf(sourceId) ?? withoutSelf(entityId);
+  }
+  if (relationType === 'outgoing') {
+    // Связь card → X: связанная сущность — это X (target).
+    return withoutSelf(targetId) ?? withoutSelf(entityId);
+  }
+  const related = withoutSelf(entityId) ?? withoutSelf(targetId) ?? withoutSelf(sourceId);
+  return related;
 }
 
 /** Бейдж уровня источника: цвет + ⚠ по общим правилам provenance.ts. */
@@ -265,6 +304,15 @@ function RelationsSection({ card, onOpenEntity }: {
   const hasUnknowns = Boolean(uncertainty?.has_unknowns);
   const unknownAspects = Array.isArray(uncertainty?.unknown_aspects) ? uncertainty!.unknown_aspects : [];
 
+  /** Переход к связанной сущности: существующий контекст (knowledge) либо deep-link в /world-engine. */
+  const openRelatedEntity = (entityId: string) => {
+    if (onOpenEntity) {
+      onOpenEntity(entityId);
+      return;
+    }
+    router.push(`/world-engine?entity_id=${encodeURIComponent(entityId)}`);
+  };
+
   return (
     <div style={{ display: 'grid', gap: 12 }}>
       <div>
@@ -310,7 +358,9 @@ function RelationsSection({ card, onOpenEntity }: {
           <span style={{ fontSize: 11, color: '#94a3b8' }}>World Engine relations / Knowledge Core</span>
         </p>
         {relations.length > 0 ? (
-          relations.map((relation, i) => (
+          relations.map((relation, i) => {
+            const relatedItems = relationGroupItems(relation);
+            return (
             <div
               key={`${relation.source_ref ?? 'rel'}-${i}`}
               style={{ border: '1px solid #eef2f7', borderRadius: 10, padding: 12, background: '#fbfdff', marginBottom: 8 }}
@@ -321,17 +371,44 @@ function RelationsSection({ card, onOpenEntity }: {
                   <span style={{ fontSize: 11, color: '#94a3b8', fontFamily: 'monospace' }}>{relation.source_ref}</span>
                 )}
               </div>
-              {Array.isArray(relation.items) ? (
+              {relatedItems.length > 0 ? (
                 <div style={{ marginTop: 8, display: 'grid', gap: 4 }}>
-                  {relation.items.map((item, j) => (
-                    <div key={`${i}-${j}`} style={{ fontSize: 12, color: '#555' }}>{relationItemText(item)}</div>
-                  ))}
+                  {relatedItems.map((item, j) => {
+                    const entityId = relationItemEntityId(item, relation.type, card.metadata.entity_id);
+                    const text = relationItemText(item);
+                    const key = `${i}-${j}`;
+                    const content = <div style={{ fontSize: 12, color: '#555' }}>{text}</div>;
+                    if (!entityId) {
+                      return (
+                        <div key={key} style={{ fontSize: 12, color: '#555' }}>
+                          {text}
+                        </div>
+                      );
+                    }
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => openRelatedEntity(entityId)}
+                        title={`Перейти к связанной сущности: ${entityId}`}
+                        style={{
+                          display: 'flex', alignItems: 'center', gap: 6, textAlign: 'left',
+                          padding: '6px 8px', borderRadius: 6, cursor: 'pointer',
+                          background: '#fbfdff', border: '1px solid #eef2f7', fontSize: 12, color: '#555',
+                        }}
+                      >
+                        {content}
+                        <span style={{ marginLeft: 'auto', color: '#1890ff', fontSize: 11 }}>→</span>
+                      </button>
+                    );
+                  })}
                 </div>
               ) : (
                 <div style={{ fontSize: 12, color: '#999', marginTop: 8 }}>Нет данных</div>
               )}
             </div>
-          ))
+            );
+          })
         ) : (
           <div style={{ fontSize: 12, color: '#999' }}>Нет данных</div>
         )}
