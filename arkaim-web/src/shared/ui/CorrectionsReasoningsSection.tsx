@@ -2,7 +2,8 @@
 
 import React, { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { LCard, LSpin, LAlert, LTag } from '@/shared/ui/light';
+import { BookOutlined } from '@ant-design/icons';
+import { LCard, LButton, LSpin, LAlert, LTag } from '@/shared/ui/light';
 import {
   getKnowledgeCorrections,
   getReasonings,
@@ -13,6 +14,8 @@ import {
 type CorrectionsReasoningsSectionProps = {
   subjectId: string;
   title?: string;
+  /** Показывать кнопку перехода в Knowledge Card (признак: раздел вне /knowledge). */
+  showCardLink?: boolean;
 };
 
 const CORRECTION_STATUS_LABELS: Record<string, string> = {
@@ -39,7 +42,7 @@ const REASONING_STATUS_COLORS: Record<string, string> = {
   HYPOTHESIS: '#d97706',
 };
 
-export function CorrectionsReasoningsSection({ subjectId, title = 'Исправления и рассуждения' }: CorrectionsReasoningsSectionProps) {
+export function CorrectionsReasoningsSection({ subjectId, title = 'Исправления и рассуждения', showCardLink = true }: CorrectionsReasoningsSectionProps) {
   const correctionsQuery = useQuery({
     queryKey: ['corrections', subjectId],
     queryFn: () => getKnowledgeCorrections({ subject_id: subjectId }),
@@ -50,8 +53,14 @@ export function CorrectionsReasoningsSection({ subjectId, title = 'Исправ�
     queryFn: () => getReasonings({ subject_id: subjectId }),
   });
 
-  const corrections = useMemo(() => correctionsQuery.data ?? [], [correctionsQuery.data]);
-  const reasonings = useMemo(() => reasoningsQuery.data ?? [], [reasoningsQuery.data]);
+  const corrections = useMemo(
+    () => (correctionsQuery as { data?: KnowledgeCorrection[] }).data ?? [],
+    [correctionsQuery],
+  );
+  const reasonings = useMemo(
+    () => (reasoningsQuery as { data?: KnowledgeReasoning[] }).data ?? [],
+    [reasoningsQuery],
+  );
 
   const pendingCount = useMemo(
     () => corrections.filter((c) => c.status === 'PENDING').length,
@@ -67,7 +76,24 @@ export function CorrectionsReasoningsSection({ subjectId, title = 'Исправ�
   );
 
   return (
-    <LCard title={title} size="small" style={{ width: '100%' }}>
+    <LCard
+      title={title}
+      size="small"
+      style={{ width: '100%' }}
+      extra={
+        showCardLink ? (
+          <LButton
+            size="small"
+            icon={<BookOutlined />}
+            onClick={() => {
+              window.location.href = `/knowledge?entity_id=${encodeURIComponent(subjectId)}`;
+            }}
+          >
+            Открыть в Knowledge Card
+          </LButton>
+        ) : undefined
+      }
+    >
       <div style={{ display: 'grid', gap: 12 }}>
         {correctionsQuery.isLoading || reasoningsQuery.isLoading ? (
           <div style={{ textAlign: 'center', padding: 12 }}><LSpin size="small" /></div>

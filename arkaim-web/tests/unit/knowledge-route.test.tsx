@@ -7,7 +7,7 @@ import { KnowledgePage } from '@/app/knowledge/page';
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   usePathname: () => '/',
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: vi.fn(() => new URLSearchParams()),
 }));
 
 vi.mock('@/app/providers', () => ({
@@ -34,9 +34,12 @@ vi.mock('@/shared/api/contracts/knowledge', () => ({
   createKnowledgeCorrection: vi.fn(),
   deleteKnowledgeCorrection: vi.fn(),
   updateKnowledgeCorrection: vi.fn(),
+  getReasonings: vi.fn(),
+  getReasoning: vi.fn(),
 }));
 
 import { api } from '@/shared/lib/api';
+import { useSearchParams } from 'next/navigation';
 import { getKnowledgeTrace, getKnowledgeCard, getKnowledgeCorrections, createKnowledgeCorrection } from '@/shared/api/contracts/knowledge';
 import { useAuth } from '@/app/providers';
 
@@ -46,7 +49,6 @@ const mockGetKnowledgeTrace = getKnowledgeTrace as ReturnType<typeof vi.fn> & { 
 const mockGetKnowledgeCard = getKnowledgeCard as ReturnType<typeof vi.fn> & { mockResolvedValue: (v: unknown) => void };
 const mockGetKnowledgeCorrections = getKnowledgeCorrections as ReturnType<typeof vi.fn> & { mockResolvedValue: (v: unknown) => void };
 const mockCreateKnowledgeCorrection = createKnowledgeCorrection as ReturnType<typeof vi.fn> & { mockResolvedValue: (v: unknown) => void };
-
 const trace: unknown = {
   entity_id: 'region_arkaim',
   status: 'PARTIAL',
@@ -95,6 +97,7 @@ describe('Knowledge page', () => {
     vi.clearAllMocks();
     mockUseAuth.mockReturnValue({ user: { id: '1', role: 'reader' }, loading: false });
     mockGetKnowledgeCorrections.mockResolvedValue([]);
+    vi.mocked(useSearchParams).mockReturnValue(new URLSearchParams() as never);
   });
 
   it('renders the search form without performing a query', () => {
@@ -222,6 +225,8 @@ describe('Knowledge page', () => {
     await waitFor(() => expect(screen.getByText(/Трассировка не загружена/)).toBeInTheDocument());
   });
 
+
+
   it('loads corrections and refreshes the list after deciding', async () => {
     mockApiGet.mockResolvedValueOnce({
       query: 'аркаим',
@@ -237,8 +242,9 @@ describe('Knowledge page', () => {
     fireEvent.change(input, { target: { value: 'аркаим' } });
     fireEvent.click(screen.getByRole('button', { name: /Найти/ }));
 
-    await waitFor(() => expect(screen.getByRole('button', { name: /Открыть карточку/ })).toBeInTheDocument());
-    fireEvent.click(screen.getByRole('button', { name: /Открыть карточку/ }));
+    // Дождёмся появления кнопки и кликаем
+    const openBtn = await screen.findByRole('button', { name: /Открыть карточку/ });
+    fireEvent.click(openBtn);
 
     await waitFor(() => expect(mockGetKnowledgeCorrections).toHaveBeenCalledWith({ subject_id: 'region_arkaim' }));
   });
@@ -271,4 +277,24 @@ describe('Knowledge page', () => {
     const modalTitle = await screen.findByText('Создать исправление');
     expect(modalTitle).toBeInTheDocument();
   });
+  it('deep-link: /knowledge?entity_id=… автоматически открывает карточку сущности', async () => {
+    vi.mocked(api.get).mockResolvedValueOnce([] as never);
+    mockGetKnowledgeCard.mockResolvedValueOnce(card as never);
+    mockGetKnowledgeTrace.mockResolvedValueOnce(trace as never);
+    mockGetKnowledgeCorrections.mockResolvedValueOnce([]);
+
+    // Имитация searchParams с entity_id
+    const originalSearchParams = vi.mocked(useSearchParams);
+    originalSearchParams.mockReturnValue(new URLSearchParams({ entity_id: 'region_arkaim' }) as never);
+
+    render(<KnowledgePage />);
+
+    await waitFor(() => expect(mockGetKnowledgeCard).toHaveBeenCalledWith('region_arkaim'));
+    await waitFor(() => expect(screen.getByText('Аркаим упоминается в книге')).toBeInTheDocument());
+    // ID сущности показывается в заголовке карточки
+    expect(screen.getByText('Выбрана сущность:')).toBeInTheDocument();
+
+    originalSearchParams.mockReturnValue(new URLSearchParams() as never);
+  });
+
 });

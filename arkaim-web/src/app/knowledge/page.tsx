@@ -1,6 +1,7 @@
 ﻿'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { api } from '@/shared/lib/api';
 import { useAuth } from '@/app/providers';
 import { ProtectedRoute } from '@/shared/lib/guards';
@@ -33,6 +34,8 @@ function errorDescription(error: unknown): string {
 
 function KnowledgeSearchContent() {
   const { user } = useAuth();
+  const router = useRouter();
+  const searchParams = useSearchParams();
   // EDITOR/ADMIN — только они могут подтверждать/отклонять исправления
   // (backend: require_role('editor', 'admin') на /knowledge/corrections/*/{confirm,reject}).
   const canDecide = user ? user.role === 'editor' || user.role === 'admin' : false;
@@ -122,6 +125,29 @@ function KnowledgeSearchContent() {
     }
   };
 
+  // Deep-link: /knowledge?entity_id=… → сразу открыть карточку выбранной сущности.
+  useEffect(() => {
+    const entityId = searchParams.get('entity_id');
+    if (entityId) {
+      setSelectedEntity({ entity_id: entityId, name: entityId, category: '' });
+      setActiveTab('card');
+      void handleLoadCard(entityId);
+      void handleSearch(entityId);
+      void handleLoadCorrections(entityId);
+    }
+  }, [searchParams]);
+  // Обновление URL при выборе/сбросе сущности (без перезагрузки страницы).
+  const updateUrlEntity = (entityId: string | null) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (entityId) {
+      params.set('entity_id', entityId);
+    } else {
+      params.delete('entity_id');
+    }
+    const qs = params.toString();
+    router.replace(qs ? `/knowledge?${qs}` : '/knowledge', { scroll: false });
+  };
+
   const handleDecideCorrection = async (correction: KnowledgeCorrection, decision: 'confirm' | 'reject') => {
     const decidedAt = new Date().toISOString();
     const decisionBy = user?.id ?? correction.decision_by ?? 'reader';
@@ -207,6 +233,7 @@ function KnowledgeSearchContent() {
     void handleLoadCard(entity.entity_id);
     void handleSearch(entity.entity_id);
     void handleLoadCorrections(entity.entity_id);
+    updateUrlEntity(entity.entity_id);
   };
 
   /** Открыть связанную сущность прямо из карточки (переход в той же странице). */
@@ -221,6 +248,17 @@ function KnowledgeSearchContent() {
     void handleLoadCard(entityId);
     void handleSearch(entityId);
     void handleLoadCorrections(entityId);
+    updateUrlEntity(entityId);
+  };
+
+  const handleReset = () => {
+    setSelectedEntity(null);
+    setTrace(null);
+    setTraceError(null);
+    setCard(null);
+    setCardError(null);
+    setCorrections([]);
+    updateUrlEntity(null);
   };
 
   if (searchError) {
@@ -329,7 +367,7 @@ function KnowledgeSearchContent() {
                 {selectedEntity.name} · {selectedEntity.entity_id}
               </span>
             </div>
-            <LButton onClick={() => { setSelectedEntity(null); setTrace(null); setTraceError(null); setCard(null); setCardError(null); setCorrections([]); }} icon={<ClockCircleOutlined />}>
+            <LButton onClick={() => handleReset()} icon={<ClockCircleOutlined />}>
               Сбросить
             </LButton>
           </LSpace>

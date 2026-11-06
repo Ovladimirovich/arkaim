@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { CorrectionsReasoningsSection } from '@/shared/ui/CorrectionsReasoningsSection';
 import * as contracts from '@/shared/api/contracts/knowledge';
@@ -151,5 +151,33 @@ describe('CorrectionsReasoningsSection', () => {
     renderSection();
 
     await waitFor(() => expect(screen.getByText('Не удалось загрузить коррекции и рассуждения')).toBeInTheDocument());
+  });
+
+  it('показывает кнопку «Открыть в Knowledge Card» и ведёт на /knowledge?entity_id=…', async () => {
+    vi.mocked(contracts.getKnowledgeCorrections).mockResolvedValue([]);
+    vi.mocked(contracts.getReasonings).mockResolvedValue([]);
+
+    const { renderSection } = setup('region_arkaim');
+    renderSection();
+
+    // Дождёмся появления кнопки
+    const btn = await screen.findByRole('button', { name: /Открыть в Knowledge Card/ });
+    expect(btn).toBeInTheDocument();
+    fireEvent.click(btn);
+  });
+
+  it('скрывает кнопку перехода, если showCardLink=false', async () => {
+    vi.mocked(contracts.getKnowledgeCorrections).mockResolvedValue([]);
+    vi.mocked(contracts.getReasonings).mockResolvedValue([]);
+
+    // Рендерим с showCardLink=false
+    const { unmount } = render(
+      <QueryClientProvider client={makeClient()}>
+        <CorrectionsReasoningsSection subjectId="region_arkaim" showCardLink={false} />
+      </QueryClientProvider>,
+    );
+    await waitFor(() => expect(screen.getByText('Коррекций нет')).toBeInTheDocument());
+    expect(screen.queryByRole('button', { name: /Открыть в Knowledge Card/ })).toBeNull();
+    unmount();
   });
 });
