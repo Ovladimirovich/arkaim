@@ -236,8 +236,8 @@
 | Пользователь | Кликает связь между сущностями. |
 | Система должна | related_entities resolution (MIN_SCORE=60) → навигация. |
 | Реально работает | ✅ `services/related_entities.py`; ответ `/book/ask` несёт related. |
-| Подтверждено | TESTS. |
-| Предстоит | UI-интеграция перехода (проверка не завершена). |
+| Подтверждено | TESTS (backend); UI-навигация KnowledgeCardView — **ACCEPTED 2026-11-06** (5 UI-тестов), USER-FLOW-VERIFIED. |
+| Предстоит | НЕ требуется для принятого сценария; short-ID резолвинг — отдельное ограничение/требование. |
 
 ### UC4. Изучение исторического контекста
 
@@ -339,7 +339,7 @@
 |---|---|---|
 | Функции, которых нет | Полный user-flow для всех UC (UI-навигация связей, возврат, studio production UI); status page; admin moderation backlog — по FRONTEND_RESTORE_BACKLOG | UC3, UC8, UC7, FC10 |
 | Реализовано, но не протестировано | LLM voice E2E; real media integration; F5-проверки; user-flow UI сценариев | UC6, UC7, UC1–UC8 |
-| Протестировано, но не интегрировано | related_entities (backend) — UI-навигация (UC3); keeper event-log confidence (UC6) | UC3, UC6 |
+| Протестировано, но не интегрировано | related_entities (backend) — UI-навигация (UC3) — **интегрирована и принята** (2026-11-06, short-ID резолв остался открытым); keeper event-log confidence (UC6) | UC3, UC6 |
 | Интегрировано, но не проверено в полном user-flow | UC6 JSON path: real Pulse+Voice+keeper → `/book/ask` → confidence_state (system-level integration); frontend display — component tests; полный user-flow — pending | UC6 |
 | GATED | Stage2, EDM-RES, M10/M11 pending updates, world-engine gates | FC3, FC5/FC6, M10/M11 |
 | Отложено (owner) | SSE confidence (`confidence_state` in `/v1/stream`) — DEFERRED / PRODUCT VALUE NOT CONFIRMED | UC6, FC10, FC7 |
@@ -359,7 +359,7 @@
 |---|---|---|---|
 | UC1 | IMPLEMENTED + TESTED (backend/frontend); ask-E2E integration-verified | tests, green CI | USER-FLOW-VERIFIED; F5 NOT |
 | UC2 | IMPLEMENTED + TESTS | world/ask/world-explorer tests | USER-FLOW; F5 |
-| UC3 | TESTED (backend); UI-навигация — не интегрирована | related tests | UI integration + USER-FLOW |
+| UC3 | **ACCEPTED** (2026-11-06) — backend TESTED, UI-навигация интегрирована и принята; USER-FLOW-VERIFIED (`region_arkaim → region_gardarika → region_sintashta`); short-ID резолв — НЕ закрыт | related tests, 5 UI-тестов KnowledgeCardView, live user-flow | short-ID resolution; F5 для related-flow |
 | UC4 | TESTED (M9); user-flow pending | temporal tests | USER-FLOW; F5 |
 | UC5 | PARTIAL (gates) | partial tests | USER-FLOW; OWNER-GATE |
 | UC6 | **INTEGRATION-VERIFIED** (JSON path); SSE DEFERRED; event-log gap | P0 E2E (real Pulse+Voice+keeper → `/book/ask` → confidence_state), 13+223 tests, frontend 283 | SSE; event-log; LLM-voice E2E; USER-FLOW UI |
@@ -393,7 +393,7 @@
 |---|---|---|
 | UC1 | **Принят** — IMPLEMENTED + TESTED; интеграция Ask подтверждена | ✅ |
 | UC2 | **Принят** — IMPLEMENTED + TESTED | ✅ |
-| UC3 | **Принят с ограничением** — Backend TESTED, UI-навигация не интегрирована | ✅ |
+| UC3 | **Принят** — backend TESTED, UI-навигация ACCEPTED + USER-FLOW-VERIFIED (2026-11-06); ограничение: часть short-ID связанных сущностей не резолвится в полноценные карточки | ✅ | short-ID resolution; USER-FLOW (closed) |
 | UC4 | **Принят** — TESTED; пользовательский сценарий не подтверждён | ✅ |
 | UC5 | **Принят** — PARTIAL / GATED | ✅ |
 | UC6 | **Принят** — INTEGRATION-VERIFIED для JSON-пути | ✅ |
@@ -406,7 +406,7 @@
 
 1. **UC6 не должен зависеть от SSE.** JSON-путь уже интеграционно проверен; SSE — отдельная оценка (основной диалог, передача достоверности/неопределённости, стриминг, журналирование, LLM Voice).
 2. **F5 — отдельная проверка сохранности состояния.** Не считать, что все 8 UC блокируются отсутствием браузерного теста.
-3. **UC3 — реальный продуктовый пробел.** Backend-навигация TESTED, UI-навигация не интегрирована — важнее, чем новый недостающий тест.
+3. **UC3 — реальный продуктовый пробел.** Backend-навигация TESTED, UI-навигация не интегрирована — важнее, чем новый недостающий тест. **Статус на 2026-11-06:** пробел закрыт — UI-навигация ACCEPTED + USER-FLOW-VERIFIED; осталось закрыть только short-ID резолв.
 4. **UC7 — не сводить Media к видео.** Система должна поддерживать разные формы выражения знаний; проверка одного производственного контура ≠ оценка всей медиаконцепции.
 
 ### 17.3 Решения владельца
