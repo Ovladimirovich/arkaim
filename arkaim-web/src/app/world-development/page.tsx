@@ -1,0 +1,491 @@
+'use client';
+
+import { useState, useCallback, useRef } from 'react';
+import { LButton, LInput, LSpace, LModal } from '@/shared/ui/light';
+import { PlusOutlined, SearchOutlined, MessageOutlined, EditOutlined, CheckOutlined, CloseOutlined, ExclamationCircleOutlined } from '@ant-design/icons';
+import { message, Tag, Table, Select, Space, Alert } from 'antd';
+import {
+  listElements,
+  getElement,
+  extractScene,
+  addClaim,
+  addLink,
+  addAuthorConstraint,
+  elementDecision,
+  researchElement,
+  checkConsistency,
+  type WDElementType,
+  type WDElementStatus,
+  type WDProvenanceCategory,
+  type WDDecisionAction,
+} from '@/shared/api/contracts/world-development';
+import { ProtectedRoute } from '@/shared/lib/guards';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+
+type ElementSummary = {
+  id: string;
+  type: WDElementType;
+  name: string;
+  status: WDElementStatus;
+  version: number;
+  claims_count: number;
+  links_count: number;
+  author_constraints_count: number;
+  decisions_count: number;
+};
+
+type ClaimRow = {
+  id: string;
+  text: string;
+  provenance: WDProvenanceCategory;
+  confidence: number;
+  source_ref: string;
+  notes?: string;
+};
+
+function WorldDevelopmentPage() {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [extractOpen, setExtractOpen] = useState(false);
+  const extractTextRef = useRef<HTMLTextAreaElement | null>(null);
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [detailId, setDetailId] = useState<string | null>(null);
+  const [detailElement, setDetailElement] = useState<any>(null);
+  const [claimOpen, setClaimOpen] = useState(false);
+  const claimTextRef = useRef<HTMLTextAreaElement | null>(null);
+  const [claimProv, setClaimProv] = useState<WDProvenanceCategory>('DEVELOPED');
+  const [claimWarnings, setClaimWarnings] = useState<string[]>([]);
+  const [linkOpen, setLinkOpen] = useState(false);
+  const linkTargetRef = useRef<HTMLInputElement | null>(null);
+  const linkRelationRef = useRef<HTMLInputElement | null>(null);
+  const [decisionOpen, setDecisionOpen] = useState(false);
+  const [decisionAction, setDecisionAction] = useState<WDDecisionAction>('accept');
+  const decisionNoteRef = useRef<HTMLTextAreaElement | null>(null);
+  const [authorConstraintOpen, setAuthorConstraintOpen] = useState(false);
+  const authorConstraintTextRef = useRef<HTMLTextAreaElement | null>(null);
+
+  const queryClient = useQueryClient();
+
+  const { data: elements = [], isLoading } = useQuery<Array<ElementSummary>>({
+    queryKey: ['wd-elements', searchQuery],
+    queryFn: async () => {
+      const res = await listElements(undefined, 100);
+      let items = res.elements as ElementSummary[];
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        items = items.filter((e) => e.name.toLowerCase().includes(q));
+      }
+      return items;
+    },
+  });
+
+  const provenanceColor = (p: WDProvenanceCategory) => {
+    switch (p) {
+      case 'SOURCE': return 'green';
+      case 'AUTHOR_INTENT': return 'gold';
+      case 'INFERRED': return 'blue';
+      case 'HYPOTHESIS': return 'orange';
+      case 'DEVELOPED': return 'purple';
+      default: return 'default';
+    }
+  };
+
+  const provenanceLabel = (p: WDProvenanceCategory) => {
+    switch (p) {
+      case 'SOURCE': return 'ИСТОЧНИК (книга)';
+      case 'AUTHOR_INTENT': return 'АВТОРСКОЕ СМЫСЛОВОЕ УКАЗАНИЕ';
+      case 'INFERRED': return 'ВЫВОД';
+      case 'HYPOTHESIS': return 'ГИПОТЕЗА';
+      case 'DEVELOPED': return 'РАЗРАБОТАНО';
+      default: return p;
+    }
+  };
+
+  const handleExtract = useCallback(async () => {
+    const text = extractTextRef.current?.value.trim();
+    if (!text) { message.warning('Введите текст сцены'); return; }
+    let success = false;
+    try {
+      const res = await extractScene({ scene_text: text, source: 'book' });
+      message.success(`Извлечено элементов: ${res.total}`);
+      success = true;
+    } catch (err: any) {
+      message.error(err.message || 'Ошибка извлечения');
+    } finally {
+      if (success) {
+        setExtractOpen(false);
+        if (extractTextRef.current) extractTextRef.current.value = '';
+      }
+      await queryClient.invalidateQueries({ queryKey: ['wd-elements'] });
+    }
+  }, [queryClient]);
+
+  const openDetail = async (id: string) => {
+    setDetailId(id);
+    setDetailOpen(true);
+    try {
+      const el = await getElement(id);
+      setDetailElement(el);
+    } catch (err: any) {
+      message.error(err.message || 'Не удалось загрузить элемент');
+      setDetailOpen(false);
+    }
+  };
+
+  const handleAddClaim = useCallback(async () => {
+    const text = claimTextRef.current?.value.trim();
+    if (!detailId || !text) return;
+    try {
+      const res = await addClaim(detailId, { text, provenance: claimProv, confidence: 0.5 });
+      const warnings = (res as any).warnings || [];
+      setClaimWarnings(warnings);
+      if (warnings.length > 0) {
+        message.warning(`Внимание: ${warnings.length} предупреждение(я) о конфликте с исходным материалом`);
+      } else {
+        message.success('Утверждение добавлено');
+      }
+      setClaimOpen(false);
+      setClaimProv('DEVELOPED');
+      if (claimTextRef.current) claimTextRef.current.value = '';
+      await openDetail(detailId!);
+    } catch (err: any) { message.error(err.message || 'Ошибка добавления утверждения'); }
+  }, [detailId, claimProv]);
+
+  const handleAddAuthorConstraint = useCallback(async () => {
+    const text = authorConstraintTextRef.current?.value.trim();
+    if (!detailId || !text) return;
+    try {
+      await addAuthorConstraint(detailId, { text });
+      message.success('Авторское смысловое ограничение добавлено');
+      setAuthorConstraintOpen(false);
+      if (authorConstraintTextRef.current) authorConstraintTextRef.current.value = '';
+      await openDetail(detailId!);
+    } catch (err: any) { message.error(err.message || 'Ошибка добавления ограничения'); }
+  }, [detailId]);
+
+  const handleAddLink = useCallback(async () => {
+    const target = linkTargetRef.current?.value.trim();
+    const relation = linkRelationRef.current?.value.trim();
+    if (!detailId || !target || !relation) return;
+    try {
+      await addLink(detailId, { target_element_id: target, relation });
+      message.success('Связь добавлена');
+      setLinkOpen(false);
+      if (linkTargetRef.current) linkTargetRef.current.value = '';
+      if (linkRelationRef.current) linkRelationRef.current.value = '';
+      await openDetail(detailId!);
+    } catch (err: any) { message.error(err.message || 'Ошибка добавления связи'); }
+  }, [detailId]);
+
+  const handleDecision = useCallback(async () => {
+    const note = decisionNoteRef.current?.value.trim();
+    if (!detailId) return;
+    try {
+      const res = await elementDecision(detailId, decisionAction, { action: decisionAction, by: 'editor', note });
+      message.success(`Решение: ${decisionAction} (v${res.version})`);
+      setDecisionOpen(false);
+      if (decisionNoteRef.current) decisionNoteRef.current.value = '';
+      await openDetail(detailId!);
+      await queryClient.invalidateQueries({ queryKey: ['wd-elements'] });
+    } catch (err: any) { message.error(err.message || 'Ошибка решения'); }
+  }, [detailId, decisionAction, queryClient]);
+
+  const handleResearch = useCallback(async () => {
+    if (!detailId) return;
+    try { await researchElement({ element_id: detailId }); message.success('Контекст исследован'); }
+    catch (err: any) { message.error(err.message || 'Ошибка исследования'); }
+  }, [detailId]);
+
+  const handleConsistency = useCallback(async () => {
+    if (!detailId) return;
+    try { await checkConsistency({ element_id: detailId }); message.success('Проверка согласованности выполнена'); }
+    catch (err: any) { message.error(err.message || 'Ошибка проверки'); }
+  }, [detailId]);
+
+  const columns = [
+    { title: 'Имя', dataIndex: 'name', key: 'name', render: (t: string) => <span style={{ fontWeight: 500 }}>{t}</span> },
+    { title: 'Тип', dataIndex: 'type', key: 'type', render: (t: string) => <Tag color="blue">{t}</Tag> },
+    { title: 'Статус', dataIndex: 'status', key: 'status', render: (t: string) => <Tag color={t === 'accepted' ? 'green' : t === 'rejected' ? 'red' : 'orange'}>{t}</Tag> },
+    { title: 'Версия', dataIndex: 'version', key: 'version' },
+    { title: 'Утвержд.', dataIndex: 'claims_count', key: 'claims_count' },
+    { title: 'Автор. ogr.', dataIndex: 'author_constraints_count', key: 'author_constraints_count' },
+    { title: 'Связи', dataIndex: 'links_count', key: 'links_count' },
+    { title: 'Решения', dataIndex: 'decisions_count', key: 'decisions_count' },
+    { title: 'Действия', key: 'action', render: (t: any, r: ElementSummary) => <LButton size="small" onClick={() => openDetail(r.id)}>Открыть</LButton> },
+  ];
+
+  const linkColumns = [
+    { title: 'Целевой элемент', dataIndex: 'target_element_id', key: 'target_element_id' },
+    { title: 'Отношение', dataIndex: 'relation', key: 'relation' },
+  ];
+
+  const decisionColumns = [
+    { title: 'Действие', dataIndex: 'action', key: 'action' },
+    { title: 'Автор', dataIndex: 'by', key: 'by' },
+    { title: 'Версия', dataIndex: 'version', key: 'version' },
+    { title: 'Примечание', dataIndex: 'note', key: 'note' },
+  ];
+
+  return (
+    <div style={{ padding: 24 }}>
+      <LSpace style={{ justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+        <span style={{ fontWeight: 600, fontSize: 20 }}><PlusOutlined /> World Development — расширенный мир</span>
+        <LSpace size="middle"><LButton type="primary" icon={<PlusOutlined />} onClick={() => setExtractOpen(true)}>Извлечь из сцены</LButton></LSpace>
+      </LSpace>
+      <LSpace size="middle" style={{ marginBottom: 16 }}>
+        <LInput value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} allowClear suffix={<SearchOutlined />} placeholder="Поиск по имени..." />
+      </LSpace>
+      {isLoading ? <div style={{ padding: 24, textAlign: 'center' }}>Загрузка...</div> : elements.length === 0 ? (
+        <div style={{ padding: 24, textAlign: 'center' }}>Элементов расширенного мира пока нет. Создайте первый или извлеките из сцены.</div>
+      ) : <Table columns={columns} dataSource={elements} rowKey="id" size="middle" scroll={{ x: 'max-content' }} />}
+
+      {/* Извлечение из сцены */}
+      <LModal open={extractOpen} title="Извлечение из сцены книги" onCancel={() => setExtractOpen(false)} width={520}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div style={{ fontWeight: 600, marginBottom: 4 }}>Текст сцены</div>
+          <textarea
+            ref={extractTextRef}
+            rows={4}
+            style={{ width: '100%', padding: 8, border: '1px solid #d9d9d9', borderRadius: 4 }}
+            placeholder="Введите текст сцены из книги..."
+          />
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
+          <LButton onClick={() => setExtractOpen(false)}>Отмена</LButton>
+          <LButton type="primary" onClick={handleExtract}>Извлечь</LButton>
+        </div>
+      </LModal>
+
+      {/* Карточка элемента */}
+      <LModal open={detailOpen} title={detailElement ? detailElement.name : 'Элемент'} onCancel={() => setDetailOpen(false)} width={700}>
+        {detailElement ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div>
+              <span style={{ fontSize: 18, fontWeight: 600 }}>{detailElement.name}</span>
+              <Space size="middle" style={{ marginTop: 8 }}>
+                <Tag color="blue">{detailElement.type}</Tag>
+                <Tag color={detailElement.status === 'accepted' ? 'green' : detailElement.status === 'rejected' ? 'red' : 'orange'}>{detailElement.status}</Tag>
+                <Tag>v{detailElement.version}</Tag>
+              </Space>
+              <div style={{ marginTop: 8, color: '#666', fontSize: 12 }}>{detailElement.source_scene?.chapter} / {detailElement.source_scene?.paragraph}</div>
+            </div>
+
+            {detailElement.author_constraints?.length > 0 && (
+              <div style={{ borderTop: '1px solid var(--card-border)', paddingTop: 12 }}>
+                <div style={{ fontWeight: 600, marginBottom: 8 }}>Авторские смысловые ограничения</div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                  {detailElement.author_constraints.map((c: string, i: number) => (
+                    <div key={i} style={{ padding: 6, border: '1px solid #d9d9d9', borderRadius: 4, background: '#fff7e6' }}>
+                      <div style={{ fontSize: 13, marginBottom: 2 }}>{c}</div>
+                      <Tag color="gold" style={{ fontSize: 11 }}>АВТОРСКОЕ ИЗЫСКАНИЕ</Tag>
+                    </div>
+                  ))}
+                </div>
+                <LButton size="small" style={{ marginTop: 8 }} onClick={() => setAuthorConstraintOpen(true)}><PlusOutlined /> Добавить ограничение</LButton>
+              </div>
+            )}
+            {!detailElement.author_constraints?.length && (
+              <div style={{ borderTop: '1px solid var(--card-border)', paddingTop: 12 }}>
+                <div style={{ fontWeight: 600, marginBottom: 8 }}>Авторские смысловые ограничения</div>
+                <div style={{ color: '#999', fontSize: 12 }}>Нет авторских смысловых ограничений</div>
+                <LButton size="small" style={{ marginTop: 8 }} onClick={() => setAuthorConstraintOpen(true)}><PlusOutlined /> Добавить ограничение</LButton>
+              </div>
+            )}
+
+            <div style={{ borderTop: '1px solid var(--card-border)', paddingTop: 12 }}>
+              <div style={{ fontWeight: 600, marginBottom: 8 }}>Утверждения</div>
+              {detailElement.claims?.length === 0 ? <div style={{ color: '#999', fontSize: 12 }}>Нет утверждений</div> : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                  {detailElement.claims.map((c: ClaimRow) => (
+                    <div key={c.id} style={{ padding: 6, border: '1px solid #d9d9d9', borderRadius: 4, background: '#fafafa' }}>
+                      <div style={{ fontSize: 13, marginBottom: 2 }}>{c.text}</div>
+                      <div style={{ display: 'flex', gap: 8, fontSize: 11, color: '#666' }}>
+                        <Tag color={provenanceColor(c.provenance)}>{provenanceLabel(c.provenance)}</Tag>
+                        <span>доверие: {(c.confidence * 100).toFixed(0)}%</span>
+                        {c.source_ref && <span>источник: {c.source_ref}</span>}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <LButton size="small" style={{ marginTop: 8 }} onClick={() => setClaimOpen(true)}><PlusOutlined /> Добавить утверждение</LButton>
+            </div>
+
+            <div style={{ borderTop: '1px solid var(--card-border)', paddingTop: 12 }}>
+              <div style={{ fontWeight: 600, marginBottom: 8 }}>Связи</div>
+              {detailElement.links?.length === 0 ? <div style={{ color: '#999', fontSize: 12 }}>Нет связей</div> : (
+                <Table columns={linkColumns} dataSource={detailElement.links} size="small" />
+              )}
+              <LButton size="small" style={{ marginTop: 8 }} onClick={() => setLinkOpen(true)}><PlusOutlined /> Добавить связь</LButton>
+            </div>
+
+            <div style={{ borderTop: '1px solid var(--card-border)', paddingTop: 12 }}>
+              <div style={{ fontWeight: 600, marginBottom: 8 }}>Авторские решения</div>
+              {detailElement.decisions?.length === 0 ? <div style={{ color: '#999', fontSize: 12 }}>Нет решений</div> : (
+                <Table columns={decisionColumns} dataSource={detailElement.decisions} size="small" />
+              )}
+              <Space size="middle" style={{ marginTop: 8 }}>
+                <LButton size="small" type="primary" onClick={() => { setDecisionAction('accept'); setDecisionOpen(true); }}><CheckOutlined /> Принять</LButton>
+                <LButton size="small" onClick={() => { setDecisionAction('reject'); setDecisionOpen(true); }}><CloseOutlined /> Отклонить</LButton>
+                <LButton size="small" onClick={() => { setDecisionAction('modify'); setDecisionOpen(true); }}><EditOutlined /> Изменить</LButton>
+              </Space>
+              <Space size="middle" style={{ marginTop: 8 }}>
+                <LButton size="small" onClick={handleResearch}>Исследовать контекст</LButton>
+                <LButton size="small" onClick={handleConsistency}>Проверить согласованность</LButton>
+              </Space>
+            </div>
+
+            <div style={{ borderTop: '1px solid var(--card-border)', paddingTop: 12 }}>
+              <div style={{ fontWeight: 600, marginBottom: 8 }}><MessageOutlined /> История решений</div>
+              <LButton size="small" style={{ marginTop: 8 }} onClick={() => { window.open(`/world-development/elements/${detailElement.id}/history`, '_blank'); }}>Открыть историю в новой вкладке</LButton>
+            </div>
+          </div>
+        ) : <div style={{ padding: 24, textAlign: 'center' }}>Загрузка...</div>}
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 16 }}>
+          <LButton onClick={() => setDetailOpen(false)}>Закрыть</LButton>
+        </div>
+      </LModal>
+
+      {/* Добавление утверждения */}
+      <LModal open={claimOpen} title="Добавить утверждение" onCancel={() => setClaimOpen(false)} width={520}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {detailElement && (
+            <div style={{ padding: 8, background: '#f5f5f5', borderRadius: 4, fontSize: 12, color: '#666' }}>
+              <div style={{ fontWeight: 600, marginBottom: 2, color: '#333' }}>Исходный материал элемента:</div>
+              <div>{detailElement.source_scene?.text || '—'}</div>
+              {detailElement.author_constraints?.length > 0 && (
+                <>
+                  <div style={{ fontWeight: 600, marginTop: 8, marginBottom: 2, color: '#333' }}>Авторские смысловые ограничения:</div>
+                  <div style={{ fontSize: 12, color: '#856404', background: '#fff7e6', padding: 6, borderRadius: 4 }}>
+                    {detailElement.author_constraints.join('; ')}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+          <div style={{ fontWeight: 600, marginBottom: 4 }}>Текст утверждения</div>
+          <textarea
+            ref={claimTextRef}
+            rows={3}
+            style={{ width: '100%', padding: 8, border: '1px solid #d9d9d9', borderRadius: 4 }}
+          />
+          <div style={{ fontWeight: 600, marginBottom: 4 }}>Происхождение</div>
+          <Select value={claimProv} onChange={(v) => setClaimProv(v)} style={{ width: '100%' }}>
+            <Select.Option value="SOURCE">ИСТОЧНИК (книга)</Select.Option>
+            <Select.Option value="AUTHOR_INTENT">АВТОРСКОЕ ИЗЫСКАНИЕ</Select.Option>
+            <Select.Option value="INFERRED">ВЫВОД</Select.Option>
+            <Select.Option value="HYPOTHESIS">ГИПОТЕЗА</Select.Option>
+            <Select.Option value="DEVELOPED">РАЗРАБОТАНО</Select.Option>
+          </Select>
+          {claimProv === 'DEVELOPED' && (
+            <Alert
+              message="Внимание"
+              description="Это утверждение будет создано творчески (DEVELOPED) и НЕ является подтверждённым фактом книги. Оно требует авторского рассмотрения."
+              type="warning"
+              showIcon
+              icon={<ExclamationCircleOutlined />}
+              style={{ marginTop: 8 }}
+            />
+          )}
+          {claimProv === 'HYPOTHESIS' && (
+            <Alert
+              message="Внимание"
+              description="Это утверждение является гипотезой и требует проверки."
+              type="warning"
+              showIcon
+              icon={<ExclamationCircleOutlined />}
+              style={{ marginTop: 8 }}
+            />
+          )}
+          {claimWarnings.length > 0 && (
+            <Alert
+              message="Конфликт с исходным материалом"
+              description={claimWarnings.join('; ')}
+              type="error"
+              showIcon
+              icon={<ExclamationCircleOutlined />}
+              style={{ marginTop: 8 }}
+            />
+          )}
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
+          <LButton onClick={() => setClaimOpen(false)}>Отмена</LButton>
+          <LButton type="primary" onClick={handleAddClaim}>Добавить</LButton>
+        </div>
+      </LModal>
+
+      {/* Добавление авторского смыслового ограничения */}
+      <LModal open={authorConstraintOpen} title="Авторское смысловое ограничение" onCancel={() => setAuthorConstraintOpen(false)} width={520}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {detailElement && (
+            <div style={{ padding: 8, background: '#f5f5f5', borderRadius: 4, fontSize: 12, color: '#666' }}>
+              <div style={{ fontWeight: 600, marginBottom: 2, color: '#333' }}>Исходный материал элемента:</div>
+              <div>{detailElement.source_scene?.text || '—'}</div>
+            </div>
+          )}
+          <div style={{ fontWeight: 600, marginBottom: 4 }}>Текст ограничения</div>
+          <div style={{ fontSize: 12, color: '#666', marginBottom: 4 }}>
+            Например: «Пещера — место уединения Учителя»
+          </div>
+          <textarea
+            ref={authorConstraintTextRef}
+            rows={3}
+            style={{ width: '100%', padding: 8, border: '1px solid #d9d9d9', borderRadius: 4 }}
+          />
+          <Alert
+            message="Что это значит"
+            description="Авторское смысловое ограничение — это указание автора о том, как следует понимать элемент. Оно не является цитатой из книги, но является обязательной основой для проверки всех новых утверждений."
+            type="info"
+            showIcon
+            style={{ marginTop: 8 }}
+          />
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
+          <LButton onClick={() => setAuthorConstraintOpen(false)}>Отмена</LButton>
+          <LButton type="primary" onClick={handleAddAuthorConstraint}>Добавить</LButton>
+        </div>
+      </LModal>
+
+      {/* Добавление связи */}
+      <LModal open={linkOpen} title="Добавить связь" onCancel={() => setLinkOpen(false)} width={520}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div style={{ fontWeight: 600, marginBottom: 4 }}>Целевой элемент (ID)</div>
+          <input
+            ref={linkTargetRef}
+            style={{ width: '100%', padding: 8, border: '1px solid #d9d9d9', borderRadius: 4 }}
+          />
+          <div style={{ fontWeight: 600, marginBottom: 4 }}>Отношение</div>
+          <input
+            ref={linkRelationRef}
+            style={{ width: '100%', padding: 8, border: '1px solid #d9d9d9', borderRadius: 4 }}
+            placeholder="Напр. содержит, связан с"
+          />
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
+          <LButton onClick={() => setLinkOpen(false)}>Отмена</LButton>
+          <LButton type="primary" onClick={handleAddLink}>Добавить</LButton>
+        </div>
+      </LModal>
+
+      {/* Решение автора */}
+      <LModal open={decisionOpen} title="Авторское решение" onCancel={() => setDecisionOpen(false)} width={520}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div style={{ fontWeight: 600, marginBottom: 4 }}>Действие: {decisionAction === 'accept' ? 'Принять' : decisionAction === 'reject' ? 'Отклонить' : 'Изменить'}</div>
+          <div style={{ fontWeight: 600, marginBottom: 4 }}>Примечание</div>
+          <textarea
+            ref={decisionNoteRef}
+            rows={3}
+            style={{ width: '100%', padding: 8, border: '1px solid #d9d9d9', borderRadius: 4 }}
+          />
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
+          <LButton onClick={() => setDecisionOpen(false)}>Отмена</LButton>
+          <LButton type="primary" onClick={handleDecision}>Применить</LButton>
+        </div>
+      </LModal>
+    </div>
+  );
+}
+
+export default function WorldDevelopmentPageContent() {
+  return <ProtectedRoute><WorldDevelopmentPage /></ProtectedRoute>;
+}

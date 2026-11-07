@@ -1,7 +1,7 @@
 """World Development Extractor — извлечение смысловых элементов из произвольной сцены.
 
 Вход: произвольный текст сцены (предложение, абзац, фрагмент книги).
-Выход: набор элементов мира с утверждениями уровня SOURCE (прямое содержание сцены).
+Выход: набор элементов мира с утверждениями уровня происхождения.
 
 Разделение сущностей:
 - RealEntity — реальные объекты сцены (PLACE, PERSON, ARTIFACT и т.д.)
@@ -11,13 +11,19 @@
 Метафоры и сравнения не превращаются автоматически в реальные объекты мира.
 Тип неопределённых существ не считается человеком без подтверждения.
 
+Утверждения уровня SOURCE присваиваются только если текст сцены точно совпадает
+с фрагментом из corpora книги (BOOK_DOCUMENT.json). Произвольный текст от
+пользователя не объявляется SOURCE автоматически.
+
 Не меняет исходную книгу, канон или World Model.
 """
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Optional
 
 from .models import (
@@ -81,9 +87,11 @@ _TYPE_KEYWORDS: dict[ElementType, list[str]] = {
         "старик", "старуха", "маг", "воин", "страж",
         "отец", "мать", "сын", "дочь", "брат", "сестра",
         "друг", "враг", "гость", "хозяин", "хозяйка",
+        "фигура", "фигуры", "фигуре", "фигуру",
     ],
     ElementType.PLACE: [
-        "пещера", "долина", "гора", "река", "озеро", "море",
+        "пещера", "пещеры", "пещере", "пещеру", "пещеру",
+        "долина", "гора", "река", "озеро", "море",
         "лес", "город", "деревня", "село", "храм", "башня",
         "мост", "дорога", "тропа", "парк", "сад", "остров",
     ],
@@ -106,6 +114,57 @@ _TYPE_KEYWORDS: dict[ElementType, list[str]] = {
 }
 
 
+#: Путь к документу книги с точными цитатами и идентификаторами абзацев.
+_BOOK_DOC_PATH = Path(__file__).resolve().parents[3] / "core" / "KNOWLEDGE" / "BOOK_DOCUMENT.json"
+
+
+def _load_book_paragraphs() -> list[dict]:
+    """Загрузить абзацы книги с их идентификаторами для проверки точного совпадения."""
+    try:
+        with open(_BOOK_DOC_PATH, encoding="utf-8") as f:
+            data = json.load(f)
+        paragraphs = data.get("content", {}).get("paragraphs", [])
+        result: list[dict] = []
+        for para in paragraphs:
+            result.append(
+                {
+                    "id": para.get("id", "unknown"),
+                    "chapter_id": para.get("chapter_id", "unknown"),
+                    "chapter_title": para.get("chapter_title", ""),
+                    "chapter_number": para.get("chapter_number", 0),
+                    "text": para.get("text", ""),
+                }
+            )
+        return result
+    except Exception:
+        return []
+
+
+# Загружаем абзацы один раз при импорте модуля.
+_BOOK_PARAGRAPHS: list[dict] = _load_book_paragraphs()
+
+
+def _normalize_text(text: str) -> str:
+    """Нормализовать текст для сравнения: убрать лишние пробелы, привести к нижнему регистру,
+    нормализовать ё->е для нечувствительного к Ё/Е сравнения."""
+    text = text.lower().replace("ё", "е")
+    return " ".join(text.split())
+
+
+def _find_book_source(text: str) -> Optional[dict]:
+    """Найти точное совпадение текста в corpora книги.
+
+    Возвращает dict с id, chapter_id, chapter_title, chapter_number
+    или None, если точного совпадения нет.
+    """
+    normalized_text = _normalize_text(text)
+    for para in _BOOK_PARAGRAPHS:
+        para_text = _normalize_text(para["text"])
+        if para_text == normalized_text:
+            return para
+    return None
+
+
 @dataclass
 class ExtractionResult:
     """Результат извлечения элементов из сцены."""
@@ -118,7 +177,7 @@ class ExtractionResult:
     attributes: list[WorldDevelopmentElement] = field(default_factory=list)
     """Признаки и свойства сцены."""
     unresolved: list[str] = field(default_factory=list)
-    """Слова, не отнесенные ни к одной категории."""
+    """Слова, не отнесены ни к одной категории."""
 
     def all_elements(self) -> list[WorldDevelopmentElement]:
         return self.real_entities + self.images + self.attributes
@@ -140,6 +199,9 @@ def _stem(word: str) -> str:
     for suffix in _NOUN_SUFFIXES:
         if len(word) - len(suffix) >= 4 and word.endswith(suffix):
             return word[: -len(suffix)]
+    # Для слов на -а (пещера → пешер)
+    if len(word) > 4 and word.endswith("а"):
+        return word[:-1]
     return word
 
 
@@ -208,16 +270,16 @@ def _find_real_objects(text: str) -> list[str]:
     objects: list[str] = []
     comparison_spans: list[tuple[int, int]] = []
     for m in re.finditer(
-        rf"(?:{'|'.join(_COMPARISON_WORDS)})\s+([А-ЯЁA-zА-ЯЁa-z]+(?:\s+[а-яёa-z]+)?)",
+        rf"(?:{'|'.join(_COMPARISON_WORDS)})\s+([а-яёa-z]+(?:\s+[а-яёa-z]+)?)",
         text,
         re.IGNORECASE,
     ):
         comparison_spans.append((m.start(), m.end()))
 
-    def _in_comparison(pos: int) -> bool:
-        return any(s <= pos < e for s, e in comparison_spans)
+    def _in_comparison(start: int, end: int) -> bool:
+        return any(s <= start < e or s < end <= e for s, e in comparison_spans)
 
-    # Все значимые слова сцены
+    # Все значимые слова сцены (включая со строчной буквы)
     all_content = [w for w in _words(text) if not _is_stop(w) and len(w) >= 4]
 
     for w in all_content:
@@ -229,7 +291,18 @@ def _find_real_objects(text: str) -> list[str]:
         if is_attribute:
             continue
         # Исключаем слова из сравнений (художественные образы идут в images)
-        if _in_comparison(text.lower().find(w)):
+        # Находим все вхождения слова в тексте и проверяем каждое
+        word_start = 0
+        is_comparison = False
+        while True:
+            pos = text.lower().find(w, word_start)
+            if pos == -1:
+                break
+            if _in_comparison(pos, pos + len(w)):
+                is_comparison = True
+                break
+            word_start = pos + 1
+        if is_comparison:
             continue
         objects.append(w)
 
@@ -279,13 +352,30 @@ def extract_from_scene(
     - художественные образы (Image) — сравнения, метафоры (не реальные объекты);
     - признаки (Attribute) — свойства объектов.
 
-    Каждый элемент получает утверждения уровня SOURCE (прямое содержание сцены).
+    Утверждения уровня SOURCE присваиваются только если текст сцены точно
+    совпадает с фрагментом из corpora книги (BOOK_DOCUMENT.json).
+    Произвольный текст от пользователя не объявляется SOURCE автоматически.
+
+    Утверждения «Реальный объект X упомянут в сцене», «Художественный образ Y —
+    сравнение» и «Признак Z — свойство» носят мета-характер и не являются
+    цитатой из книги, поэтому им не присваивается SOURCE.
     """
     result = ExtractionResult(scene_text=scene_text)
 
     real_objects = _find_real_objects(scene_text)
     comparison_objects = _find_comparison_objects(scene_text)
     attributes = _find_attributes(scene_text)
+
+    # Точное совпадение с книгой — единственный источник SOURCE.
+    book_match = _find_book_source(scene_text)
+    scene_claim = None
+    if book_match:
+        scene_claim = Claim(
+            text=scene_text,
+            provenance=ProvenanceCategory.SOURCE,
+            confidence=1.0,
+            source_ref=f"book:chapter_{book_match['chapter_id']}:{book_match['id']}",
+        )
 
     used_real: set[str] = set()
     for cand in real_objects:
@@ -307,10 +397,12 @@ def extract_from_scene(
         )
         element.add_claim(Claim(
             text=f"Реальный объект '{name}' упомянут в сцене",
-            provenance=ProvenanceCategory.SOURCE,
-            confidence=0.9,
+            provenance=ProvenanceCategory.INFERRED,
+            confidence=0.7,
             source_ref=f"scene:{chapter or 'unknown'}:{paragraph or 'unknown'}",
         ))
+        if scene_claim:
+            element.add_claim(scene_claim.model_copy())
         result.real_entities.append(element)
 
     used_image: set[str] = set()
@@ -332,10 +424,12 @@ def extract_from_scene(
         )
         element.add_claim(Claim(
             text=f"Художественный образ '{name}' — сравнение в сцене, не реальный объект",
-            provenance=ProvenanceCategory.SOURCE,
-            confidence=0.8,
+            provenance=ProvenanceCategory.INFERRED,
+            confidence=0.6,
             source_ref=f"scene:{chapter or 'unknown'}:{paragraph or 'unknown'}",
         ))
+        if scene_claim:
+            element.add_claim(scene_claim.model_copy())
         result.images.append(element)
 
     used_attr: set[str] = set()
@@ -357,10 +451,12 @@ def extract_from_scene(
         )
         element.add_claim(Claim(
             text=f"Признак '{name}' — свойство объекта сцены",
-            provenance=ProvenanceCategory.SOURCE,
-            confidence=0.8,
+            provenance=ProvenanceCategory.INFERRED,
+            confidence=0.6,
             source_ref=f"scene:{chapter or 'unknown'}:{paragraph or 'unknown'}",
         ))
+        if scene_claim:
+            element.add_claim(scene_claim.model_copy())
         result.attributes.append(element)
 
     # Не распознанные слова

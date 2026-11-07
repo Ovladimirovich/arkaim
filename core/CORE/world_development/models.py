@@ -17,6 +17,9 @@ class ProvenanceCategory(str, Enum):
     """Уровень происхождения отдельного утверждения внутри элемента.
 
     SOURCE — прямое содержание книги.
+    AUTHOR_INTENT — авторская смысловая основа, указание или ограничение.
+    Это не цитата из книги и не автоматически SOURCE. Имеет собственное
+    происхождение и историю авторского задания.
     INFERRED — обоснованный вывод из имеющихся источников.
     HYPOTHESIS — предположение, требующее проверки.
     DEVELOPED — новое творческое содержание, созданное в процессе развития мира.
@@ -26,6 +29,7 @@ class ProvenanceCategory(str, Enum):
     """
 
     SOURCE = "SOURCE"
+    AUTHOR_INTENT = "AUTHOR_INTENT"
     INFERRED = "INFERRED"
     HYPOTHESIS = "HYPOTHESIS"
     DEVELOPED = "DEVELOPED"
@@ -91,6 +95,9 @@ class WorldDevelopmentElement(BaseModel):
     type: ElementType
     name: str
     source_scene: SourceScene
+    author_constraints: list[str] = Field(default_factory=list)
+    """Авторские смысловые ограничения и указания (не цитата из книги).
+    Например: «Пещера — место уединения Учителя»."""
     claims: list[Claim] = Field(default_factory=list)
     """Утверждения элемента, каждое с собственным provenance."""
     links: list[dict] = Field(default_factory=list)
@@ -107,6 +114,18 @@ class WorldDevelopmentElement(BaseModel):
 
     def add_claim(self, claim: Claim) -> None:
         self.claims.append(claim)
+        self._touch()
+
+    def add_author_constraint(self, text: str) -> None:
+        """Добавить авторское смысловое ограничение/указание."""
+        if text and text not in self.author_constraints:
+            self.author_constraints.append(text)
+            self._touch()
+
+    def add_link(self, element_id: str, relation: str, notes: str = "") -> None:
+        self.links.append(
+            {"element_id": element_id, "relation": relation, "notes": notes}
+        )
         self._touch()
 
     def add_link(self, element_id: str, relation: str, notes: str = "") -> None:
@@ -151,6 +170,7 @@ class WorldDevelopmentElement(BaseModel):
             "version": self.version,
             "claims_count": len(self.claims),
             "links_count": len(self.links),
+            "author_constraints_count": len(self.author_constraints),
             "created_at": self.created_at.isoformat(),
             "updated_at": self.updated_at.isoformat(),
         }

@@ -164,6 +164,16 @@ export const ENVELOPE_MAP: Record<string, Envelope> = {
   'POST /studio/{session_id}/reject': 'enveloped',
   'GET /studio/{session_id}/export': 'direct',
   'GET /book/reader/history/full': 'enveloped',
+  // ── World Development (Этап C; author tooling) ──
+  'GET /book/world-development/elements': 'enveloped',
+  'GET /book/world-development/elements/{element_id}': 'enveloped',
+  'POST /book/world-development/extract': 'enveloped',
+  'POST /book/world-development/elements/{element_id}/claims': 'enveloped',
+  'POST /book/world-development/elements/{element_id}/links': 'enveloped',
+  'POST /book/world-development/elements/{element_id}/decisions/{action}': 'enveloped',
+  'GET /book/world-development/elements/{element_id}/history': 'enveloped',
+  'POST /book/world-development/research': 'enveloped',
+  'POST /book/world-development/consistency': 'enveloped',
 };
 
 export function envelopeOf(method: string, path: string): Envelope {

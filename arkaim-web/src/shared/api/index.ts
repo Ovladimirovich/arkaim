@@ -14,6 +14,7 @@ export * from './contracts/world';
 export * from './contracts/worldExplorer';
 export * from './contracts/knowledge';
 export * from './contracts/studio';
+export * from './contracts/world-development';
 export * from './contracts/community';
 export * from './contracts/presence';
 export * from './contracts/email';

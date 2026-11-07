@@ -122,7 +122,13 @@ class WorldDevelopmentStore(JsonLifecycleStore):
 
         Не меняет World Model — только статус в контуре WD.
         Перенос в World Model требует отдельного OWNER-GO.
+
+        Если элемент уже принят — возвращаем информативную ошибку вместо
+        скрытого отказа жизненного цикла.
         """
+        element = self.get_element(record_id)
+        if element and element.status == STATUS_ACCEPTED:
+            return LifecycleDecision(ok=False, reason="already_accepted")
         decision = self.accept(record_id, note=note)
         if decision.ok:
             self._apply_decision_to_payload(record_id, "accept", by, note)
@@ -135,7 +141,13 @@ class WorldDevelopmentStore(JsonLifecycleStore):
         by: str = "author",
         note: str = "",
     ) -> LifecycleDecision:
-        """Отклонить элемент, сохранив как историю."""
+        """Отклонить элемент, сохранив как историю.
+
+        Если элемент уже отклонён — возвращаем информативную ошибку.
+        """
+        element = self.get_element(record_id)
+        if element and element.status == STATUS_REJECTED:
+            return LifecycleDecision(ok=False, reason="already_rejected")
         decision = self.reject(record_id, reason=note or "rejected_by_human")
         if decision.ok:
             self._apply_decision_to_payload(record_id, "reject", by, note)

@@ -1,0 +1,305 @@
+/**
+ * contracts/world-development.ts — World Development API (Этап C: авторское управление).
+ *
+ * Live-факт: все endpoints enveloped {ok, data}.
+ * Backend: runtime/core/routes/world_development.py (prefix /book/world-development).
+ * RBAC: reader — просмотр; editor/admin — создание, решения.
+ */
+
+import { apiCall } from '../client';
+
+/** Тип элемента расширенного мира. */
+export type WDElementType =
+  | 'PERSON'
+  | 'PLACE'
+  | 'EVENT'
+  | 'ARTIFACT'
+  | 'IMAGE'
+  | 'CONCEPT';
+
+/** Статус элемента. */
+export type WDElementStatus = 'proposed' | 'accepted' | 'rejected' | 'modified';
+
+/** Категория происхождения утверждения. */
+export type WDProvenanceCategory = 'SOURCE' | 'AUTHOR_INTENT' | 'INFERRED' | 'HYPOTHESIS' | 'DEVELOPED';
+
+/** Действие автора. */
+export type WDDecisionAction = 'propose' | 'accept' | 'reject' | 'modify';
+
+/** Утверждение элемента. */
+export interface WDClaim {
+  id: string;
+  text: string;
+  provenance: WDProvenanceCategory;
+  confidence: number;
+  source_ref: string;
+  notes?: string;
+}
+
+/** Авторское решение. */
+export interface WDDecision {
+  version: number;
+  action: WDDecisionAction;
+  by: string;
+  at?: string;
+  note?: string;
+}
+
+/** Исходная сцена элемента. */
+export interface WDSourceScene {
+  chapter?: string;
+  paragraph?: string;
+  text: string;
+  source: string;
+}
+
+/** Краткая сводка элемента (для списка). */
+export interface WDElementSummary {
+  id: string;
+  type: WDElementType;
+  name: string;
+  status: WDElementStatus;
+  version: number;
+  claims_count: number;
+  links_count: number;
+  author_constraints_count: number;
+  decisions_count: number;
+  created_at?: string;
+  updated_at?: string;
+  source_scene: WDSourceScene;
+}
+
+/** Полная карточка элемента. */
+export interface WDElementDetail extends WDElementSummary {
+  claims: WDClaim[];
+  links: Array<{ target_element_id: string; relation: string; notes?: string }>;
+  decisions: WDDecision[];
+  author_constraints: string[];
+}
+
+/** Список элементов. */
+export interface WDElementList {
+  elements: WDElementSummary[];
+  total: number;
+  status_filter?: string;
+}
+
+/** Запрос создания элемента вручную. */
+export interface WDCreateElementRequest {
+  type: WDElementType;
+  name: string;
+  source_scene_chapter?: string;
+  source_scene_paragraph?: string;
+  source_scene_text: string;
+  source?: string;
+  author_constraints?: string[];
+}
+
+/** Запрос извлечения из сцены. */
+export interface WDExtractSceneRequest {
+  scene_text: string;
+  chapter?: string;
+  paragraph?: string;
+  source?: string;
+}
+
+/** Извлечённый элемент. */
+export interface WDExtractedElement {
+  id: string;
+  record_id: string;
+  type: WDElementType;
+  name: string;
+  kind: 'entity' | 'attribute' | 'image';
+  status: WDElementStatus;
+}
+
+/** Результат извлечения. */
+export interface WDExtractSceneResponse {
+  scene_text: string;
+  elements: WDExtractedElement[];
+  total: number;
+  unresolved: string[];
+}
+
+/** Добавление claim. */
+export interface WDAddClaimRequest {
+  text: string;
+  provenance: WDProvenanceCategory;
+  confidence?: number;
+  source_ref?: string;
+  notes?: string;
+}
+
+/** Добавление связи. */
+export interface WDAddLinkRequest {
+  target_element_id: string;
+  relation: string;
+  notes?: string;
+}
+
+/** Решение автора. */
+export interface WDDecisionRequest {
+  action: WDDecisionAction;
+  by?: string;
+  note?: string;
+}
+
+/** Исследование контекста. */
+export interface WDResearchRequest {
+  element_id: string;
+}
+
+/** Проверка согласованности. */
+export interface WDConsistencyRequest {
+  element_id: string;
+}
+
+/** Результат проверки согласованности (один чекер). */
+export interface WDConsistencyCheck {
+  checker: string;
+  passed: boolean;
+  score: number;
+  details: string;
+  violations: string[];
+  warnings: string[];
+  recommendations: string[];
+}
+
+/** Полный отчёт согласованности. */
+export interface WDConsistencyReport {
+  element_id: string;
+  element_name: string;
+  element_type: WDElementType;
+  is_consistent: boolean;
+  overall_score: number;
+  checks: WDConsistencyCheck[];
+  recommendations: string[];
+}
+
+/** Исследование контекста. */
+export interface WDResearchContext {
+  element_id: string;
+  element_name: string;
+  element_type: WDElementType;
+  element_kind: string;
+  book_claims: Array<Record<string, unknown>>;
+  genome_claims: Array<Record<string, unknown>>;
+  world_claims: Array<Record<string, unknown>>;
+  archaeology_claims: Array<Record<string, unknown>>;
+  related_entities: Array<Record<string, unknown>>;
+  unresolved: string[];
+}
+
+// ── API ──────────────────────────────────────────────────────────
+
+export function listElements(
+  status?: WDElementStatus,
+  limit = 50,
+): Promise<WDElementList> {
+  const params = new URLSearchParams();
+  if (status) params.set('status', status);
+  params.set('limit', String(limit));
+  const qs = params.toString();
+  return apiCall<WDElementList>(
+    'GET',
+    `/book/world-development/elements${qs ? `?${qs}` : ''}`,
+  );
+}
+
+export function getElement(elementId: string): Promise<WDElementDetail> {
+  return apiCall<WDElementDetail>(
+    'GET',
+    `/book/world-development/elements/${encodeURIComponent(elementId)}`,
+  );
+}
+
+export function createElement(req: WDCreateElementRequest): Promise<{ id: string; record_id: string; status: string; summary: WDElementSummary }> {
+  return apiCall('POST', '/book/world-development/elements', { method: 'POST', body: req });
+}
+
+export function extractScene(req: WDExtractSceneRequest): Promise<WDExtractSceneResponse> {
+  return apiCall('POST', '/book/world-development/extract', { method: 'POST', body: req });
+}
+
+export function addClaim(
+  elementId: string,
+  req: WDAddClaimRequest,
+): Promise<{ element_id: string; claims_count: number; last_claim: WDAddClaimRequest }> {
+  return apiCall(
+    'POST',
+    `/book/world-development/elements/${encodeURIComponent(elementId)}/claims`,
+    { method: 'POST', body: req },
+  );
+}
+
+export function addLink(
+  elementId: string,
+  req: WDAddLinkRequest,
+): Promise<{ element_id: string; target_element_id: string; relation: string; links_count: number }> {
+  return apiCall(
+    'POST',
+    `/book/world-development/elements/${encodeURIComponent(elementId)}/links`,
+    { method: 'POST', body: req },
+  );
+}
+
+export function elementDecision(
+  elementId: string,
+  action: WDDecisionAction,
+  req: WDDecisionRequest,
+): Promise<{ element_id: string; action: WDDecisionAction; status: WDElementStatus; version: number; decision?: WDDecision }> {
+  return apiCall(
+    'POST',
+    `/book/world-development/elements/${encodeURIComponent(elementId)}/decisions/${encodeURIComponent(action)}`,
+    { method: 'POST', body: req },
+  );
+}
+
+export function getElementHistory(elementId: string): Promise<{
+  element_id: string;
+  name: string;
+  current_version: number;
+  current_status: WDElementStatus;
+  decisions: WDDecision[];
+  claims: WDClaim[];
+}> {
+  return apiCall(
+    'GET',
+    `/book/world-development/elements/${encodeURIComponent(elementId)}/history`,
+  );
+}
+
+export function researchElement(
+  req: WDResearchRequest,
+): Promise<WDResearchContext> {
+  return apiCall('POST', '/book/world-development/research', { method: 'POST', body: req });
+}
+
+export function checkConsistency(
+  req: WDConsistencyRequest,
+): Promise<WDConsistencyReport> {
+  return apiCall('POST', '/book/world-development/consistency', { method: 'POST', body: req });
+}
+
+/** Запрос добавления авторского смыслового ограничения. */
+export interface AuthorConstraintRequest {
+  text: string;
+}
+
+/** Ответ добавления авторского смыслового ограничения. */
+export interface AuthorConstraintResponse {
+  element_id: string;
+  author_constraints: string[];
+  author_constraints_count: number;
+}
+
+export function addAuthorConstraint(
+  elementId: string,
+  req: AuthorConstraintRequest,
+): Promise<AuthorConstraintResponse> {
+  return apiCall(
+    'POST',
+    `/book/world-development/elements/${encodeURIComponent(elementId)}/author-constraints`,
+    { method: 'POST', body: req },
+  );
+}

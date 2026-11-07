@@ -556,6 +556,11 @@ from core.routes.knowledge_cards import router as knowledge_cards_router
 
 app.include_router(knowledge_cards_router)
 
+# World Development routes (Author, Etapa C)
+from core.routes.world_development import router as world_development_router
+
+app.include_router(world_development_router)
+
 # World References routes (M3)
 from core.routes.world_references import router as world_references_router
 

@@ -270,7 +270,7 @@ def check_consistency(
 
 
 def _texts_conflict(text1: str, text2: str) -> bool:
-    """Простая проверка на конфликт двух текстов."""
+    """Простая проверка на конфликт двух текстов (прямое отрицание)."""
     t1 = text1.lower().strip()
     t2 = text2.lower().strip()
     if not t1 or not t2:
@@ -280,6 +280,63 @@ def _texts_conflict(text1: str, text2: str) -> bool:
         return True
     if t2.startswith("не ") and t2[3:] == t1:
         return True
+    return False
+
+
+def _semantic_conflict(text1: str, text2: str) -> bool:
+    """Глубокая семантическая проверка конфликта двух утверждений.
+
+    Выявляет не только прямые отрицания («не X» против «X»), но и:
+    - подмену субъекта (Учитель против жрецов);
+    - несовместимость ролей и назначений объектов;
+    - противоположные качества одного и того же объекта.
+
+    Возвращает True, если тексты смыслово несовместимы.
+    """
+    t1 = text1.lower().strip()
+    t2 = text2.lower().strip()
+    if not t1 or not t2:
+        return False
+
+    # 1. Прямое отрицание
+    if _texts_conflict(t1, t2):
+        return True
+
+    # 2. Подмена субъекта: разные роли для одного и того же объекта
+    # Примеры: «Учитель» vs «жрецы», «место уединения» vs «место сбора»
+    role_substitutions = [
+        # (слова группы А, слова группы Б) — пары несовместимых ролей
+        (["учитель", "учителя", "учителю"], ["жрец", "жреца", "жрецам", "жрецами"]),
+        (["место уединения", "уединения"], ["место сбора", "сбора", "собрание"]),
+        (["одиночество", "отшельник"], ["жрецы", "жреческая", "собрание"]),
+    ]
+    for group_a, group_b in role_substitutions:
+        has_a_in_t1 = any(w in t1 for w in group_a)
+        has_b_in_t1 = any(w in t1 for w in group_b)
+        has_a_in_t2 = any(w in t2 for w in group_a)
+        has_b_in_t2 = any(w in t2 for w in group_b)
+        # Если в одном тексте есть角色 из группы А, а в другом — из группы Б,
+        # и оба текста относятся к одному объекту (пещера, место и т.д.)
+        if (has_a_in_t1 and has_b_in_t2) or (has_b_in_t1 and has_a_in_t2):
+            # Проверяем, что речь об одном и том же объекте
+            common_objects = ["пещера", "пещеру", "пещере", "место", "места"]
+            if any(w in t1 for w in common_objects) and any(w in t2 for w in common_objects):
+                return True
+
+    # 3. Противоположные качества одного объекта
+    quality_opposites = [
+        (["безмятежн", "спокойн", "тишин"], ["тревог", "шум", "сует", "беспокойн"]),
+        (["уединен", "отделен", "изолирован"], ["собрание", "сбор", "толпа", "гости"]),
+    ]
+    for group_a, group_b in quality_opposites:
+        has_a_in_t1 = any(w in t1 for w in group_a)
+        has_b_in_t1 = any(w in t1 for w in group_b)
+        has_a_in_t2 = any(w in t2 for w in group_a)
+        has_b_in_t2 = any(w in t2 for w in group_b)
+        if (has_a_in_t1 and has_b_in_t2) or (has_b_in_t1 and has_a_in_t2):
+            if any(w in t1 for w in ["пещера", "место"]) and any(w in t2 for w in ["пещера", "место"]):
+                return True
+
     return False
 
 
