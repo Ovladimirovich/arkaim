@@ -24,6 +24,7 @@ from world_development.models import (
     ElementType,
     ProvenanceCategory,
     SourceScene,
+    VerificationStatus,
     WorldDevelopmentElement,
 )
 from world_development.consistency import _semantic_conflict
@@ -109,6 +110,24 @@ def _resolve_intents(refs: list[str]) -> list[dict]:
     return result
 
 
+def _relevant_book_claims(ctx, element_name: str) -> list[dict]:
+    """Книжные цитаты, действительно упоминающие элемент.
+
+    Карточка знаний, если сущность в базе знаний не найдена, возвращает
+    произвольные фрагменты книги. Такие цитаты не могут считаться
+    подтверждением элемента и отбрасываются на уровне World Development —
+    общий Knowledge Card builder не затрагивается.
+    """
+    from world_development.extractor import mentions_entity
+
+    relevant: list[dict] = []
+    for bc in ctx.book_claims:
+        bc_text = bc.get("text", "") if isinstance(bc, dict) else str(bc)
+        if bc_text and mentions_entity(bc_text, element_name):
+            relevant.append(bc)
+    return relevant
+
+
 def _element_summary(el) -> dict:
     return {
         "id": el.id,
@@ -190,6 +209,9 @@ async def get_element(
                     "confidence": c.confidence,
                     "source_ref": c.source_ref,
                     "notes": c.notes,
+                    "evidence_span": c.evidence_span,
+                    "evidence_scope": c.evidence_scope,
+                    "verification_status": c.verification_status,
                 }
                 for c in el.claims
             ],
@@ -314,11 +336,13 @@ async def add_claim(
 
     # ── Семантическая проверка: не подменяет ли не-SOURCE утверждение исходный смысл ──
     warnings: list[str] = []
+    conflict_detected = False
     if prov in (ProvenanceCategory.DEVELOPED, ProvenanceCategory.HYPOTHESIS, ProvenanceCategory.INFERRED):
         # Проверяем конфликт с существующими SOURCE-утверждениями этого элемента
         for existing in el.claims:
             if existing.provenance == ProvenanceCategory.SOURCE:
                 if _semantic_conflict(req.text, existing.text):
+                    conflict_detected = True
                     warnings.append(
                         f"Утверждение смыслово расходится с исходным материалом: "
                         f"'{existing.text[:60]}...' (происхождение: SOURCE)"
@@ -328,6 +352,7 @@ async def add_claim(
 
         for constraint in resolve_texts(el.author_constraints):
             if _semantic_conflict(req.text, constraint):
+                conflict_detected = True
                 warnings.append(
                     f"Утверждение расходится с авторским смысловым указанием: "
                     f"'{constraint[:60]}...' (происхождение: AUTHOR_INTENT)"
@@ -336,9 +361,10 @@ async def add_claim(
         try:
             from world_development.context import research_element as _research
             ctx = _research(el)
-            for bc in ctx.book_claims:
+            for bc in _relevant_book_claims(ctx, el.name):
                 bc_text = bc.get("text", "") if isinstance(bc, dict) else str(bc)
                 if bc_text and _semantic_conflict(req.text, bc_text):
+                    conflict_detected = True
                     warnings.append(
                         f"Утверждение расходится с книгой: '{bc_text[:60]}...' "
                         f"(источник: книга)"
@@ -347,6 +373,16 @@ async def add_claim(
             # Контекст недоступен — не блокируем добавление, но и не добавляем предупреждений
             pass
 
+    if conflict_detected:
+        new_status = VerificationStatus.CONFLICT
+    elif prov == ProvenanceCategory.SOURCE:
+        # Ручное утверждение со ссылкой на книгу не проверено автоматически.
+        new_status = VerificationStatus.UNVERIFIED
+    elif prov == ProvenanceCategory.INFERRED:
+        new_status = VerificationStatus.PARTIAL
+    else:
+        new_status = VerificationStatus.NOT_APPLICABLE
+
     el.add_claim(
         Claim(
             text=req.text,
@@ -354,6 +390,11 @@ async def add_claim(
             confidence=req.confidence,
             source_ref=req.source_ref,
             notes=req.notes,
+            evidence_scope=(
+                "Утверждение добавлено вручную; автоматической проверки "
+                "происхождения по фрагменту источника не выполнялось."
+            ),
+            verification_status=new_status,
         )
     )
     store.propose_element(el)  # идемпотентно: обновляет existing proposed
@@ -500,6 +541,10 @@ async def element_history(
                     "provenance": c.provenance,
                     "confidence": c.confidence,
                     "source_ref": c.source_ref,
+                    "notes": c.notes,
+                    "evidence_span": c.evidence_span,
+                    "evidence_scope": c.evidence_scope,
+                    "verification_status": c.verification_status,
                 }
                 for c in el.claims
             ],
@@ -523,6 +568,8 @@ async def research_element(
         raise HTTPException(404, f"Element '{req.element_id}' not found")
 
     ctx = _research(el)
+    book_claims = _relevant_book_claims(ctx, el.name)
+    context_found = bool(book_claims)
     return {
         "ok": True,
         "data": {
@@ -530,7 +577,15 @@ async def research_element(
             "element_name": ctx.element_name,
             "element_type": ctx.element_type,
             "element_kind": ctx.element_kind,
-            "book_claims": ctx.book_claims,
+            "context_found": context_found,
+            "context_note": (
+                "Книжные фрагменты, действительно упоминающие элемент."
+                if context_found
+                else "Подтверждающих книжных фрагментов не найдено: элемент "
+                     "не упоминается в найденных фрагментах книги. Отсутствие "
+                     "подтверждения не означает отсутствия упоминания."
+            ),
+            "book_claims": book_claims,
             "genome_claims": ctx.genome_claims,
             "world_claims": ctx.world_claims,
             "archaeology_claims": ctx.archaeology_claims,

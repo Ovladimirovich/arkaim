@@ -46,6 +46,27 @@ class ElementType(str, Enum):
     CONCEPT = "CONCEPT"
 
 
+class VerificationStatus(str, Enum):
+    """Честное состояние подтверждения утверждения.
+
+    Отличается от ProvenanceCategory: provenance отвечает на вопрос
+    «откуда взялось утверждение», verification_status — на вопрос
+    «подтверждено ли оно источником».
+
+    SUPPORTED — установлено подтверждение конкретного утверждения.
+    PARTIAL — подтверждена только часть утверждения.
+    UNVERIFIED — достаточного подтверждения нет.
+    CONFLICT — найдено противоречие.
+    NOT_APPLICABLE — проверка неприменима к этому утверждению.
+    """
+
+    SUPPORTED = "SUPPORTED"
+    PARTIAL = "PARTIAL"
+    UNVERIFIED = "UNVERIFIED"
+    CONFLICT = "CONFLICT"
+    NOT_APPLICABLE = "NOT_APPLICABLE"
+
+
 class Claim(BaseModel):
     """Одно утверждение внутри элемента мира с собственным происхождением.
 
@@ -61,6 +82,16 @@ class Claim(BaseModel):
     source_ref: str = ""
     """Ссылка на источник: «scene:chapter_1:paragraph_3», «book:entity:hero» и т.д."""
     notes: Optional[str] = None
+    evidence_span: Optional[str] = None
+    """Точный опорный фрагмент (слово или выражение), на котором держится связь.
+
+    Для SOURCE — дословный фрагмент абзаца книги. Для INFERRED — фрагмент
+    сцены, из которой сделан вывод. Хранится отдельно от notes, чтобы
+    связь можно было восстановить машинно, а не разбором текста."""
+    evidence_scope: Optional[str] = None
+    """Что именно подтверждает опорный фрагмент и чего он не подтверждает."""
+    verification_status: VerificationStatus = VerificationStatus.NOT_APPLICABLE
+    """Состояние подтверждения утверждения (см. VerificationStatus)."""
 
 
 class SourceScene(BaseModel):

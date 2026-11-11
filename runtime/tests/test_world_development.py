@@ -1,11 +1,14 @@
 # -*- coding: utf-8 -*-
 """
-World Development — регрессионные тесты этапа D.
+World Development — регрессионные тесты этапа D и приёмки этапа E.
 
 Покрытие:
 - SOURCE присваивается только при точном совпадении с абзацем книги;
 - SOURCE прикрепляется только к элементам, чей опорный фрагмент реально
   есть в этом абзаце (никаких «все фрагменты — всем элементам»);
+- у каждого утверждения есть машиночитаемый якорь (evidence_span),
+  граница подтверждения (evidence_scope) и честное состояние
+  (verification_status);
 - при неустановленной связи показывается недостаточность доказательств,
   а не подтверждённое происхождение;
 - сцена из нескольких абзацев даёт отдельные SOURCE-утверждения на каждый;
@@ -15,10 +18,14 @@ World Development — регрессионные тесты этапа D.
 - извлекаются значимые объекты мира, а не отдельные слова сцены;
 - шумовые слова не становятся элементами, реальные сущности и образы
   не теряются;
+- прилагательное «южный» не создаёт элемент «Юг», настоящее имя эпохи
+  «Кали Юги» продолжает извлекаться;
+- союз «как» сам по себе не порождает образ, корректные сравнения
+  («словно …») продолжают извлекаться;
 - AUTHOR_INTENT хранится в AUTHOR_INTENT.json и не смешивается с SOURCE;
 - элемент World Development хранит ссылку на намерение, а не его текст;
 - ссылка разрешается в исходную запись намерения;
-- связь и утверждения переживают пересоздание хранилища (персистентность);
+- связь, якорь и утверждения переживают пересоздание хранилища;
 - семантический детектор ловит подмену Учителя жрецами.
 """
 
@@ -37,8 +44,9 @@ from world_development.consistency import _semantic_conflict  # noqa: E402
 from world_development.extractor import (  # noqa: E402
     _find_book_source,
     extract_from_scene,
+    mentions_entity,
 )
-from world_development.models import ProvenanceCategory  # noqa: E402
+from world_development.models import ProvenanceCategory, VerificationStatus  # noqa: E402
 from world_development.store import WorldDevelopmentStore  # noqa: E402
 
 BOOK_DOC = REPO_ROOT / "core" / "KNOWLEDGE" / "BOOK_DOCUMENT.json"
@@ -82,7 +90,231 @@ def _names(result) -> set:
     return {e.name.lower() for e in result.all_elements()}
 
 
-# ── SOURCE: только при точном совпадении ────────────────────────
+def _element(result, name: str):
+    return next(e for e in result.all_elements() if e.name == name)
+
+
+# ── Сценарий 1. Пещера ─────────────────────────────────────────────
+
+
+def test_scenario1_cave_anchor_and_limit(book_paragraphs: dict, scene: str):
+    """SOURCE — полный абзац p_0009, якорь — «пещеры», свойства фигуры не переносятся."""
+    result = extract_from_scene(scene, chapter="ch_01", paragraph="p_0009")
+    cave = _element(result, "Пещера")
+
+    source = [c for c in cave.claims if c.provenance == ProvenanceCategory.SOURCE]
+    assert len(source) == 1
+    assert source[0].text == book_paragraphs["p_0009"]["text"], "SOURCE должен быть буквальным абзацем"
+    assert source[0].source_ref == "book:chapter_ch_01:p_0009"
+    assert source[0].evidence_span == "пещеры"
+    assert source[0].verification_status == VerificationStatus.SUPPORTED
+
+    spans = {c.evidence_span for c in cave.claims}
+    assert "безмятежна" not in spans
+    assert "величественна" not in spans
+    assert "фигура" not in spans
+
+    scope = source[0].evidence_scope
+    assert "Не подтверждает" in scope
+    assert "Не переносит на элемент утверждения" in scope
+
+
+# ── Сценарий 2. Безмятежность ──────────────────────────────────────
+
+
+def test_scenario2_property_has_own_anchor(scene: str):
+    """Свойство подтверждено своим фрагментом, а не соседним объектом."""
+    result = extract_from_scene(scene, chapter="ch_01", paragraph="p_0009")
+    calm = _element(result, "Безмятежность")
+    source = [c for c in calm.claims if c.provenance == ProvenanceCategory.SOURCE]
+    assert len(source) == 1
+    assert source[0].evidence_span == "безмятежна"
+    assert source[0].source_ref == "book:chapter_ch_01:p_0009"
+    assert source[0].verification_status == VerificationStatus.SUPPORTED
+
+
+# ── Сценарий 3. Пространство ───────────────────────────────────────
+
+
+def test_scenario3_second_paragraph_own_evidence(book_paragraphs: dict, scene: str):
+    """Элемент второго абзаца подтверждён именно своим абзацем."""
+    result = extract_from_scene(scene, chapter="ch_01", paragraph="p_0009")
+    space = _element(result, "Пространство")
+    source = [c for c in space.claims if c.provenance == ProvenanceCategory.SOURCE]
+    assert len(source) == 1
+    assert source[0].source_ref == "book:chapter_ch_01:p_0010"
+    assert source[0].text == book_paragraphs["p_0010"]["text"]
+    assert source[0].evidence_span == "пространства"
+
+
+# ── Сценарий 4. Составной образ ────────────────────────────────────
+
+
+def test_scenario4_compound_image_anchor_is_whole_phrase(book_paragraphs: dict):
+    """«Каменное изваяние» подтверждено всей фразой, а не одним словом."""
+    result = extract_from_scene(book_paragraphs["p_0009"]["text"])
+    image = _element(result, "Каменное изваяние")
+    source = [c for c in image.claims if c.provenance == ProvenanceCategory.SOURCE]
+    assert len(source) == 1
+    assert source[0].evidence_span == "каменное изваяние"
+    assert source[0].evidence_span in book_paragraphs["p_0009"]["text"].lower()
+
+
+# ── Сценарий 5. Короткая основа ────────────────────────────────────
+
+
+def test_scenario5_short_root_not_silently_matched(book_paragraphs: dict):
+    """Короткая основа «мир» не объединяется с «мира» — ложного подтверждения нет."""
+    genitive = book_paragraphs["p_0346"]["text"]
+    assert "мира" in genitive
+    result = extract_from_scene(genitive)
+    assert "Мир" not in _names(result), "форма «мира» не должна давать элемент «Мир»"
+
+    nominative = book_paragraphs["p_0147"]["text"]
+    result2 = extract_from_scene(nominative)
+    assert "мир" in _names(result2), "точная форма «мир» должна извлекаться"
+
+
+# ── Сценарий 6. Ложное совпадение по корню ─────────────────────────
+
+
+def test_scenario6_adjective_yuzhny_not_place_yug(book_paragraphs: dict):
+    """«Южного города» — прилагательное, а не название места «Юг»."""
+    for pid in ("p_0093", "p_0421", "p_0556", "p_0561"):
+        result = extract_from_scene(book_paragraphs[pid]["text"])
+        assert "Юг" not in _names(result), f"в {pid} прилагательное «южный» создало элемент «Юг»"
+
+
+def test_scenario6_real_epoch_name_still_extracted(book_paragraphs: dict):
+    """Настоящие имена эпох «Кали Юги» и «Сати Юги» продолжают извлекаться."""
+    cases = [
+        ("p_0528", "сати юги"),
+        ("p_0529", "кали юги"),
+        ("p_0806", "кали юги"),
+    ]
+    for pid, expected in cases:
+        result = extract_from_scene(book_paragraphs[pid]["text"])
+        assert expected in _names(result), f"в {pid} потеряно имя «{expected}»"
+
+
+# ── Сценарий 7. Слово присутствует, смысл не доказан ─────────────
+
+
+def test_scenario7_word_present_but_meaning_unproven(book_paragraphs: dict):
+    """Общее слово даёт элемент, но граница подтверждения это фиксирует."""
+    result = extract_from_scene(book_paragraphs["p_0495"]["text"])
+    town = _element(result, "Город")
+    source = [c for c in town.claims if c.provenance == ProvenanceCategory.SOURCE]
+    assert len(source) == 1
+    assert source[0].evidence_span == "город"
+    scope = source[0].evidence_scope
+    assert "Не подтверждает" in scope
+    assert "Не переносит на элемент утверждения" in scope
+
+
+def test_scenario7_comparison_via_kak_is_tentative(book_paragraphs: dict):
+    """Сравнение по неоднозначному маркеру «как» не получает подтверждения."""
+    result = extract_from_scene(book_paragraphs["p_0197"]["text"])
+    images = result.images
+    assert images, "настоящее сравнение «как газы отравляют землю» должно извлекаться"
+    for image in images:
+        for c in image.claims:
+            if c.provenance == ProvenanceCategory.SOURCE:
+                assert c.verification_status == VerificationStatus.PARTIAL
+                assert "не подтверждён" in (c.evidence_scope or "")
+
+
+def test_scenario7_unambiguous_comparison_is_supported(book_paragraphs: dict):
+    """Сравнение по однозначному маркеру «словно» подтверждается полностью."""
+    result = extract_from_scene(book_paragraphs["p_0009"]["text"])
+    image = _element(result, "Каменное изваяние")
+    source = [c for c in image.claims if c.provenance == ProvenanceCategory.SOURCE]
+    assert source[0].verification_status == VerificationStatus.SUPPORTED
+
+
+# ── Сценарий 8. Нет подтверждения ─────────────────────────────────
+
+
+def test_scenario8_no_false_source_for_paraphrase():
+    paraphrase = "Давным-давно он покинул обычный мир и укрылся в тихом месте, где ничто не тревожило его покой."
+    result = extract_from_scene(paraphrase)
+    assert _source_claims(result) == []
+    for element in result.all_elements():
+        for c in element.claims:
+            assert c.verification_status == VerificationStatus.UNVERIFIED
+            assert "не подтверждено" in (c.notes or "") or "не совпадает" in (c.notes or "")
+
+
+def test_scenario8_element_absent_from_paragraph_is_unverified(book_paragraphs: dict):
+    """Элемент, чей якорь отсутствует в найденном абзаце, не получает SOURCE."""
+    scene = book_paragraphs["p_0009"]["text"] + " " + book_paragraphs["p_0010"]["text"]
+    result = extract_from_scene(scene, chapter="ch_01", paragraph="p_0009")
+    for element in result.all_elements():
+        for c in element.claims:
+            if c.provenance == ProvenanceCategory.SOURCE:
+                assert c.evidence_span
+                assert c.evidence_span.lower() in c.text.lower()
+
+
+# ── Сценарий 9. Разделение происхождения ──────────────────────────
+
+
+def test_scenario9_provenance_levels_are_distinct(scene: str):
+    """SOURCE, INFERRED и DEVELOPED различимы по происхождению и статусу."""
+    result = extract_from_scene(scene, chapter="ch_01", paragraph="p_0009")
+    cave = _element(result, "Пещера")
+
+    provenances = {c.provenance for c in cave.claims}
+    assert ProvenanceCategory.SOURCE in provenances
+    assert ProvenanceCategory.INFERRED in provenances
+
+    source = [c for c in cave.claims if c.provenance == ProvenanceCategory.SOURCE]
+    inferred = [c for c in cave.claims if c.provenance == ProvenanceCategory.INFERRED]
+    assert source[0].verification_status == VerificationStatus.SUPPORTED
+    assert inferred[0].verification_status == VerificationStatus.PARTIAL
+    assert "не цитата книги" in (inferred[0].evidence_scope or "")
+
+    developed = type(cave)(
+        type="CONCEPT",
+        name="Проверка",
+        source_scene=cave.source_scene,
+    )
+    developed.add_claim(
+        type(cave.claims[0])(
+            text="Предложение системы",
+            provenance=ProvenanceCategory.DEVELOPED,
+            source_ref="system:creative_proposal",
+            evidence_scope="Творческое предложение.",
+            verification_status=VerificationStatus.NOT_APPLICABLE,
+        )
+    )
+    assert developed.claims_by_provenance(ProvenanceCategory.DEVELOPED)
+
+
+# ── Сценарий 10. Persistence и сохранность связи ──────────────────
+
+
+def test_scenario10_anchor_and_link_survive_reload(scene: str, tmp_path: Path):
+    """Якорь, статус и ссылка на намерение переживают пересоздание хранилища."""
+    result = extract_from_scene(scene, chapter="ch_01", paragraph="p_0009")
+    cave = _element(result, "Пещера")
+    cave.add_author_constraint(ai.make_ref(INTENT_ID))
+
+    store = WorldDevelopmentStore(data_dir=tmp_path)
+    store.propose_element(cave)
+
+    reloaded = WorldDevelopmentStore(data_dir=tmp_path).get_element(cave.id)
+    assert reloaded is not None
+    assert reloaded.author_constraints == [f"author_intent:{INTENT_ID}"]
+    source = [c for c in reloaded.claims if c.provenance == ProvenanceCategory.SOURCE]
+    assert len(source) == 1
+    assert source[0].evidence_span == "пещеры"
+    assert source[0].verification_status == VerificationStatus.SUPPORTED
+    assert source[0].evidence_scope
+    assert len(reloaded.claims) == len(cave.claims)
+
+
+# ── Регрессии этапа D ──────────────────────────────────────────────
 
 
 def test_exact_single_paragraph_gives_source(book_paragraphs: dict):
@@ -98,15 +330,11 @@ def test_composite_scene_covers_both_paragraphs(scene: str):
 
 
 def test_source_attached_only_to_confirming_elements(scene: str):
-    """SOURCE не прикрепляется ко всем элементам сцены подряд."""
     result = extract_from_scene(scene, chapter="ch_01", paragraph="p_0009")
     by_name = {e.name: e for e in result.all_elements()}
 
-    cave = by_name["Пещера"]
-    assert _source_refs_of(cave) == {"book:chapter_ch_01:p_0009"}, "«Пещера» есть только в p_0009"
-
-    space = by_name["Пространство"]
-    assert _source_refs_of(space) == {"book:chapter_ch_01:p_0010"}, "«Пространство» есть только в p_0010"
+    assert _source_refs_of(by_name["Пещера"]) == {"book:chapter_ch_01:p_0009"}
+    assert _source_refs_of(by_name["Пространство"]) == {"book:chapter_ch_01:p_0010"}
 
     for element in result.all_elements():
         assert len(_source_refs_of(element)) <= 1, f"у «{element.name}» лишние SOURCE"
@@ -135,8 +363,7 @@ def test_source_ref_points_to_own_paragraph(scene: str, book_paragraphs: dict):
 def test_paraphrase_gets_no_source():
     paraphrase = "Давным-давно он покинул обычный мир и укрылся в тихом месте, где ничто не тревожило его покой."
     assert _find_book_source(paraphrase) == []
-    result = extract_from_scene(paraphrase)
-    assert _source_claims(result) == []
+    assert _source_claims(extract_from_scene(paraphrase)) == []
 
 
 def test_changed_character_gets_no_source(book_paragraphs: dict):
@@ -146,7 +373,6 @@ def test_changed_character_gets_no_source(book_paragraphs: dict):
 
 
 def test_orthography_difference_still_matches(book_paragraphs: dict):
-    """ё/е и лишние пробелы не мешают точному совпадению."""
     text = book_paragraphs["p_0010"]["text"].replace("изменённом", "измененном")
     matches = _find_book_source(text)
     assert [m["id"] for m in matches] == ["p_0010"]
@@ -162,20 +388,7 @@ def test_inferred_meta_claims_present_without_source():
     result = extract_from_scene("Пещера была полна золота и жрецы приносили дары.")
     assert result.all_elements()
     for element in result.all_elements():
-        inferred = element.claims_by_provenance(ProvenanceCategory.INFERRED)
-        assert inferred, "мета-утверждение должно носить уровень INFERRED"
-
-
-def test_insufficient_evidence_is_reported():
-    """Нет подтверждения — значит нет SOURCE, а есть явное указание на это."""
-    result = extract_from_scene("Пещера была полна золота и жрецы приносили дары.")
-    for element in result.all_elements():
-        assert _source_refs_of(element) == set()
-        notes = " ".join(c.notes or "" for c in element.claims)
-        assert "не подтверждено" in notes
-
-
-# ── Извлечение значимых объектов, а не отдельных слов ─────────
+        assert element.claims_by_provenance(ProvenanceCategory.INFERRED)
 
 
 def test_control_scene_has_no_noise_elements(scene: str):
@@ -203,13 +416,11 @@ def test_control_scene_covers_all_categories(scene: str):
 
 
 def test_control_scene_is_compact(scene: str):
-    """Сцена из двух абзацев не должна давать десятки элементов."""
     result = extract_from_scene(scene, chapter="ch_01", paragraph="p_0009")
     assert len(result.all_elements()) <= 12
 
 
 def test_other_chapters_keep_real_entities(book_paragraphs: dict):
-    """Сцены из других глав: имена и места не теряются."""
     cases = [
         ("p_0088", {"велик"}),
         ("p_0494", {"гиперборея"}),
@@ -224,14 +435,28 @@ def test_other_chapters_keep_real_entities(book_paragraphs: dict):
 
 
 def test_comparison_phrase_stays_one_image(book_paragraphs: dict):
-    """«словно каменное изваяние» — один образ, а не слово + образ."""
     result = extract_from_scene(book_paragraphs["p_0009"]["text"])
     image_names = {e.name.lower() for e in result.images}
     assert image_names == {"каменное изваяние"}
     assert "каменный" not in _names(result)
 
 
-# ── AUTHOR_INTENT ───────────────────────────────────────────────
+def test_conjunction_kak_does_not_create_image(book_paragraphs: dict):
+    """Союз «как» сам по себе образом не является."""
+    for pid in ("p_0037", "p_0020", "p_0034", "p_0611"):
+        result = extract_from_scene(book_paragraphs[pid]["text"])
+        assert result.images == [], f"в {pid} союз «как» создал ложный образ"
+
+
+def test_real_comparisons_still_extracted(book_paragraphs: dict):
+    """Настоящие сравнения продолжают извлекаться."""
+    assert extract_from_scene(book_paragraphs["p_0009"]["text"]).images
+    assert extract_from_scene(book_paragraphs["p_0408"]["text"]).images
+    assert extract_from_scene(book_paragraphs["p_0197"]["text"]).images
+    assert extract_from_scene(book_paragraphs["p_0664"]["text"]).images
+
+
+# ── AUTHOR_INTENT ──────────────────────────────────────────────────
 
 
 def test_author_intent_record_exists():
@@ -262,7 +487,6 @@ def test_author_intent_scene_text_spelling():
 
 
 def test_author_intent_is_not_source():
-    """Extractor не должен выдавать AUTHOR_INTENT как SOURCE."""
     result = extract_from_scene("Пещера была полна золота.")
     for element in result.all_elements():
         assert element.claims_by_provenance(ProvenanceCategory.AUTHOR_INTENT) == []
@@ -270,7 +494,7 @@ def test_author_intent_is_not_source():
 
 def test_element_stores_link_not_text(scene: str):
     result = extract_from_scene(scene, chapter="ch_01", paragraph="p_0009")
-    cave = next(e for e in result.all_elements() if e.name == "Пещера")
+    cave = _element(result, "Пещера")
     cave.add_author_constraint(ai.make_ref(INTENT_ID))
     assert cave.author_constraints == [f"author_intent:{INTENT_ID}"]
     intent_text = ai.get_intent(INTENT_ID)["text"]
@@ -279,7 +503,7 @@ def test_element_stores_link_not_text(scene: str):
 
 def test_link_resolves_to_source_record(scene: str):
     result = extract_from_scene(scene, chapter="ch_01", paragraph="p_0009")
-    cave = next(e for e in result.all_elements() if e.name == "Пещера")
+    cave = _element(result, "Пещера")
     cave.add_author_constraint(ai.make_ref(INTENT_ID))
     resolved = ai.resolve_ref(cave.author_constraints[0])
     assert resolved is not None
@@ -292,25 +516,16 @@ def test_intents_for_scene_by_book_paragraph(scene: str):
     assert INTENT_ID in found
 
 
-# ── Персистентность ─────────────────────────────────────────────
+# ── Вспомогательное ───────────────────────────────────────────────
 
 
-def test_element_persists_with_link_and_claims(scene: str, tmp_path: Path):
-    result = extract_from_scene(scene, chapter="ch_01", paragraph="p_0009")
-    cave = next(e for e in result.all_elements() if e.name == "Пещера")
-    cave.add_author_constraint(ai.make_ref(INTENT_ID))
-
-    store = WorldDevelopmentStore(data_dir=tmp_path)
-    store.propose_element(cave)
-
-    reloaded = WorldDevelopmentStore(data_dir=tmp_path).get_element(cave.id)
-    assert reloaded is not None
-    assert reloaded.author_constraints == [f"author_intent:{INTENT_ID}"]
-    assert len(reloaded.claims) == len(cave.claims)
-    assert _source_refs_of(reloaded) == {"book:chapter_ch_01:p_0009"}
+def test_mentions_entity_filters_irrelevant_book_quotes():
+    assert mentions_entity("Покинувший пещеру Учитель неподвижно сидел", "Пещера")
+    assert not mentions_entity("Судороги планеты учащаются", "Пещера")
+    assert not mentions_entity("Покинувший пещеру Учитель неподвижно сидел", "Гиперборея")
 
 
-# ── Семантическая защита авторского намерения ──────────────────
+# ── Семантическая защита авторского намерения ────────────────────
 
 
 def test_priest_substitution_is_detected():

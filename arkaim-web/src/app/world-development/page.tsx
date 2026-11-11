@@ -15,11 +15,13 @@ import {
   elementDecision,
   researchElement,
   checkConsistency,
+  getElementHistory,
   type WDElementType,
   type WDElementStatus,
   type WDProvenanceCategory,
   type WDDecisionAction,
   type WDAuthorIntent,
+  type WDVerificationStatus,
 } from '@/shared/api/contracts/world-development';
 import { ProtectedRoute } from '@/shared/lib/guards';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -43,6 +45,9 @@ type ClaimRow = {
   confidence: number;
   source_ref: string;
   notes?: string;
+  evidence_span?: string;
+  evidence_scope?: string;
+  verification_status?: WDVerificationStatus;
 };
 
 function WorldDevelopmentPage() {
@@ -64,6 +69,10 @@ function WorldDevelopmentPage() {
   const decisionNoteRef = useRef<HTMLTextAreaElement | null>(null);
   const [authorConstraintOpen, setAuthorConstraintOpen] = useState(false);
   const authorConstraintTextRef = useRef<HTMLInputElement | null>(null);
+  const [consistencyReport, setConsistencyReport] = useState<any>(null);
+  const [researchResult, setResearchResult] = useState<any>(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [historyData, setHistoryData] = useState<any>(null);
 
   const queryClient = useQueryClient();
 
@@ -107,6 +116,27 @@ function WorldDevelopmentPage() {
     }
   };
 
+  const verificationLabel = (s?: WDVerificationStatus) => {
+    switch (s) {
+      case 'SUPPORTED': return 'ПОДТВЕРЖДЕНО';
+      case 'PARTIAL': return 'ПОДТВЕРЖДЕНО ЧАСТИЧНО';
+      case 'UNVERIFIED': return 'НЕ ПОДТВЕРЖДЕНО';
+      case 'CONFLICT': return 'ПРОТИВОРЕЧИЕ';
+      case 'NOT_APPLICABLE': return 'НЕ ПРОВЕРЯЕТСЯ';
+      default: return 'НЕТ ДАННЫХ О ПОДТВЕРЖДЕНИИ';
+    }
+  };
+
+  const verificationColor = (s?: WDVerificationStatus) => {
+    switch (s) {
+      case 'SUPPORTED': return 'green';
+      case 'PARTIAL': return 'cyan';
+      case 'UNVERIFIED': return 'default';
+      case 'CONFLICT': return 'red';
+      default: return 'default';
+    }
+  };
+
   const handleExtract = useCallback(async () => {
     const text = extractTextRef.current?.value.trim();
     if (!text) { message.warning('Введите текст сцены'); return; }
@@ -129,6 +159,8 @@ function WorldDevelopmentPage() {
   const openDetail = async (id: string) => {
     setDetailId(id);
     setDetailOpen(true);
+    setConsistencyReport(null);
+    setResearchResult(null);
     try {
       const el = await getElement(id);
       setDetailElement(el);
@@ -198,14 +230,29 @@ function WorldDevelopmentPage() {
 
   const handleResearch = useCallback(async () => {
     if (!detailId) return;
-    try { await researchElement({ element_id: detailId }); message.success('Контекст исследован'); }
-    catch (err: any) { message.error(err.message || 'Ошибка исследования'); }
+    try {
+      const res = await researchElement({ element_id: detailId });
+      setResearchResult(res);
+      message.success('Контекст исследован');
+    } catch (err: any) { message.error(err.message || 'Ошибка исследования'); }
   }, [detailId]);
 
   const handleConsistency = useCallback(async () => {
     if (!detailId) return;
-    try { await checkConsistency({ element_id: detailId }); message.success('Проверка согласованности выполнена'); }
-    catch (err: any) { message.error(err.message || 'Ошибка проверки'); }
+    try {
+      const res = await checkConsistency({ element_id: detailId });
+      setConsistencyReport(res);
+      message.success('Проверка выполнена');
+    } catch (err: any) { message.error(err.message || 'Ошибка проверки'); }
+  }, [detailId]);
+
+  const handleOpenHistory = useCallback(async () => {
+    if (!detailId) return;
+    try {
+      const res = await getElementHistory(detailId);
+      setHistoryData(res);
+      setHistoryOpen(true);
+    } catch (err: any) { message.error(err.message || 'Ошибка загрузки истории'); }
   }, [detailId]);
 
   const columns = [
@@ -311,17 +358,57 @@ function WorldDevelopmentPage() {
             )}
 
             <div style={{ borderTop: '1px solid var(--card-border)', paddingTop: 12 }}>
-              <div style={{ fontWeight: 600, marginBottom: 8 }}>Утверждения</div>
+              <div style={{ fontWeight: 600, marginBottom: 8 }}>Утверждения и доказательства</div>
               {detailElement.claims?.length === 0 ? <div style={{ color: '#999', fontSize: 12 }}>Нет утверждений</div> : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   {detailElement.claims.map((c: ClaimRow) => (
-                    <div key={c.id} style={{ padding: 6, border: '1px solid #d9d9d9', borderRadius: 4, background: '#fafafa' }}>
-                      <div style={{ fontSize: 13, marginBottom: 2 }}>{c.text}</div>
-                      <div style={{ display: 'flex', gap: 8, fontSize: 11, color: '#666' }}>
+                    <div key={c.id} style={{ padding: 8, border: '1px solid #d9d9d9', borderRadius: 4, background: '#fafafa' }}>
+                      <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 6 }}>
                         <Tag color={provenanceColor(c.provenance)}>{provenanceLabel(c.provenance)}</Tag>
-                        <span>доверие: {(c.confidence * 100).toFixed(0)}%</span>
-                        {c.source_ref && <span>источник: {c.source_ref}</span>}
+                        <Tag color={verificationColor(c.verification_status)}>{verificationLabel(c.verification_status)}</Tag>
+                        {c.source_ref && <span style={{ fontSize: 11, color: '#666' }}>источник: {c.source_ref}</span>}
                       </div>
+
+                      {c.provenance === 'SOURCE' ? (
+                        <>
+                          <div style={{ fontSize: 11, color: '#666', marginBottom: 2 }}>Исходный контекст — буквальный абзац книги</div>
+                          <div style={{ fontSize: 13, marginBottom: 8, padding: 6, background: '#fff', border: '1px solid #f0f0f0', borderRadius: 4 }}>
+                            {c.text}
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <div style={{ fontSize: 11, color: '#666', marginBottom: 2 }}>
+                            {c.provenance === 'INFERRED' ? 'Вывод системы — не цитата книги' : 'Утверждение'}
+                          </div>
+                          <div style={{ fontSize: 13, marginBottom: 8 }}>{c.text}</div>
+                        </>
+                      )}
+
+                      {c.evidence_span && (
+                        <>
+                          <div style={{ fontSize: 11, color: '#666', marginBottom: 2 }}>Опорный фрагмент</div>
+                          <div style={{ fontSize: 13, marginBottom: 8 }}>
+                            <span style={{ background: '#fff1b8', padding: '1px 4px', borderRadius: 2, fontWeight: 600 }}>{c.evidence_span}</span>
+                          </div>
+                        </>
+                      )}
+
+                      <div style={{ fontSize: 11, color: '#666', marginBottom: 2 }}>Подтверждаемый элемент</div>
+                      <div style={{ fontSize: 13, marginBottom: 8 }}>{detailElement.name} ({detailElement.type})</div>
+
+                      {c.evidence_scope && (
+                        <>
+                          <div style={{ fontSize: 11, color: '#666', marginBottom: 2 }}>Граница подтверждения</div>
+                          <div style={{ fontSize: 12, color: '#555', marginBottom: 6 }}>{c.evidence_scope}</div>
+                        </>
+                      )}
+                      {c.notes && !c.evidence_scope && (
+                        <div style={{ fontSize: 12, color: '#666' }}>{c.notes}</div>
+                      )}
+                      {c.provenance !== 'SOURCE' && (
+                        <div style={{ fontSize: 11, color: '#999' }}>уверенность вывода: {(c.confidence * 100).toFixed(0)}%</div>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -353,14 +440,104 @@ function WorldDevelopmentPage() {
               </Space>
             </div>
 
+            {researchResult && (
+              <div style={{ borderTop: '1px solid var(--card-border)', paddingTop: 12 }}>
+                <div style={{ fontWeight: 600, marginBottom: 8 }}>Контекст элемента</div>
+                <div style={{ fontSize: 12, color: researchResult.context_found ? '#555' : '#856404', marginBottom: 8 }}>
+                  {researchResult.context_note}
+                </div>
+                {researchResult.book_claims?.length > 0 ? (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                    {researchResult.book_claims.map((bc: any, i: number) => (
+                      <div key={i} style={{ padding: 6, border: '1px solid #d9d9d9', borderRadius: 4, background: '#fff' }}>
+                        <div style={{ fontSize: 13 }}>{bc.text}</div>
+                        {bc.source_ref && <div style={{ fontSize: 11, color: '#666' }}>{bc.source_ref}</div>}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div style={{ fontSize: 12, color: '#999' }}>Подтверждающих книжных фрагментов нет</div>
+                )}
+              </div>
+            )}
+
+            {consistencyReport && (
+              <div style={{ borderTop: '1px solid var(--card-border)', paddingTop: 12 }}>
+                <div style={{ fontWeight: 600, marginBottom: 8 }}>Проверка на противоречия</div>
+                <div style={{ fontSize: 12, color: '#666', marginBottom: 8 }}>
+                  Отсутствие противоречий не означает, что содержание подтверждено.
+                </div>
+                {consistencyReport.checks?.map((ch: any, i: number) => (
+                  <div key={i} style={{ padding: 6, border: '1px solid #d9d9d9', borderRadius: 4, background: '#fff', marginBottom: 4 }}>
+                    <div style={{ fontSize: 13, fontWeight: 600 }}>
+                      {ch.checker} — {ch.passed ? 'противоречий не найдено' : 'найдены нарушения'}
+                    </div>
+                    <div style={{ fontSize: 12, color: '#666' }}>{ch.details}</div>
+                    {ch.violations?.length > 0 && (
+                      <div style={{ fontSize: 12, color: '#a8071a', marginTop: 4 }}>
+                        {ch.violations.map((v: string, j: number) => (<div key={j}>• {v}</div>))}
+                      </div>
+                    )}
+                  </div>
+                ))}
+                {consistencyReport.recommendations?.length > 0 && (
+                  <div style={{ fontSize: 12, color: '#555', marginTop: 6 }}>
+                    {consistencyReport.recommendations.map((r: string, i: number) => (<div key={i}>• {r}</div>))}
+                  </div>
+                )}
+              </div>
+            )}
+
             <div style={{ borderTop: '1px solid var(--card-border)', paddingTop: 12 }}>
               <div style={{ fontWeight: 600, marginBottom: 8 }}><MessageOutlined /> История решений</div>
-              <LButton size="small" style={{ marginTop: 8 }} onClick={() => { window.open(`/world-development/elements/${detailElement.id}/history`, '_blank'); }}>Открыть историю в новой вкладке</LButton>
+              <LButton size="small" style={{ marginTop: 8 }} onClick={handleOpenHistory}>Открыть историю</LButton>
             </div>
           </div>
         ) : <div style={{ padding: 24, textAlign: 'center' }}>Загрузка...</div>}
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 16 }}>
           <LButton onClick={() => setDetailOpen(false)}>Закрыть</LButton>
+        </div>
+      </LModal>
+
+      {/* История решений */}
+      <LModal open={historyOpen} title="История решений" onCancel={() => setHistoryOpen(false)} width={700}>
+        {historyData ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div style={{ fontSize: 12, color: '#666' }}>
+              Текущая версия: v{historyData.current_version} · статус: {historyData.current_status}
+            </div>
+            <div>
+              <div style={{ fontWeight: 600, marginBottom: 6 }}>Решения</div>
+              {historyData.decisions?.length === 0 ? (
+                <div style={{ fontSize: 12, color: '#999' }}>Авторских решений по элементу ещё не было</div>
+              ) : (
+                <Table columns={decisionColumns} dataSource={historyData.decisions} size="small" />
+              )}
+            </div>
+            <div>
+              <div style={{ fontWeight: 600, marginBottom: 6 }}>Утверждения</div>
+              {historyData.claims?.map((c: ClaimRow) => (
+                <div key={c.id} style={{ padding: 6, border: '1px solid #d9d9d9', borderRadius: 4, background: '#fafafa', marginBottom: 4 }}>
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                    <Tag color={provenanceColor(c.provenance)}>{provenanceLabel(c.provenance)}</Tag>
+                    <Tag color={verificationColor(c.verification_status)}>{verificationLabel(c.verification_status)}</Tag>
+                    {c.source_ref && <span style={{ fontSize: 11, color: '#666' }}>{c.source_ref}</span>}
+                  </div>
+                  <div style={{ fontSize: 12, marginTop: 4 }}>{c.text}</div>
+                  {c.evidence_span && (
+                    <div style={{ fontSize: 12, marginTop: 4 }}>
+                      Опорный фрагмент:{' '}
+                      <span style={{ background: '#fff1b8', padding: '1px 4px', borderRadius: 2 }}>{c.evidence_span}</span>
+                    </div>
+                  )}
+                  {c.evidence_scope && <div style={{ fontSize: 11, color: '#666', marginTop: 4 }}>{c.evidence_scope}</div>}
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : <div style={{ padding: 24, textAlign: 'center' }}>Загрузка...</div>}
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 16 }}>
+          <LButton onClick={() => setHistoryOpen(false)}>Закрыть</LButton>
         </div>
       </LModal>
 
@@ -373,10 +550,19 @@ function WorldDevelopmentPage() {
               <div>{detailElement.source_scene?.text || '—'}</div>
               {detailElement.author_constraints?.length > 0 && (
                 <>
-                  <div style={{ fontWeight: 600, marginTop: 8, marginBottom: 2, color: '#333' }}>Авторские смысловые ограничения:</div>
-                  <div style={{ fontSize: 12, color: '#856404', background: '#fff7e6', padding: 6, borderRadius: 4 }}>
-                    {detailElement.author_constraints.join('; ')}
-                  </div>
+                  <div style={{ fontWeight: 600, marginTop: 8, marginBottom: 2, color: '#333' }}>Авторские намерения:</div>
+                  {detailElement.author_intents?.length > 0 ? (
+                    <div style={{ fontSize: 12, color: '#856404', background: '#fff7e6', padding: 6, borderRadius: 4 }}>
+                      {detailElement.author_intents.map((it: WDAuthorIntent) => (
+                        <div key={it.id} style={{ marginBottom: 4 }}>
+                          <div style={{ fontWeight: 600 }}>{it.text}</div>
+                          {it.author_constraints?.map((c: string, j: number) => (<div key={j}>• {c}</div>))}
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div style={{ fontSize: 12, color: '#999' }}>К элементу не привязано ни одного авторского намерения</div>
+                  )}
                 </>
               )}
             </div>

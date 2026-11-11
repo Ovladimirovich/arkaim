@@ -26,6 +26,14 @@ export type WDProvenanceCategory = 'SOURCE' | 'AUTHOR_INTENT' | 'INFERRED' | 'HY
 /** Действие автора. */
 export type WDDecisionAction = 'propose' | 'accept' | 'reject' | 'modify';
 
+/** Честное состояние подтверждения утверждения. */
+export type WDVerificationStatus =
+  | 'SUPPORTED'
+  | 'PARTIAL'
+  | 'UNVERIFIED'
+  | 'CONFLICT'
+  | 'NOT_APPLICABLE';
+
 /** Утверждение элемента. */
 export interface WDClaim {
   id: string;
@@ -34,6 +42,12 @@ export interface WDClaim {
   confidence: number;
   source_ref: string;
   notes?: string;
+  /** Точный опорный фрагмент, на котором держится связь с источником. */
+  evidence_span?: string;
+  /** Что фрагмент подтверждает и чего он не подтверждает. */
+  evidence_scope?: string;
+  /** Состояние подтверждения. */
+  verification_status?: WDVerificationStatus;
 }
 
 /** Авторское решение. */
@@ -197,6 +211,10 @@ export interface WDResearchContext {
   element_name: string;
   element_type: WDElementType;
   element_kind: string;
+  /** Найдены ли книжные фрагменты, действительно упоминающие элемент. */
+  context_found?: boolean;
+  /** Честное пояснение по найденному (или ненайденному) контексту. */
+  context_note?: string;
   book_claims: Array<Record<string, unknown>>;
   genome_claims: Array<Record<string, unknown>>;
   world_claims: Array<Record<string, unknown>>;

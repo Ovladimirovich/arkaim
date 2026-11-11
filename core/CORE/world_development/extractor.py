@@ -43,6 +43,7 @@ from .models import (
     ElementType,
     ProvenanceCategory,
     SourceScene,
+    VerificationStatus,
     WorldDevelopmentElement,
 )
 
@@ -50,12 +51,51 @@ from .models import (
 #: правильного имени, которого нет в словаре).
 _PLACE_PREPS = {"в", "во", "из", "на", "у", "около", "возле", "внутри", "к"}
 
-#: Слова сравнения, после которых идут художественные образы (не реальные объекты).
-#: Только настоящие маркеры сравнения — локативы («среди», «между») сюда не
-#: входят, иначе «Среди мириад звездных систем» давало бы ложный образ.
-_COMPARISON_WORDS = {
-    "словно", "как", "подобно", "похоже", "как будто",
+#: Однозначные маркеры художественного сравнения: после них всегда образ.
+#: Локативы («среди», «между») сюда не входят, иначе «Среди мириад звездных
+#: систем» давало бы ложный образ.
+_UNAMBIGUOUS_COMPARISON_MARKERS = ("словно", "подобно", "похоже", "как будто", "как бы")
+
+#: Неоднозначный маркер: «как» может быть союзом, а не сравнением.
+_AMBIGUOUS_COMPARISON_MARKERS = ("как",)
+
+#: Все маркеры, отсортированные по убыванию длины, чтобы «как будто» и
+#: «как бы» не перебивались более коротким «как».
+_COMPARISON_MARKERS = tuple(
+    sorted(
+        _UNAMBIGUOUS_COMPARISON_MARKERS + _AMBIGUOUS_COMPARISON_MARKERS,
+        key=len,
+        reverse=True,
+    )
+)
+
+#: Местоимения и возвратные слова, после которых «как» — союз.
+_PRONOUNS = {
+    "его", "её", "ей", "им", "ими", "им", "нас", "нам", "вас", "вам",
+    "меня", "тебя", "тебе", "себя", "себе", "он", "она", "они", "оно",
+    "я", "ты", "мы", "вы", "сам", "сама", "само", "сами", "свой", "своя",
 }
+
+#: Слова, после которых «как» заведомо является союзом, а не сравнением.
+_CONJUNCTION_FOLLOWERS = {
+    "всегда", "впервые", "нежно", "раз", "будто", "ещё", "еще", "уже",
+    "порой", "затем", "наконец", "вновь", "опять", "очень", "почти",
+    "совсем", "слишком", "особенно", "более", "менее", "итак", "конечно",
+    "вероятно", "возможно", "разумеется", "например", "следовательно",
+    "потому", "поэтому", "кажется", "должно", "можно", "нужно", "надо",
+    "следует", "прекрасно", "происходить", "позже",
+}
+
+#: Окончания форм глагола, которые почти всегда означают глагол.
+#: Инфинитив, прошедшее время, 2-е лицо, причастие.
+_HARD_VERB_ENDINGS = (
+    "ться", "тся", "ешь", "ёшь", "ишь", "ены", "аны", "яны",
+    "ть", "л", "ло", "ли", "учи", "ачи", "ячи",
+)
+
+#: Окончания 3-го лица настоящего времени — в сравнении допустимы
+#: («как газы отравляют землю»).
+_SOFT_VERB_ENDINGS = ("ет", "ёт", "ит", "ат", "ят", "ут", "ют")
 
 #: Слова-маркеры, которые не являются именами реальных сущностей сцены.
 _STOP_WORDS = {
@@ -217,7 +257,6 @@ _PROPER_NOUN_TYPES: dict[str, tuple[ElementType, str]] = {
     "славн": (ElementType.PERSON, "Славный"),
     "учител": (ElementType.PERSON, "Учитель"),
     "вера": (ElementType.PERSON, "Вера"),
-    "сати": (ElementType.PERSON, "Сати"),
     # PLACE
     "гиперборе": (ElementType.PLACE, "Гиперборея"),
     "предгори": (ElementType.PLACE, "Предгория"),
@@ -230,11 +269,13 @@ _PROPER_NOUN_TYPES: dict[str, tuple[ElementType, str]] = {
     "космо": (ElementType.PLACE, "Космос"),
     "земл": (ElementType.PLACE, "Земля"),
     "север": (ElementType.PLACE, "Север"),
-    "южн": (ElementType.PLACE, "Юг"),
     "сопк": (ElementType.PLACE, "Сопки"),
     # EVENT
+    # «Кали» и «Сати» в книге встречаются только как часть названия эпохи
+    # («Кали Юги», «Сати Юги»), поэтому «Юг/Юги» отдельным префиксом не
+    # являются: имя эпохи собирается по первому слову.
     "кали": (ElementType.EVENT, "Кали Юги"),
-    "юги": (ElementType.EVENT, "Кали Юги"),
+    "сати": (ElementType.EVENT, "Сати Юги"),
     # CONCEPT
     "иерарх": (ElementType.CONCEPT, "Иерархия Света"),
     "высш": (ElementType.CONCEPT, "Высший Мир"),
@@ -277,6 +318,10 @@ class Candidate:
     word: str
     name: str
     type: ElementType
+    tentative: bool = False
+    """Связь с источником неоднозначна: текстовое совпадение есть,
+    но характер конструкции не подтверждён (например, маркер «как»,
+    который может быть союзом)."""
 
 
 #: Путь к документу книги с точными цитатами и идентификаторами абзацев.
@@ -365,12 +410,78 @@ def _comparison_spans(text: str) -> list[tuple[int, int]]:
     """Границы сравнительных оборотов («словно каменное изваяние»)."""
     spans: list[tuple[int, int]] = []
     for m in re.finditer(
-        rf"(?:{'|'.join(_COMPARISON_WORDS)})\s+([а-яёa-z]+(?:\s+[а-яёa-z]+)?)",
+        rf"(?:{'|'.join(_COMPARISON_MARKERS)})\s+([а-яёa-z]+(?:\s+[а-яёa-z]+)?)",
         text,
         re.IGNORECASE,
     ):
         spans.append((m.start(), m.end()))
     return spans
+
+
+def _iter_comparisons(text: str):
+    """Перебирает сравнительные обороты: (маркер, однозначность, сырой захват)."""
+    pattern = re.compile(
+        rf"(?:{'|'.join(_COMPARISON_MARKERS)})\s+([а-яёa-z]+(?:\s+[а-яёa-z]+)?)",
+        re.IGNORECASE,
+    )
+    for m in pattern.finditer(text):
+        captured = m.group(1)
+        head = m.group(0)[: len(m.group(0)) - len(captured)].strip().lower()
+        yield head, head in _UNAMBIGUOUS_COMPARISON_MARKERS, captured
+
+
+def _looks_like_verb(word: str, endings: tuple[str, ...]) -> bool:
+    """Похоже ли слово на форму глагола (по окончанию)."""
+    for ending in endings:
+        if len(word) > len(ending) + 2 and word.endswith(ending):
+            return True
+    return False
+
+
+def _is_conjunction_context(captured: str) -> bool:
+    """Является ли «как» в данном месте союзом, а не сравнением.
+
+    Союзная конструкция опознаётся по слову сразу после маркера:
+    функциональное слово, местоимение, наречие или форма глагола. Во втором
+    слове оборот отбрасывается только при жёстких глагольных формах:
+    сравнение может быть целым предложением («как газы отравляют землю»).
+    """
+    words = captured.split()
+    if not words:
+        return True
+    first = words[0].lower()
+    if first in _STOP_WORDS or first in _PRONOUNS or first in _CONJUNCTION_FOLLOWERS:
+        return True
+    if _looks_like_verb(first, _HARD_VERB_ENDINGS + _SOFT_VERB_ENDINGS):
+        return True
+    if len(words) > 1 and _looks_like_verb(words[1].lower(), _HARD_VERB_ENDINGS):
+        return True
+    return False
+
+
+def _extend_anchor(text: str, end: int, canonical: str) -> str:
+    """Расширяет якорь до полного составного имени, если оно есть в тексте.
+
+    «Рипейских» → «Рипейских предгорий», «Высшим» → «Высшим Миром».
+    Возвращает только те слова, которые действительно есть в тексте.
+    """
+    parts = canonical.split()
+    if len(parts) < 2:
+        return ""
+    consumed = [parts[0]]
+    pos = end
+    for expected in parts[1:]:
+        m = re.match(r"\s+([А-Яа-яЁё-]+)", text[pos:])
+        if not m:
+            break
+        token = m.group(1)
+        token_stem = _stem(token)
+        expected_stem = _stem(expected)
+        if not (token_stem.startswith(expected_stem) or expected_stem.startswith(token_stem)):
+            break
+        consumed.append(token)
+        pos += m.end()
+    return " ".join(consumed) if len(consumed) > 1 else ""
 
 
 def _proper_noun_type(word: str, previous_word: str) -> tuple[ElementType, str]:
@@ -451,7 +562,11 @@ def _collect_candidates(text: str) -> tuple[list[Candidate], list[Candidate]]:
             pass
         elif is_proper:
             etype, canonical = _proper_noun_type(word, previous_word)
-            candidate = Candidate(word=word, name=canonical, type=etype)
+            anchor = word
+            extended = _extend_anchor(text, pos + len(word), canonical)
+            if extended:
+                anchor = extended
+            candidate = Candidate(word=anchor, name=canonical, type=etype)
             bucket = concepts if etype == ElementType.CONCEPT else real
         elif entry is not None:
             etype, canonical = entry
@@ -487,30 +602,35 @@ def _find_concepts(text: str) -> list[Candidate]:
 def _find_comparison_objects(text: str) -> list[Candidate]:
     """Найти художественные образы (IMAGE) — сравнения и метафоры.
 
-    Ищем шаблон: «словно/как/подобно + существительное». Это сравнение,
-    а не реальный объект в сцене.
+    Однозначные маркеры («словно», «подобно», «похоже», «как будто», «как бы»)
+    всегда дают образ. Неоднозначный маркер «как» даёт образ, только если
+    конструкция заведомо не союзная; союзные отбрасываются. Образы, найденные
+    по неоднозначному маркеру, помечаются tentative: текстовое совпадение
+    есть, но сравнительный характер конструкции не подтверждён.
     """
     candidates: list[Candidate] = []
     seen: set[str] = set()
-    pattern = re.compile(
-        rf"(?:{'|'.join(_COMPARISON_WORDS)})\s+([а-яёa-z]+(?:\s+[а-яёa-z]+)?)",
-        re.IGNORECASE,
-    )
-    for m in pattern.finditer(text):
-        phrase = m.group(1).strip().lower()
-        words = [w for w in phrase.split() if not _is_stop(w)]
-        if not words:
+    for marker, unambiguous, captured in _iter_comparisons(text):
+        if not unambiguous and _is_conjunction_context(captured):
             continue
-        # Оставляем только значимую часть оборота (до двух слов).
+        words = [w for w in captured.split() if not _is_stop(w)]
         meaningful = [w for w in words if w not in _NOT_PROPER_NOUNS]
         if not meaningful:
             continue
+        # Оставляем только значимую часть оборота (до двух слов).
         anchor = " ".join(meaningful[-2:]) if len(meaningful) > 1 else meaningful[-1]
         name = anchor.capitalize()
         if name in seen:
             continue
         seen.add(name)
-        candidates.append(Candidate(word=anchor, name=name, type=ElementType.IMAGE))
+        candidates.append(
+            Candidate(
+                word=anchor,
+                name=name,
+                type=ElementType.IMAGE,
+                tentative=not unambiguous,
+            )
+        )
     return candidates
 
 
@@ -543,6 +663,69 @@ def _find_attributes(text: str) -> list[Candidate]:
         seen.add(name)
         candidates.append(Candidate(word=word, name=name, type=ElementType.CONCEPT))
     return candidates
+
+
+#: Что подтверждает опорный фрагмент — по типу элемента.
+_SCOPE_CONFIRMS = {
+    ElementType.PLACE: "Подтверждает: в абзаце книги употреблено «{span}» — прямое упоминание этого места.",
+    ElementType.PERSON: "Подтверждает: в абзаце книги употреблено «{span}» — прямое упоминание этого лица.",
+    ElementType.ARTIFACT: "Подтверждает: в абзаце книги употреблено «{span}» — прямое упоминание этого предмета.",
+    ElementType.EVENT: "Подтверждает: в абзаце книги употреблено «{span}» — упоминание этого события.",
+    ElementType.IMAGE: "Подтверждает: в абзаце книги употреблено «{span}» — источник художественного образа.",
+    ElementType.CONCEPT: "Подтверждает: в абзаце книги употреблено «{span}» — употребление этого понятия.",
+}
+
+#: Чего опорный фрагмент не подтверждает — по типу элемента.
+_SCOPE_LIMITS = {
+    ElementType.PLACE: "Не подтверждает: характеристики, назначение, историю и свойства места, не выраженные этим словом.",
+    ElementType.PERSON: "Не подтверждает: роль, поступки, биографию и отношения этого лица, не выраженные этим словом.",
+    ElementType.ARTIFACT: "Не подтверждает: свойства, происхождение и принадлежность предмета.",
+    ElementType.EVENT: "Не подтверждает: обстоятельства, участников и последствия события.",
+    ElementType.IMAGE: "Не подтверждает: реального существования объекта образа.",
+    ElementType.CONCEPT: "Не подтверждает: применимости понятия к другим элементам и его трактовки.",
+}
+
+#: Граница, общая для всех типов: подтверждение одного слова не переносится
+#: на свойства, выраженные другими словами того же абзаца.
+_UNIVERSAL_LIMIT = (
+    "Не переносит на элемент утверждения, выраженные другими словами того же абзаца."
+)
+
+#: Оговорка для сравнений, найденных по неоднозначному маркеру «как».
+_TENTATIVE_NOTE = (
+    "Текстовое совпадение подтверждено. Сравнительный характер конструкции "
+    "не подтверждён: маркер «как» допускает союзное употребление. "
+    "Требуется авторская оценка."
+)
+
+
+def mentions_entity(text: str, name: str) -> bool:
+    """Упоминает ли текст имя элемента (с учётом словоформ).
+
+    Используется для отсева посторонних цитат: утверждение, в котором
+    слово элемента не встречается, не может считаться подтверждением
+    этого элемента.
+    """
+    normalized_text = _normalize_text(text)
+    normalized_name = _normalize_text(name)
+    if not normalized_name:
+        return False
+    if normalized_name in normalized_text:
+        return True
+    name_stem = _stem(normalized_name)
+    if not name_stem:
+        return False
+    for token in normalized_text.split():
+        token_stem = _stem(token)
+        if not token_stem:
+            continue
+        if token_stem == name_stem:
+            return True
+        if len(name_stem) >= 4 and len(token_stem) >= 4 and (
+            token_stem.startswith(name_stem) or name_stem.startswith(token_stem)
+        ):
+            return True
+    return False
 
 
 @dataclass
@@ -634,8 +817,13 @@ def extract_from_scene(
 
     SOURCE прикрепляется к элементу только если опорный фрагмент элемента
     реально присутствует в найденном абзаце книги. Если связь не установлена,
-    элемент получает только INFERRED-утверждение с пометкой о недостаточности
-    доказательств — подтверждённого происхождения не выдаётся.
+    элемент получает только INFERRED-утверждение со статусом UNVERIFIED —
+    подтверждённого происхождения не выдаётся.
+
+    Каждое утверждение получает:
+    - evidence_span — точный опорный фрагмент;
+    - evidence_scope — что фрагмент подтверждает и чего не подтверждает;
+    - verification_status — честное состояние подтверждения.
     """
     result = ExtractionResult(scene_text=scene_text)
 
@@ -647,6 +835,7 @@ def extract_from_scene(
     # Точное совпадение с книгой — единственный источник SOURCE.
     book_matches = _find_book_source(scene_text)
     scene_ref = f"scene:{chapter or 'unknown'}:{paragraph or 'unknown'}"
+    scene_matched = bool(book_matches)
 
     def _build(candidate: Candidate, meta_text: str, confidence: float) -> WorldDevelopmentElement:
         element = WorldDevelopmentElement(
@@ -663,24 +852,74 @@ def extract_from_scene(
             match for match in book_matches
             if _paragraph_confirms(match["text"], candidate.word)
         ]
+
+        # ── Мета-утверждение: вывод системы, а не цитата книги ──────
         if confirming:
-            notes = "Подтверждено текстом книги (точное совпадение сцены с абзацем)."
-        elif book_matches:
-            notes = (
-                "Связь с абзацем книги не установлена: опорный фрагмент "
-                f"«{candidate.word}» в найденных абзацах отсутствует. "
-                "Происхождение не подтверждено."
+            meta_status = VerificationStatus.PARTIAL
+            meta_notes = (
+                "Вывод системы об элементе. Сцена дословно совпадает с абзацем "
+                "книги, поэтому само упоминание элемента подтверждено текстом; "
+                "свойства элемента подтверждением не считаются."
+            )
+        elif scene_matched:
+            meta_status = VerificationStatus.UNVERIFIED
+            meta_notes = (
+                "Вывод системы об элементе. Опорный фрагмент «"
+                f"{candidate.word}» в найденном абзаце книги отсутствует — "
+                "происхождение не подтверждено."
             )
         else:
-            notes = (
-                "Текст сцены не совпадает с абзацем книги — происхождение "
-                "не подтверждено."
+            meta_status = VerificationStatus.UNVERIFIED
+            meta_notes = (
+                "Вывод системы об элементе. Текст сцены не совпадает с абзацем "
+                "книги — происхождение не подтверждено."
             )
         element.add_claim(
-            _make_meta_claim(meta_text, ProvenanceCategory.INFERRED, confidence, scene_ref, notes)
+            Claim(
+                text=meta_text,
+                provenance=ProvenanceCategory.INFERRED,
+                confidence=confidence,
+                source_ref=scene_ref,
+                notes=meta_notes,
+                evidence_span=candidate.word,
+                evidence_scope=(
+                    f"Подтверждает: само наличие упоминания «{candidate.word}» в сцене "
+                    f"{chapter or 'unknown'}/{paragraph or 'unknown'}. Это вывод системы, "
+                    "а не цитата книги."
+                ),
+                verification_status=meta_status,
+            )
         )
+
+        # ── SOURCE-утверждения: только подтверждающие абзацы ────────
+        confirms_text = _SCOPE_CONFIRMS.get(candidate.type, _SCOPE_CONFIRMS[ElementType.CONCEPT])
+        limits_text = _SCOPE_LIMITS.get(candidate.type, _SCOPE_LIMITS[ElementType.CONCEPT])
         for match in confirming:
-            element.add_claim(_make_source_claim(match, candidate.name, candidate.word))
+            scope = confirms_text.format(span=candidate.word)
+            notes = (
+                f"Подтверждает элемент «{candidate.name}»: опорный фрагмент "
+                f"«{candidate.word}» найден в этом абзаце книги."
+            )
+            status = VerificationStatus.SUPPORTED
+            if candidate.tentative:
+                status = VerificationStatus.PARTIAL
+                scope = f"{scope} {_TENTATIVE_NOTE}"
+                notes = (
+                    f"Подтверждает текстовое совпадение с элементом «{candidate.name}»: "
+                    f"фрагмент «{candidate.word}» найден в этом абзаце книги."
+                )
+            element.add_claim(
+                Claim(
+                    text=match["text"],
+                    provenance=ProvenanceCategory.SOURCE,
+                    confidence=1.0,
+                    source_ref=f"book:chapter_{match['chapter_id']}:{match['id']}",
+                    notes=notes,
+                    evidence_span=candidate.word,
+                    evidence_scope=f"{scope} {limits_text} {_UNIVERSAL_LIMIT}",
+                    verification_status=status,
+                )
+            )
         return element
 
     for candidate in real_candidates:
@@ -710,8 +949,11 @@ def extract_from_scene(
             )
         )
 
-    # Не распознанные слова (для отладки и отчёта о качестве извлечения)
-    recognized = {c.word.lower() for c in real_candidates + concept_candidates + image_candidates + attribute_candidates}
+    # Не распознанные слова (для отчёта о качестве извлечения)
+    recognized = {
+        c.word.lower()
+        for c in real_candidates + concept_candidates + image_candidates + attribute_candidates
+    }
     content_words = [w for w in _words(scene_text) if not _is_stop(w) and len(w) >= 4]
     result.unresolved = [w for w in content_words if w not in recognized][:10]
 
