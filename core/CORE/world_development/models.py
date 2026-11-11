@@ -96,8 +96,11 @@ class WorldDevelopmentElement(BaseModel):
     name: str
     source_scene: SourceScene
     author_constraints: list[str] = Field(default_factory=list)
-    """Авторские смысловые ограничения и указания (не цитата из книги).
-    Например: «Пещера — место уединения Учителя»."""
+    """Ссылки на авторские намерения (author_intent:<id>).
+
+    Текст намерения хранится только в AUTHOR_INTENT.json — здесь только связь,
+    чтобы не создавать второй источник истины. Например:
+    ``author_intent:ai_peshera_uedinenie_001``."""
     claims: list[Claim] = Field(default_factory=list)
     """Утверждения элемента, каждое с собственным provenance."""
     links: list[dict] = Field(default_factory=list)
@@ -116,17 +119,11 @@ class WorldDevelopmentElement(BaseModel):
         self.claims.append(claim)
         self._touch()
 
-    def add_author_constraint(self, text: str) -> None:
-        """Добавить авторское смысловое ограничение/указание."""
-        if text and text not in self.author_constraints:
-            self.author_constraints.append(text)
+    def add_author_constraint(self, ref: str) -> None:
+        """Добавить ссылку на авторское намерение (author_intent:<id>)."""
+        if ref and ref not in self.author_constraints:
+            self.author_constraints.append(ref)
             self._touch()
-
-    def add_link(self, element_id: str, relation: str, notes: str = "") -> None:
-        self.links.append(
-            {"element_id": element_id, "relation": relation, "notes": notes}
-        )
-        self._touch()
 
     def add_link(self, element_id: str, relation: str, notes: str = "") -> None:
         self.links.append(

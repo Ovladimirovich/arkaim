@@ -69,12 +69,27 @@ export interface WDElementSummary {
   source_scene: WDSourceScene;
 }
 
+/** Структурированная запись авторского намерения (AUTHOR_INTENT.json). */
+export interface WDAuthorIntent {
+  id: string;
+  text: string;
+  scope: string;
+  related_elements: string[];
+  related_scenes: Array<{ chapter_id?: string; paragraph_id?: string; text?: string }>;
+  author_constraints: string[];
+  status: string;
+  decisions: Array<{ version: number; action: string; by: string; at?: string; note?: string }>;
+}
+
 /** Полная карточка элемента. */
 export interface WDElementDetail extends WDElementSummary {
   claims: WDClaim[];
   links: Array<{ target_element_id: string; relation: string; notes?: string }>;
   decisions: WDDecision[];
+  /** Ссылки на записи AUTHOR_INTENT (author_intent:<id>). */
   author_constraints: string[];
+  /** Разрешённые записи AUTHOR_INTENT для отображения. */
+  author_intents?: WDAuthorIntent[];
 }
 
 /** Список элементов. */
@@ -281,9 +296,18 @@ export function checkConsistency(
   return apiCall('POST', '/book/world-development/consistency', { method: 'POST', body: req });
 }
 
-/** Запрос добавления авторского смыслового ограничения. */
+/** Запрос привязки авторского намерения к элементу. */
 export interface AuthorConstraintRequest {
-  text: string;
+  intent_id: string;
+}
+
+/** Список авторских намерений. */
+export interface AuthorIntentList {
+  author_intents: WDAuthorIntent[];
+}
+
+export function listAuthorIntents(): Promise<AuthorIntentList> {
+  return apiCall('GET', '/book/world-development/author-intents');
 }
 
 /** Ответ добавления авторского смыслового ограничения. */

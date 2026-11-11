@@ -21,7 +21,6 @@ from narrative_engine.quality_evaluator import QualityEvaluator
 from narrative_engine.world_model import WorldModel
 
 from .models import (
-    Claim,
     ElementType,
     ProvenanceCategory,
     WorldDevelopmentElement,
@@ -161,7 +160,10 @@ def check_consistency(
 
     # ── 2. ContradictionDetector — противоречия с каноном ──────────────
     try:
-        contradiction_detector = ContradictionDetector(wm)
+        # ContradictionDetector.detect() работает по CauseEffectTree и неприменим
+        # к элементу WD: противоречия здесь ищутся по Knowledge Card книги.
+        # Создание детектора служит проверкой доступности модуля.
+        ContradictionDetector(wm)
         # Проверяем каждый developed claim на противоречия с существующими сущностями
         contradiction_found = False
         contradiction_details = []
@@ -305,21 +307,22 @@ def _semantic_conflict(text1: str, text2: str) -> bool:
     # 2. Подмена субъекта: разные роли для одного и того же объекта
     # Примеры: «Учитель» vs «жрецы», «место уединения» vs «место сбора»
     role_substitutions = [
-        # (слова группы А, слова группы Б) — пары несовместимых ролей
-        (["учитель", "учителя", "учителю"], ["жрец", "жреца", "жрецам", "жрецами"]),
-        (["место уединения", "уединения"], ["место сбора", "сбора", "собрание"]),
-        (["одиночество", "отшельник"], ["жрецы", "жреческая", "собрание"]),
+        # (признаки группы А, признаки группы Б) — пары несовместимых ролей/назначений.
+        # Сравнение по основе слова, чтобы ловить разные формы
+        # (жрец/жреческий/жреческая, учитель/учителя/учителю).
+        (["учител"], ["жрец", "жреческ", "жриц"]),
+        (["уединен", "уединени", "одиночеств", "отшельник"], ["собрание", "сбор", "толпа", "гости"]),
     ]
     for group_a, group_b in role_substitutions:
         has_a_in_t1 = any(w in t1 for w in group_a)
         has_b_in_t1 = any(w in t1 for w in group_b)
         has_a_in_t2 = any(w in t2 for w in group_a)
         has_b_in_t2 = any(w in t2 for w in group_b)
-        # Если в одном тексте есть角色 из группы А, а в другом — из группы Б,
+        # Если в одном тексте есть роль из группы А, а в другом — из группы Б,
         # и оба текста относятся к одному объекту (пещера, место и т.д.)
         if (has_a_in_t1 and has_b_in_t2) or (has_b_in_t1 and has_a_in_t2):
             # Проверяем, что речь об одном и том же объекте
-            common_objects = ["пещера", "пещеру", "пещере", "место", "места"]
+            common_objects = ["пещер", "место", "места", "месте"]
             if any(w in t1 for w in common_objects) and any(w in t2 for w in common_objects):
                 return True
 

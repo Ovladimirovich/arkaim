@@ -24,7 +24,7 @@
 | `enriched_catalog.json` | 538 KB | Каталог с метаданными |
 | `character_profiles.json` | 71 KB | Профили персонажей |
 | `PHILOSOPHY.json` | 44 KB | 106 философских концепций |
-| `AUTHOR_INTENT.json` | 19 KB | 1 главное + 76 вторичных посланий |
+| `AUTHOR_INTENT.json` | 22 KB | 1 главное + 73 вторичных послания + структурированные намерения (`author_intents`) |
 | `VALUES.json` | 18 KB | 57 ценностей |
 | `CHARACTERS.json` | 9 KB | Список персонажей |
 | `PLOT.json` | 5 KB | Конфликты и сюжет |
@@ -111,6 +111,107 @@
   ]
 }
 ```
+
+---
+
+## AUTHOR_INTENT — авторские намерения
+
+### Назначение
+
+`core/KNOWLEDGE/AUTHOR_INTENT.json` — **единственный источник** авторских намерений:
+что автор подразумевает или устанавливает как смысловое ограничение.
+
+Файл не переписывает книгу. Намерение — отдельный уровень информации, а не
+цитата из текста. Поэтому в системе различаются три уровня:
+
+| Уровень | Что хранит | Где живёт |
+|---------|-----------|-----------|
+| `SOURCE` | Что буквально написано в книге | `BOOK_DOCUMENT.json` |
+| `AUTHOR_INTENT` | Что автор подразумевает | `AUTHOR_INTENT.json` |
+| `DEVELOPED` | Что система предлагает развить | контур World Development |
+
+### Структура файла
+
+```json
+{
+  "_provenance_metadata": { "category": "AUTHOR_CANON", "source_level": "CANON" },
+  "main_message": "...",
+  "secondary_messages": ["..."],
+  "author_intents": [
+    {
+      "id": "ai_peshera_uedinenie_001",
+      "text": "Пещера — место уединения Учителя",
+      "scope": "world",
+      "related_elements": [{ "name": "Пещера", "type": "PLACE" }],
+      "related_scenes": [
+        { "chapter_id": "ch_01", "paragraph_id": "p_0009", "text": "..." }
+      ],
+      "author_constraints": ["не подменять Учителя жрецами"],
+      "status": "active",
+      "decisions": [
+        { "version": 1, "action": "propose", "by": "author", "at": "...", "note": "..." }
+      ]
+    }
+  ]
+}
+```
+
+| Поле | Назначение |
+|------|-----------|
+| `id` | Стабильный идентификатор записи (не переиспользуется) |
+| `text` | Точный текст авторского намерения |
+| `scope` | Область действия (`world`, `element`, `scene`) |
+| `related_elements` | Связанные элементы мира, если они известны |
+| `related_scenes` | Связанные сцены: глава, абзац и буквальный текст абзаца |
+| `author_constraints` | Смысловые ограничения, вытекающие из намерения |
+| `status` | Состояние записи (`active`, `archived`) |
+| `decisions` | История авторских решений по записи |
+
+### Механизм связей с World Development
+
+Элемент World Development хранит **только ссылку** на намерение —
+`author_constraints: ["author_intent:<id>"]`. Текст намерения в элементе не
+дублируется: иначе возник бы второй источник истины.
+
+```
+AUTHOR_INTENT.json                  World Development
+──────────────────                  ─────────────────
+author_intents[]                    core/OS_DATA/world_development/*.json
+  id ◄──────── author_constraints ──► id элемента
+  text (единственный источник)      claims[] с собственным provenance
+  author_constraints[]               author_intents (resolved, только чтение)
+```
+
+Разрешение ссылки выполняет модуль `core/CORE/world_development/author_intent.py`:
+
+| Функция | Назначение |
+|---------|-----------|
+| `list_intents()` | Все структурированные намерения |
+| `get_intent(id)` | Запись по стабильному ID |
+| `make_ref(id)` / `resolve_ref(ref)` | Создание и разрешение ссылки |
+| `resolve_texts(refs)` | Список ссылок → тексты намерений |
+| `intents_for_scene(scene_text)` | Намерения, связанные со сценой |
+
+API:
+
+- `GET /book/world-development/author-intents` — список записей намерений;
+- `POST /book/world-development/elements/{id}/author-constraints` с телом
+  `{"intent_id": "ai_..."}` — привязка намерения к элементу;
+- в карточке элемента поле `author_intents` содержит разрешённые записи
+  (только для показа), `author_constraints` — сами ссылки.
+
+### Правила обращения с намерениями
+
+1. Намерение **не подменяет** текст книги: `SOURCE` остаётся буквальным
+   текстом абзаца.
+2. Намерение **не превращается** в `SOURCE` и не переписывает книгу.
+3. Творческие предположения не выдаются за авторское намерение: категория
+   `DEVELOPED` остаётся `DEVELOPED`.
+4. При добавлении утверждения к элементу система сверяет его с текстами
+   привязанных намерений. Расхождение фиксируется как **предупреждение**
+   (происхождение `AUTHOR_INTENT`), но решение остаётся за автором.
+5. История решений ведётся в авторском контуре: `decisions` в записи
+   намерения и `decisions` элемента World Development.
 
 ---
 

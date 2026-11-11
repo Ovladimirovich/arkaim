@@ -18,7 +18,6 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from auth.rbac import require_role
-from core.adc_deps import registry
 
 from world_development.models import (
     Claim,
@@ -27,7 +26,7 @@ from world_development.models import (
     SourceScene,
     WorldDevelopmentElement,
 )
-from world_development.consistency import _texts_conflict, _semantic_conflict
+from world_development.consistency import _semantic_conflict
 
 log = logging.getLogger("routes.world_development")
 
@@ -84,7 +83,7 @@ class ElementCreateRequest(BaseModel):
 
 
 class AuthorConstraintRequest(BaseModel):
-    text: str = Field(..., min_length=1, description="Авторское смысловое ограничение или указание")
+    intent_id: str = Field(..., min_length=1, description="ID записи AUTHOR_INTENT")
 
 
 class ResearchRequest(BaseModel):
@@ -96,6 +95,18 @@ class ConsistencyRequest(BaseModel):
 
 
 # ── Вспомогательные преобразования ─────────────────────────────
+
+
+def _resolve_intents(refs: list[str]) -> list[dict]:
+    """Разрешить ссылки author_intent:<id> в записи AUTHOR_INTENT."""
+    from world_development.author_intent import resolve_ref
+
+    result: list[dict] = []
+    for ref in refs:
+        intent = resolve_ref(ref)
+        if intent is not None:
+            result.append(intent)
+    return result
 
 
 def _element_summary(el) -> dict:
@@ -112,6 +123,21 @@ def _element_summary(el) -> dict:
         "created_at": el.created_at.isoformat() if el.created_at else None,
         "updated_at": el.updated_at.isoformat() if el.updated_at else None,
         "source_scene": el.source_scene,
+    }
+
+
+# ── Авторские намерения ─────────────────────────────────────────
+
+
+@router.get("/author-intents", summary="Список структурированных авторских намерений")
+async def list_author_intents(
+    _: None = Depends(require_role("reader", "editor", "admin")),
+):
+    from world_development.author_intent import list_intents
+
+    return {
+        "ok": True,
+        "data": {"author_intents": list_intents()},
     }
 
 
@@ -155,6 +181,7 @@ async def get_element(
             "version": el.version,
             "source_scene": el.source_scene,
             "author_constraints": el.author_constraints,
+            "author_intents": _resolve_intents(el.author_constraints),
             "claims": [
                 {
                     "id": c.id,
@@ -188,12 +215,6 @@ async def create_element(
     req: ElementCreateRequest,
     _: None = Depends(require_role("editor", "admin")),
 ):
-    from world_development.models import (
-        ElementType,
-        ProvenanceCategory,
-        SourceScene,
-        WorldDevelopmentElement,
-    )
 
     try:
         etype = ElementType(req.type)
@@ -279,7 +300,7 @@ async def add_claim(
     req: ElementClaimRequest,
     _: None = Depends(require_role("editor", "admin")),
 ):
-    from world_development.models import Claim, ProvenanceCategory
+    from world_development.models import Claim
 
     try:
         prov = ProvenanceCategory(req.provenance)
@@ -302,8 +323,10 @@ async def add_claim(
                         f"Утверждение смыслово расходится с исходным материалом: "
                         f"'{existing.text[:60]}...' (происхождение: SOURCE)"
                     )
-        # Проверяем конфликт с авторскими смысловыми ограничениями
-        for constraint in el.author_constraints:
+        # Проверяем конфликт с авторскими намерениями (ссылки разрешаются в тексты)
+        from world_development.author_intent import resolve_texts
+
+        for constraint in resolve_texts(el.author_constraints):
             if _semantic_conflict(req.text, constraint):
                 warnings.append(
                     f"Утверждение расходится с авторским смысловым указанием: "
@@ -333,7 +356,7 @@ async def add_claim(
             notes=req.notes,
         )
     )
-    rec = store.propose_element(el)  # идемпотентно: обновляет existing proposed
+    store.propose_element(el)  # идемпотентно: обновляет existing proposed
     return {
         "ok": True,
         "warnings": warnings,
@@ -378,18 +401,23 @@ async def add_link(
     }
 
 
-@router.post("/elements/{element_id}/author-constraints", summary="Добавить авторское смысловое ограничение")
+@router.post("/elements/{element_id}/author-constraints", summary="Привязать авторское намерение к элементу")
 async def add_author_constraint(
     element_id: str,
     req: AuthorConstraintRequest,
     _: None = Depends(require_role("editor", "admin")),
 ):
+    from world_development.author_intent import get_intent, make_ref
+
     store = _get_store()
     el = store.get_element(element_id)
     if el is None:
         raise HTTPException(404, f"Element '{element_id}' not found")
 
-    el.add_author_constraint(req.text)
+    if get_intent(req.intent_id) is None:
+        raise HTTPException(404, f"AUTHOR_INTENT '{req.intent_id}' not found")
+
+    el.add_author_constraint(make_ref(req.intent_id))
     store.propose_element(el)
     return {
         "ok": True,
@@ -488,7 +516,6 @@ async def research_element(
     _: None = Depends(require_role("reader", "editor", "admin")),
 ):
     from world_development.context import research_element as _research
-    from world_development.store import WorldDevelopmentStore
 
     store = _get_store()
     el = store.get_element(req.element_id)
@@ -519,7 +546,6 @@ async def check_consistency(
     _: None = Depends(require_role("reader", "editor", "admin")),
 ):
     from world_development.consistency import check_consistency as _check
-    from world_development.store import WorldDevelopmentStore
 
     store = _get_store()
     el = store.get_element(req.element_id)

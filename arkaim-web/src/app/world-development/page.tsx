@@ -11,6 +11,7 @@ import {
   addClaim,
   addLink,
   addAuthorConstraint,
+  listAuthorIntents,
   elementDecision,
   researchElement,
   checkConsistency,
@@ -18,6 +19,7 @@ import {
   type WDElementStatus,
   type WDProvenanceCategory,
   type WDDecisionAction,
+  type WDAuthorIntent,
 } from '@/shared/api/contracts/world-development';
 import { ProtectedRoute } from '@/shared/lib/guards';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -61,9 +63,14 @@ function WorldDevelopmentPage() {
   const [decisionAction, setDecisionAction] = useState<WDDecisionAction>('accept');
   const decisionNoteRef = useRef<HTMLTextAreaElement | null>(null);
   const [authorConstraintOpen, setAuthorConstraintOpen] = useState(false);
-  const authorConstraintTextRef = useRef<HTMLTextAreaElement | null>(null);
+  const authorConstraintTextRef = useRef<HTMLInputElement | null>(null);
 
   const queryClient = useQueryClient();
+
+  const { data: authorIntents = [] } = useQuery<WDAuthorIntent[]>({
+    queryKey: ['wd-author-intents'],
+    queryFn: async () => (await listAuthorIntents()).author_intents,
+  });
 
   const { data: elements = [], isLoading } = useQuery<Array<ElementSummary>>({
     queryKey: ['wd-elements', searchQuery],
@@ -151,15 +158,15 @@ function WorldDevelopmentPage() {
   }, [detailId, claimProv]);
 
   const handleAddAuthorConstraint = useCallback(async () => {
-    const text = authorConstraintTextRef.current?.value.trim();
-    if (!detailId || !text) return;
+    const intentId = authorConstraintTextRef.current?.value.trim();
+    if (!detailId || !intentId) return;
     try {
-      await addAuthorConstraint(detailId, { text });
-      message.success('Авторское смысловое ограничение добавлено');
+      await addAuthorConstraint(detailId, { intent_id: intentId });
+      message.success('Авторское намерение привязано к элементу');
       setAuthorConstraintOpen(false);
       if (authorConstraintTextRef.current) authorConstraintTextRef.current.value = '';
       await openDetail(detailId!);
-    } catch (err: any) { message.error(err.message || 'Ошибка добавления ограничения'); }
+    } catch (err: any) { message.error(err.message || 'Ошибка привязки намерения'); }
   }, [detailId]);
 
   const handleAddLink = useCallback(async () => {
@@ -271,23 +278,35 @@ function WorldDevelopmentPage() {
 
             {detailElement.author_constraints?.length > 0 && (
               <div style={{ borderTop: '1px solid var(--card-border)', paddingTop: 12 }}>
-                <div style={{ fontWeight: 600, marginBottom: 8 }}>Авторские смысловые ограничения</div>
+                <div style={{ fontWeight: 600, marginBottom: 8 }}>Авторские намерения</div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  {detailElement.author_constraints.map((c: string, i: number) => (
-                    <div key={i} style={{ padding: 6, border: '1px solid #d9d9d9', borderRadius: 4, background: '#fff7e6' }}>
-                      <div style={{ fontSize: 13, marginBottom: 2 }}>{c}</div>
-                      <Tag color="gold" style={{ fontSize: 11 }}>АВТОРСКОЕ ИЗЫСКАНИЕ</Tag>
-                    </div>
-                  ))}
+                  {detailElement.author_constraints.map((ref: string, i: number) => {
+                    const intent = detailElement.author_intents?.find(
+                      (it: WDAuthorIntent) => `author_intent:${it.id}` === ref,
+                    );
+                    return (
+                      <div key={i} style={{ padding: 6, border: '1px solid #d9d9d9', borderRadius: 4, background: '#fff7e6' }}>
+                        <div style={{ fontSize: 13, marginBottom: 2 }}>{intent ? intent.text : ref}</div>
+                        {intent?.author_constraints?.length > 0 && (
+                          <div style={{ fontSize: 12, color: '#666', marginBottom: 4 }}>
+                            {intent.author_constraints.map((c: string, j: number) => (
+                              <div key={j}>• {c}</div>
+                            ))}
+                          </div>
+                        )}
+                        <Tag color="gold" style={{ fontSize: 11 }}>АВТОРСКОЕ НАМЕРЕНИЕ</Tag>
+                      </div>
+                    );
+                  })}
                 </div>
-                <LButton size="small" style={{ marginTop: 8 }} onClick={() => setAuthorConstraintOpen(true)}><PlusOutlined /> Добавить ограничение</LButton>
+                <LButton size="small" style={{ marginTop: 8 }} onClick={() => setAuthorConstraintOpen(true)}><PlusOutlined /> Привязать намерение</LButton>
               </div>
             )}
             {!detailElement.author_constraints?.length && (
               <div style={{ borderTop: '1px solid var(--card-border)', paddingTop: 12 }}>
-                <div style={{ fontWeight: 600, marginBottom: 8 }}>Авторские смысловые ограничения</div>
-                <div style={{ color: '#999', fontSize: 12 }}>Нет авторских смысловых ограничений</div>
-                <LButton size="small" style={{ marginTop: 8 }} onClick={() => setAuthorConstraintOpen(true)}><PlusOutlined /> Добавить ограничение</LButton>
+                <div style={{ fontWeight: 600, marginBottom: 8 }}>Авторские намерения</div>
+                <div style={{ color: '#999', fontSize: 12 }}>Нет привязанных авторских намерений</div>
+                <LButton size="small" style={{ marginTop: 8 }} onClick={() => setAuthorConstraintOpen(true)}><PlusOutlined /> Привязать намерение</LButton>
               </div>
             )}
 
@@ -413,8 +432,8 @@ function WorldDevelopmentPage() {
         </div>
       </LModal>
 
-      {/* Добавление авторского смыслового ограничения */}
-      <LModal open={authorConstraintOpen} title="Авторское смысловое ограничение" onCancel={() => setAuthorConstraintOpen(false)} width={520}>
+      {/* Привязка авторского намерения */}
+      <LModal open={authorConstraintOpen} title="Привязать авторское намерение" onCancel={() => setAuthorConstraintOpen(false)} width={520}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {detailElement && (
             <div style={{ padding: 8, background: '#f5f5f5', borderRadius: 4, fontSize: 12, color: '#666' }}>
@@ -422,18 +441,31 @@ function WorldDevelopmentPage() {
               <div>{detailElement.source_scene?.text || '—'}</div>
             </div>
           )}
-          <div style={{ fontWeight: 600, marginBottom: 4 }}>Текст ограничения</div>
+          <div style={{ fontWeight: 600, marginBottom: 4 }}>ID авторского намерения</div>
           <div style={{ fontSize: 12, color: '#666', marginBottom: 4 }}>
-            Например: «Пещера — место уединения Учителя»
+            Например: ai_peshera_uedinenie_001
           </div>
-          <textarea
+          <input
             ref={authorConstraintTextRef}
-            rows={3}
+            list="wd-author-intent-ids"
             style={{ width: '100%', padding: 8, border: '1px solid #d9d9d9', borderRadius: 4 }}
           />
+          <datalist id="wd-author-intent-ids">
+            {authorIntents.map((it) => (
+              <option key={it.id} value={it.id}>{it.text}</option>
+            ))}
+          </datalist>
+          {authorIntents.length > 0 && (
+            <div style={{ fontSize: 12, color: '#666' }}>
+              Доступные намерения:
+              {authorIntents.map((it) => (
+                <div key={it.id}>• {it.id} — {it.text}</div>
+              ))}
+            </div>
+          )}
           <Alert
             message="Что это значит"
-            description="Авторское смысловое ограничение — это указание автора о том, как следует понимать элемент. Оно не является цитатой из книги, но является обязательной основой для проверки всех новых утверждений."
+            description="Авторское намерение — это указание автора о том, как следует понимать элемент. Текст намерения хранится только в AUTHOR_INTENT.json, здесь сохраняется лишь ссылка на него. Намерение не является цитатой из книги, но является обязательной основой для проверки всех новых утверждений."
             type="info"
             showIcon
             style={{ marginTop: 8 }}
@@ -441,7 +473,7 @@ function WorldDevelopmentPage() {
         </div>
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
           <LButton onClick={() => setAuthorConstraintOpen(false)}>Отмена</LButton>
-          <LButton type="primary" onClick={handleAddAuthorConstraint}>Добавить</LButton>
+          <LButton type="primary" onClick={handleAddAuthorConstraint}>Привязать</LButton>
         </div>
       </LModal>
 
