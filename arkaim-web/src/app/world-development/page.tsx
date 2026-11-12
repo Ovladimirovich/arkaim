@@ -3,7 +3,7 @@
 import { useState, useCallback, useRef } from 'react';
 import { LButton, LInput, LSpace, LModal } from '@/shared/ui/light';
 import { PlusOutlined, SearchOutlined, MessageOutlined, EditOutlined, CheckOutlined, CloseOutlined, ExclamationCircleOutlined } from '@ant-design/icons';
-import { message, Tag, Table, Select, Space, Alert } from 'antd';
+import { message, Tag, Table, Select, Space, Alert, Checkbox } from 'antd';
 import {
   listElements,
   getElement,
@@ -22,6 +22,7 @@ import {
   type WDDecisionAction,
   type WDAuthorIntent,
   type WDVerificationStatus,
+  type WDClaimKind,
 } from '@/shared/api/contracts/world-development';
 import { ProtectedRoute } from '@/shared/lib/guards';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -30,7 +31,9 @@ type ElementSummary = {
   id: string;
   type: WDElementType;
   name: string;
+  nature?: WDClaimKind;
   status: WDElementStatus;
+  lifecycle_status?: 'proposed' | 'accepted' | 'rejected' | 'superseded';
   version: number;
   claims_count: number;
   links_count: number;
@@ -40,18 +43,151 @@ type ElementSummary = {
 
 type ClaimRow = {
   id: string;
+  /** Составной адрес: элемент-владелец. */
+  element_id?: string;
+  /** Составной адрес целиком: `${element_id}:${id}`. */
+  claim_ref?: string;
   text: string;
   provenance: WDProvenanceCategory;
+  kind?: WDClaimKind;
   confidence: number;
   source_ref: string;
   notes?: string;
   evidence_span?: string;
   evidence_scope?: string;
+  evidence_basis?: string;
   verification_status?: WDVerificationStatus;
 };
 
+/**
+ * Три уровня знания, которые нельзя смешивать.
+ * SOURCE — текст книги; ATTRIBUTE/RELATION — характеристика или связь;
+ * INFERRED/DEVELOPED — вывод или творческое развитие.
+ */
+type ClaimGroupId =
+  | 'source'
+  | 'attribute'
+  | 'inferred'
+  | 'developed'
+  | 'hypothesis'
+  | 'intent';
+
+const CLAIM_GROUPS: Array<{ id: ClaimGroupId; title: string; note: string }> = [
+  {
+    id: 'source',
+    title: 'ИСТОЧНИК — ТЕКСТ КНИГИ',
+    note: 'Буквальный фрагмент книги. Подтверждает употребление слова, но не то, что это самостоятельный объект мира.',
+  },
+  {
+    id: 'attribute',
+    title: 'ХАРАКТЕРИСТИКА ИЛИ СВЯЗЬ',
+    note: 'Признак или связь между объектами. Не самостоятельные объекты мира. Происхождение каждого утверждения указано внутри.',
+  },
+  {
+    id: 'inferred',
+    title: 'ВЫВОД',
+    note: 'Следствие из материала. Основание вывода должно быть указано явно.',
+  },
+  {
+    id: 'developed',
+    title: 'РАЗРАБОТАНО',
+    note: 'Творческое развитие. Не цитата и не подтверждённый факт книги.',
+  },
+  {
+    id: 'hypothesis',
+    title: 'ГИПОТЕЗА',
+    note: 'Предположение, требующее проверки.',
+  },
+  {
+    id: 'intent',
+    title: 'АВТОРСКОЕ УКАЗАНИЕ',
+    note: 'Смысловое указание автора. Не цитата книги.',
+  },
+];
+
+/**
+ * Уровень знания утверждения.
+ *
+ * Природа (характеристика или связь) проверяется первой: именно она не даёт
+ * слову из абзаца выглядеть самостоятельным объектом мира. Происхождение
+ * при этом никуда не девается — оно показано меткой на карточке.
+ */
+function groupOfClaim(c: ClaimRow): ClaimGroupId {
+  if (c.kind === 'ATTRIBUTE' || c.kind === 'RELATION') return 'attribute';
+  if (c.provenance === 'SOURCE') return 'source';
+  if (c.provenance === 'AUTHOR_INTENT') return 'intent';
+  if (c.provenance === 'HYPOTHESIS') return 'hypothesis';
+  if (c.provenance === 'DEVELOPED') return 'developed';
+  return 'inferred';
+}
+
+const provenanceColor = (p: WDProvenanceCategory) => {
+  switch (p) {
+    case 'SOURCE': return 'green';
+    case 'AUTHOR_INTENT': return 'gold';
+    case 'INFERRED': return 'blue';
+    case 'HYPOTHESIS': return 'orange';
+    case 'DEVELOPED': return 'purple';
+    default: return 'default';
+  }
+};
+
+const provenanceLabel = (p: WDProvenanceCategory) => {
+  switch (p) {
+    case 'SOURCE': return 'ИСТОЧНИК (книга)';
+    case 'AUTHOR_INTENT': return 'АВТОРСКОЕ СМЫСЛОВОЕ УКАЗАНИЕ';
+    case 'INFERRED': return 'ВЫВОД';
+    case 'HYPOTHESIS': return 'ГИПОТЕЗА';
+    case 'DEVELOPED': return 'РАЗРАБОТАНО';
+    default: return p;
+  }
+};
+
+const verificationLabel = (s?: WDVerificationStatus) => {
+  switch (s) {
+    case 'SUPPORTED': return 'ПОДТВЕРЖДЕНО';
+    case 'PARTIAL': return 'ПОДТВЕРЖДЕНО ЧАСТИЧНО';
+    case 'UNVERIFIED': return 'НЕ ПОДТВЕРЖДЕНО';
+    case 'CONFLICT': return 'ПРОТИВОРЕЧИЕ';
+    case 'NOT_APPLICABLE': return 'НЕ ПРОВЕРЯЕТСЯ';
+    default: return 'НЕТ ДАННЫХ О ПОДТВЕРЖДЕНИИ';
+  }
+};
+
+const verificationColor = (s?: WDVerificationStatus) => {
+  switch (s) {
+    case 'SUPPORTED': return 'green';
+    case 'PARTIAL': return 'cyan';
+    case 'UNVERIFIED': return 'default';
+    case 'CONFLICT': return 'red';
+    default: return 'default';
+  }
+};
+
+const kindLabel = (k?: WDClaimKind) => {
+  switch (k) {
+    case 'ATTRIBUTE': return 'ХАРАКТЕРИСТИКА';
+    case 'RELATION': return 'СВЯЗЬ';
+    case 'ENTITY': return 'ОБЪЕКТ';
+    default: return 'ОБЪЕКТ';
+  }
+};
+
+const kindColor = (k?: WDClaimKind) => {
+  switch (k) {
+    case 'ATTRIBUTE': return 'geekblue';
+    case 'RELATION': return 'magenta';
+    default: return 'default';
+  }
+};
+
+/** Составной адрес утверждения: элемент-владелец + идентификатор claim. */
+const claimKey = (c: ClaimRow, elementId: string) => `${c.element_id ?? elementId}:${c.id}`;
+
+
 function WorldDevelopmentPage() {
   const [searchQuery, setSearchQuery] = useState('');
+  const [showInactive, setShowInactive] = useState(false);
   const [extractOpen, setExtractOpen] = useState(false);
   const extractTextRef = useRef<HTMLTextAreaElement | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
@@ -59,7 +195,9 @@ function WorldDevelopmentPage() {
   const [detailElement, setDetailElement] = useState<any>(null);
   const [claimOpen, setClaimOpen] = useState(false);
   const claimTextRef = useRef<HTMLTextAreaElement | null>(null);
+  const claimBasisRef = useRef<HTMLTextAreaElement | null>(null);
   const [claimProv, setClaimProv] = useState<WDProvenanceCategory>('DEVELOPED');
+  const [claimKind, setClaimKind] = useState<WDClaimKind>('ENTITY');
   const [claimWarnings, setClaimWarnings] = useState<string[]>([]);
   const [linkOpen, setLinkOpen] = useState(false);
   const linkTargetRef = useRef<HTMLInputElement | null>(null);
@@ -81,61 +219,25 @@ function WorldDevelopmentPage() {
     queryFn: async () => (await listAuthorIntents()).author_intents,
   });
 
-  const { data: elements = [], isLoading } = useQuery<Array<ElementSummary>>({
-    queryKey: ['wd-elements', searchQuery],
+  const { data: elementList, isLoading } = useQuery<{
+    elements: ElementSummary[];
+    active_total?: number;
+    records_total?: number;
+  }>({
+    queryKey: ['wd-elements', searchQuery, showInactive],
     queryFn: async () => {
-      const res = await listElements(undefined, 100);
+      const res = await listElements(undefined, 200, showInactive);
       let items = res.elements as ElementSummary[];
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
         items = items.filter((e) => e.name.toLowerCase().includes(q));
       }
-      return items;
+      return { ...res, elements: items };
     },
   });
-
-  const provenanceColor = (p: WDProvenanceCategory) => {
-    switch (p) {
-      case 'SOURCE': return 'green';
-      case 'AUTHOR_INTENT': return 'gold';
-      case 'INFERRED': return 'blue';
-      case 'HYPOTHESIS': return 'orange';
-      case 'DEVELOPED': return 'purple';
-      default: return 'default';
-    }
-  };
-
-  const provenanceLabel = (p: WDProvenanceCategory) => {
-    switch (p) {
-      case 'SOURCE': return 'ИСТОЧНИК (книга)';
-      case 'AUTHOR_INTENT': return 'АВТОРСКОЕ СМЫСЛОВОЕ УКАЗАНИЕ';
-      case 'INFERRED': return 'ВЫВОД';
-      case 'HYPOTHESIS': return 'ГИПОТЕЗА';
-      case 'DEVELOPED': return 'РАЗРАБОТАНО';
-      default: return p;
-    }
-  };
-
-  const verificationLabel = (s?: WDVerificationStatus) => {
-    switch (s) {
-      case 'SUPPORTED': return 'ПОДТВЕРЖДЕНО';
-      case 'PARTIAL': return 'ПОДТВЕРЖДЕНО ЧАСТИЧНО';
-      case 'UNVERIFIED': return 'НЕ ПОДТВЕРЖДЕНО';
-      case 'CONFLICT': return 'ПРОТИВОРЕЧИЕ';
-      case 'NOT_APPLICABLE': return 'НЕ ПРОВЕРЯЕТСЯ';
-      default: return 'НЕТ ДАННЫХ О ПОДТВЕРЖДЕНИИ';
-    }
-  };
-
-  const verificationColor = (s?: WDVerificationStatus) => {
-    switch (s) {
-      case 'SUPPORTED': return 'green';
-      case 'PARTIAL': return 'cyan';
-      case 'UNVERIFIED': return 'default';
-      case 'CONFLICT': return 'red';
-      default: return 'default';
-    }
-  };
+  const elements = elementList?.elements ?? [];
+  const activeTotal = elementList?.active_total;
+  const recordsTotal = elementList?.records_total;
 
   const handleExtract = useCallback(async () => {
     const text = extractTextRef.current?.value.trim();
@@ -172,9 +274,16 @@ function WorldDevelopmentPage() {
 
   const handleAddClaim = useCallback(async () => {
     const text = claimTextRef.current?.value.trim();
+    const basis = claimBasisRef.current?.value.trim();
     if (!detailId || !text) return;
     try {
-      const res = await addClaim(detailId, { text, provenance: claimProv, confidence: 0.5 });
+      const res = await addClaim(detailId, {
+        text,
+        provenance: claimProv,
+        kind: claimKind,
+        confidence: 0.5,
+        ...(basis ? { evidence_basis: basis } : {}),
+      });
       const warnings = (res as any).warnings || [];
       setClaimWarnings(warnings);
       if (warnings.length > 0) {
@@ -184,10 +293,12 @@ function WorldDevelopmentPage() {
       }
       setClaimOpen(false);
       setClaimProv('DEVELOPED');
+      setClaimKind('ENTITY');
       if (claimTextRef.current) claimTextRef.current.value = '';
+      if (claimBasisRef.current) claimBasisRef.current.value = '';
       await openDetail(detailId!);
     } catch (err: any) { message.error(err.message || 'Ошибка добавления утверждения'); }
-  }, [detailId, claimProv]);
+  }, [detailId, claimProv, claimKind]);
 
   const handleAddAuthorConstraint = useCallback(async () => {
     const intentId = authorConstraintTextRef.current?.value.trim();
@@ -258,7 +369,22 @@ function WorldDevelopmentPage() {
   const columns = [
     { title: 'Имя', dataIndex: 'name', key: 'name', render: (t: string) => <span style={{ fontWeight: 500 }}>{t}</span> },
     { title: 'Тип', dataIndex: 'type', key: 'type', render: (t: string) => <Tag color="blue">{t}</Tag> },
-    { title: 'Статус', dataIndex: 'status', key: 'status', render: (t: string) => <Tag color={t === 'accepted' ? 'green' : t === 'rejected' ? 'red' : 'orange'}>{t}</Tag> },
+    {
+      title: 'Природа',
+      dataIndex: 'nature',
+      key: 'nature',
+      render: (t?: WDClaimKind) => <Tag color={kindColor(t)}>{kindLabel(t)}</Tag>,
+    },
+    {
+      title: 'Состояние',
+      dataIndex: 'lifecycle_status',
+      key: 'lifecycle_status',
+      render: (t?: string) => (
+        <Tag color={t === 'accepted' ? 'green' : t === 'rejected' ? 'red' : t === 'superseded' ? 'default' : 'orange'}>
+          {t === 'rejected' ? 'ВЫВЕДЕН' : t === 'superseded' ? 'ЗАМЕНЁН' : t === 'accepted' ? 'ПРИНЯТ' : 'ЧЕРНОВИК'}
+        </Tag>
+      ),
+    },
     { title: 'Версия', dataIndex: 'version', key: 'version' },
     { title: 'Утвержд.', dataIndex: 'claims_count', key: 'claims_count' },
     { title: 'Автор. ogr.', dataIndex: 'author_constraints_count', key: 'author_constraints_count' },
@@ -287,6 +413,17 @@ function WorldDevelopmentPage() {
       </LSpace>
       <LSpace size="middle" style={{ marginBottom: 16 }}>
         <LInput value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} allowClear suffix={<SearchOutlined />} placeholder="Поиск по имени..." />
+        <Checkbox checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)}>
+          Показать выведенные из оборота
+        </Checkbox>
+        {activeTotal !== undefined && (
+          <span style={{ fontSize: 12, color: '#666' }}>
+            В обороте: {activeTotal}
+            {recordsTotal !== undefined && recordsTotal !== activeTotal
+              ? ` · в архиве: ${recordsTotal - activeTotal}`
+              : ''}
+          </span>
+        )}
       </LSpace>
       {isLoading ? <div style={{ padding: 24, textAlign: 'center' }}>Загрузка...</div> : elements.length === 0 ? (
         <div style={{ padding: 24, textAlign: 'center' }}>Элементов расширенного мира пока нет. Создайте первый или извлеките из сцены.</div>
@@ -317,7 +454,16 @@ function WorldDevelopmentPage() {
               <span style={{ fontSize: 18, fontWeight: 600 }}>{detailElement.name}</span>
               <Space size="middle" style={{ marginTop: 8 }}>
                 <Tag color="blue">{detailElement.type}</Tag>
-                <Tag color={detailElement.status === 'accepted' ? 'green' : detailElement.status === 'rejected' ? 'red' : 'orange'}>{detailElement.status}</Tag>
+                <Tag color={kindColor(detailElement.nature)}>{kindLabel(detailElement.nature)}</Tag>
+                <Tag color={detailElement.lifecycle_status === 'rejected' ? 'red' : detailElement.lifecycle_status === 'superseded' ? 'default' : 'orange'}>
+                  {detailElement.lifecycle_status === 'rejected'
+                    ? 'ВЫВЕДЕН ИЗ ОБОРОТА'
+                    : detailElement.lifecycle_status === 'superseded'
+                      ? 'ЗАМЕНЁН БОЛЕЕ НОВОЙ ВЕРСИЕЙ'
+                      : detailElement.lifecycle_status === 'accepted'
+                        ? 'ПРИНЯТ'
+                        : 'ЧЕРНОВИК'}
+                </Tag>
                 <Tag>v{detailElement.version}</Tag>
               </Space>
               <div style={{ marginTop: 8, color: '#666', fontSize: 12 }}>{detailElement.source_scene?.chapter} / {detailElement.source_scene?.paragraph}</div>
@@ -358,59 +504,110 @@ function WorldDevelopmentPage() {
             )}
 
             <div style={{ borderTop: '1px solid var(--card-border)', paddingTop: 12 }}>
-              <div style={{ fontWeight: 600, marginBottom: 8 }}>Утверждения и доказательства</div>
+              <div style={{ fontWeight: 600, marginBottom: 4 }}>Утверждения и доказательства</div>
+              <div style={{ fontSize: 11, color: '#666', marginBottom: 8 }}>
+                Утверждения разделены по уровням знания: текст книги, характеристика или связь,
+                вывод и творческое развитие. Наличие слова в книге не означает, что это
+                самостоятельный объект мира.
+              </div>
               {detailElement.claims?.length === 0 ? <div style={{ color: '#999', fontSize: 12 }}>Нет утверждений</div> : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  {detailElement.claims.map((c: ClaimRow) => (
-                    <div key={c.id} style={{ padding: 8, border: '1px solid #d9d9d9', borderRadius: 4, background: '#fafafa' }}>
-                      <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 6 }}>
-                        <Tag color={provenanceColor(c.provenance)}>{provenanceLabel(c.provenance)}</Tag>
-                        <Tag color={verificationColor(c.verification_status)}>{verificationLabel(c.verification_status)}</Tag>
-                        {c.source_ref && <span style={{ fontSize: 11, color: '#666' }}>источник: {c.source_ref}</span>}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  {CLAIM_GROUPS.map((group) => {
+                    const items = (detailElement.claims as ClaimRow[]).filter(
+                      (c) => groupOfClaim(c) === group.id,
+                    );
+                    if (items.length === 0) return null;
+                    // Один и тот же абзац книги в группе показывается один раз:
+                    // иначе карточка «Фигура» повторяла бы его пять раз.
+                    const shownParagraphs = new Set<string>();
+                    return (
+                      <div
+                        key={group.id}
+                        style={{ border: '1px solid var(--card-border)', borderRadius: 4, padding: 8, background: '#fff' }}
+                      >
+                        <div style={{ fontWeight: 600, fontSize: 12, marginBottom: 2 }}>
+                          {group.title} ({items.length})
+                        </div>
+                        <div style={{ fontSize: 11, color: '#666', marginBottom: 8 }}>{group.note}</div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                          {items.map((c: ClaimRow) => {
+                            const paragraphKey = `${c.source_ref}::${c.text}`;
+                            const repeated = shownParagraphs.has(paragraphKey);
+                            shownParagraphs.add(paragraphKey);
+                            return (
+                            <div
+                              key={claimKey(c, detailElement.id)}
+                              style={{ padding: 8, border: '1px solid #d9d9d9', borderRadius: 4, background: '#fafafa' }}
+                            >
+                              <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 6 }}>
+                                <Tag color={provenanceColor(c.provenance)}>{provenanceLabel(c.provenance)}</Tag>
+                                <Tag color={kindColor(c.kind)}>{kindLabel(c.kind)}</Tag>
+                                <Tag color={verificationColor(c.verification_status)}>{verificationLabel(c.verification_status)}</Tag>
+                                {c.source_ref && <span style={{ fontSize: 11, color: '#666' }}>источник: {c.source_ref}</span>}
+                              </div>
+
+                              {c.provenance === 'SOURCE' ? (
+                                repeated ? (
+                                  <div style={{ fontSize: 11, color: '#666', marginBottom: 8 }}>
+                                    Исходный контекст — тот же абзац книги, что показан выше
+                                  </div>
+                                ) : (
+                                  <>
+                                    <div style={{ fontSize: 11, color: '#666', marginBottom: 2 }}>Исходный контекст — буквальный абзац книги</div>
+                                    <div style={{ fontSize: 13, marginBottom: 8, padding: 6, background: '#fff', border: '1px solid #f0f0f0', borderRadius: 4 }}>
+                                      {c.text}
+                                    </div>
+                                  </>
+                                )
+                              ) : (
+                                <>
+                                  <div style={{ fontSize: 11, color: '#666', marginBottom: 2 }}>
+                                    {c.provenance === 'INFERRED' ? 'Вывод системы — не цитата книги' : 'Утверждение'}
+                                  </div>
+                                  <div style={{ fontSize: 13, marginBottom: 8 }}>{c.text}</div>
+                                </>
+                              )}
+
+                              {c.evidence_span && (
+                                <>
+                                  <div style={{ fontSize: 11, color: '#666', marginBottom: 2 }}>Опорный фрагмент</div>
+                                  <div style={{ fontSize: 13, marginBottom: 8 }}>
+                                <span style={{ background: '#fff1b8', padding: '1px 4px', borderRadius: 2, fontWeight: 600 }}>{c.evidence_span}</span>
+                              </div>
+                                </>
+                              )}
+
+                              <div style={{ fontSize: 11, color: '#666', marginBottom: 2 }}>Подтверждаемый элемент</div>
+                              <div style={{ fontSize: 13, marginBottom: 8 }}>{detailElement.name} ({detailElement.type})</div>
+
+                              {c.evidence_scope && (
+                                <>
+                                  <div style={{ fontSize: 11, color: '#666', marginBottom: 2 }}>Граница подтверждения</div>
+                                  <div style={{ fontSize: 12, color: '#555', marginBottom: 6 }}>{c.evidence_scope}</div>
+                                </>
+                              )}
+                              {c.evidence_basis && (
+                                <>
+                                  <div style={{ fontSize: 11, color: '#666', marginBottom: 2 }}>Основание вывода</div>
+                                  <div style={{ fontSize: 12, color: '#555', marginBottom: 6 }}>{c.evidence_basis}</div>
+                                </>
+                              )}
+                              {c.notes && (
+                                <div style={{ fontSize: 12, color: '#666' }}>{c.notes}</div>
+                              )}
+                              {c.provenance !== 'SOURCE' && (
+                                <div style={{ fontSize: 11, color: '#999' }}>уверенность вывода: {(c.confidence * 100).toFixed(0)}%</div>
+                              )}
+                              <div style={{ fontSize: 10, color: '#aaa', marginTop: 4 }}>
+                                адрес: {c.claim_ref ?? claimKey(c, detailElement.id)}
+                              </div>
+                            </div>
+                            );
+                          })}
+                        </div>
                       </div>
-
-                      {c.provenance === 'SOURCE' ? (
-                        <>
-                          <div style={{ fontSize: 11, color: '#666', marginBottom: 2 }}>Исходный контекст — буквальный абзац книги</div>
-                          <div style={{ fontSize: 13, marginBottom: 8, padding: 6, background: '#fff', border: '1px solid #f0f0f0', borderRadius: 4 }}>
-                            {c.text}
-                          </div>
-                        </>
-                      ) : (
-                        <>
-                          <div style={{ fontSize: 11, color: '#666', marginBottom: 2 }}>
-                            {c.provenance === 'INFERRED' ? 'Вывод системы — не цитата книги' : 'Утверждение'}
-                          </div>
-                          <div style={{ fontSize: 13, marginBottom: 8 }}>{c.text}</div>
-                        </>
-                      )}
-
-                      {c.evidence_span && (
-                        <>
-                          <div style={{ fontSize: 11, color: '#666', marginBottom: 2 }}>Опорный фрагмент</div>
-                          <div style={{ fontSize: 13, marginBottom: 8 }}>
-                            <span style={{ background: '#fff1b8', padding: '1px 4px', borderRadius: 2, fontWeight: 600 }}>{c.evidence_span}</span>
-                          </div>
-                        </>
-                      )}
-
-                      <div style={{ fontSize: 11, color: '#666', marginBottom: 2 }}>Подтверждаемый элемент</div>
-                      <div style={{ fontSize: 13, marginBottom: 8 }}>{detailElement.name} ({detailElement.type})</div>
-
-                      {c.evidence_scope && (
-                        <>
-                          <div style={{ fontSize: 11, color: '#666', marginBottom: 2 }}>Граница подтверждения</div>
-                          <div style={{ fontSize: 12, color: '#555', marginBottom: 6 }}>{c.evidence_scope}</div>
-                        </>
-                      )}
-                      {c.notes && !c.evidence_scope && (
-                        <div style={{ fontSize: 12, color: '#666' }}>{c.notes}</div>
-                      )}
-                      {c.provenance !== 'SOURCE' && (
-                        <div style={{ fontSize: 11, color: '#999' }}>уверенность вывода: {(c.confidence * 100).toFixed(0)}%</div>
-                      )}
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
               <LButton size="small" style={{ marginTop: 8 }} onClick={() => setClaimOpen(true)}><PlusOutlined /> Добавить утверждение</LButton>
@@ -517,9 +714,10 @@ function WorldDevelopmentPage() {
             <div>
               <div style={{ fontWeight: 600, marginBottom: 6 }}>Утверждения</div>
               {historyData.claims?.map((c: ClaimRow) => (
-                <div key={c.id} style={{ padding: 6, border: '1px solid #d9d9d9', borderRadius: 4, background: '#fafafa', marginBottom: 4 }}>
+                <div key={claimKey(c, historyData.element_id)} style={{ padding: 6, border: '1px solid #d9d9d9', borderRadius: 4, background: '#fafafa', marginBottom: 4 }}>
                   <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                     <Tag color={provenanceColor(c.provenance)}>{provenanceLabel(c.provenance)}</Tag>
+                    <Tag color={kindColor(c.kind)}>{kindLabel(c.kind)}</Tag>
                     <Tag color={verificationColor(c.verification_status)}>{verificationLabel(c.verification_status)}</Tag>
                     {c.source_ref && <span style={{ fontSize: 11, color: '#666' }}>{c.source_ref}</span>}
                   </div>
@@ -531,6 +729,10 @@ function WorldDevelopmentPage() {
                     </div>
                   )}
                   {c.evidence_scope && <div style={{ fontSize: 11, color: '#666', marginTop: 4 }}>{c.evidence_scope}</div>}
+                  {c.evidence_basis && <div style={{ fontSize: 11, color: '#666', marginTop: 4 }}>Основание вывода: {c.evidence_basis}</div>}
+                  <div style={{ fontSize: 10, color: '#aaa', marginTop: 4 }}>
+                    адрес: {c.claim_ref ?? claimKey(c, historyData.element_id)}
+                  </div>
                 </div>
               ))}
             </div>
@@ -581,6 +783,37 @@ function WorldDevelopmentPage() {
             <Select.Option value="HYPOTHESIS">ГИПОТЕЗА</Select.Option>
             <Select.Option value="DEVELOPED">РАЗРАБОТАНО</Select.Option>
           </Select>
+          <div style={{ fontWeight: 600, marginBottom: 4, marginTop: 8 }}>Природа утверждения</div>
+          <Select value={claimKind} onChange={(v) => setClaimKind(v)} style={{ width: '100%' }}>
+            <Select.Option value="ENTITY">ОБЪЕКТ — самостоятельный объект мира</Select.Option>
+            <Select.Option value="ATTRIBUTE">ХАРАКТЕРИСТИКА — признак объекта</Select.Option>
+            <Select.Option value="RELATION">СВЯЗЬ — между объектами</Select.Option>
+          </Select>
+          {claimKind === 'ATTRIBUTE' && (
+            <Alert
+              message="Это характеристика, а не объект мира"
+              description="Слово в книге подтверждает употребление признака, но не то, что он принадлежит конкретному объекту. Такое утверждение не создаёт самостоятельный элемент мира."
+              type="info"
+              showIcon
+              icon={<ExclamationCircleOutlined />}
+              style={{ marginTop: 8 }}
+            />
+          )}
+          {claimProv === 'INFERRED' && (
+            <>
+              <div style={{ fontWeight: 600, marginBottom: 4, marginTop: 8 }}>Основание вывода</div>
+              <div style={{ fontSize: 11, color: '#666', marginBottom: 4 }}>
+                Одна ссылка на сцену основанием не является. Укажите, из чего именно следует утверждение.
+                Без основания вывод сохранится как неподтверждённый.
+              </div>
+              <textarea
+                ref={claimBasisRef}
+                rows={2}
+                style={{ width: '100%', padding: 8, border: '1px solid #d9d9d9', borderRadius: 4 }}
+                placeholder="Например: оба термина упомянуты в одном абзаце p_0009, поэтому связь следует из совместного контекста."
+              />
+            </>
+          )}
           {claimProv === 'DEVELOPED' && (
             <Alert
               message="Внимание"

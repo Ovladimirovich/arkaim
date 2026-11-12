@@ -21,6 +21,7 @@ from auth.rbac import require_role
 
 from world_development.models import (
     Claim,
+    ClaimKind,
     ElementType,
     ProvenanceCategory,
     SourceScene,
@@ -57,9 +58,17 @@ class SceneExtractRequest(BaseModel):
 class ElementClaimRequest(BaseModel):
     text: str = Field(..., min_length=1)
     provenance: str = Field("DEVELOPED", description="SOURCE | AUTHOR_INTENT | INFERRED | HYPOTHESIS | DEVELOPED")
+    kind: str = Field(
+        "ENTITY",
+        description="Природа утверждения: ENTITY (объект) | ATTRIBUTE (характеристика) | RELATION (связь)",
+    )
     confidence: float = Field(0.7, ge=0.0, le=1.0)
     source_ref: str = Field("")
     notes: Optional[str] = None
+    evidence_basis: Optional[str] = Field(
+        None,
+        description="Явное основание вывода. Обязательно для INFERRED: ссылка на сцену сама по себе основанием не является.",
+    )
 
 
 class ElementLinkRequest(BaseModel):
@@ -128,12 +137,14 @@ def _relevant_book_claims(ctx, element_name: str) -> list[dict]:
     return relevant
 
 
-def _element_summary(el) -> dict:
+def _element_summary(el, lifecycle_status: Optional[str] = None) -> dict:
     return {
         "id": el.id,
         "type": el.type,
         "name": el.name,
+        "nature": el.nature().value,
         "status": el.status,
+        "lifecycle_status": lifecycle_status or el.status,
         "version": el.version,
         "claims_count": len(el.claims),
         "links_count": len(el.links),
@@ -142,6 +153,31 @@ def _element_summary(el) -> dict:
         "created_at": el.created_at.isoformat() if el.created_at else None,
         "updated_at": el.updated_at.isoformat() if el.updated_at else None,
         "source_scene": el.source_scene,
+    }
+
+
+def _claim_payload(element_id: str, c: Claim) -> dict:
+    """Единый формат утверждения с составным адресом.
+
+    Утверждение адресуется парой (element_id, claim_id): идентификаторы
+    claim исторически не уникальны между элементами, поэтому одного
+    claim_id недостаточно. Составной адрес отдаётся и отдельным полем
+    ``claim_ref``, чтобы его не приходилось собирать на стороне клиента.
+    """
+    return {
+        "id": c.id,
+        "element_id": element_id,
+        "claim_ref": f"{element_id}:{c.id}",
+        "text": c.text,
+        "provenance": c.provenance,
+        "kind": c.kind,
+        "confidence": c.confidence,
+        "source_ref": c.source_ref,
+        "notes": c.notes,
+        "evidence_span": c.evidence_span,
+        "evidence_scope": c.evidence_scope,
+        "evidence_basis": c.evidence_basis,
+        "verification_status": c.verification_status,
     }
 
 
@@ -167,16 +203,31 @@ async def list_author_intents(
 async def list_elements(
     status: Optional[str] = Query(None, description="Фильтр по статусу: proposed/accepted/rejected/modified"),
     limit: int = Query(50, ge=1, le=200),
+    include_inactive: bool = Query(
+        False,
+        description="Показывать и выведенные из оборота записи (rejected, superseded)",
+    ),
     _: None = Depends(require_role("reader", "editor", "admin")),
 ):
     store = _get_store()
-    elements = store.list_elements(status=status, limit=limit)
+    if include_inactive:
+        elements = store.list_elements(status=status, limit=limit)
+    elif status is not None:
+        elements = [
+            el for el in store.list_elements(status=status, limit=limit)
+            if store.record_status(el.id) in ("proposed", "accepted")
+        ]
+    else:
+        elements = store.list_active_elements(limit=limit)
     return {
         "ok": True,
         "data": {
-            "elements": [_element_summary(e) for e in elements],
+            "elements": [_element_summary(el, store.record_status(el.id)) for el in elements],
             "total": len(elements),
             "status_filter": status,
+            "include_inactive": include_inactive,
+            "active_total": len(store.list_active_elements()),
+            "records_total": store.count(),
         },
     }
 
@@ -201,20 +252,9 @@ async def get_element(
             "source_scene": el.source_scene,
             "author_constraints": el.author_constraints,
             "author_intents": _resolve_intents(el.author_constraints),
-            "claims": [
-                {
-                    "id": c.id,
-                    "text": c.text,
-                    "provenance": c.provenance,
-                    "confidence": c.confidence,
-                    "source_ref": c.source_ref,
-                    "notes": c.notes,
-                    "evidence_span": c.evidence_span,
-                    "evidence_scope": c.evidence_scope,
-                    "verification_status": c.verification_status,
-                }
-                for c in el.claims
-            ],
+            "nature": el.nature().value,
+            "lifecycle_status": store.record_status(el.id) or el.status,
+            "claims": [_claim_payload(el.id, c) for c in el.claims],
             "links": el.links,
             "decisions": [
                 {
@@ -329,6 +369,11 @@ async def add_claim(
     except ValueError:
         raise HTTPException(400, f"Неизвестная категория происхождения: {req.provenance}")
 
+    try:
+        claim_kind = ClaimKind(req.kind)
+    except ValueError:
+        raise HTTPException(400, f"Неизвестная природа утверждения: {req.kind}")
+
     store = _get_store()
     el = store.get_element(element_id)
     if el is None:
@@ -379,21 +424,42 @@ async def add_claim(
         # Ручное утверждение со ссылкой на книгу не проверено автоматически.
         new_status = VerificationStatus.UNVERIFIED
     elif prov == ProvenanceCategory.INFERRED:
-        new_status = VerificationStatus.PARTIAL
+        # Вывод без явного основания обоснованным не считается:
+        # одна ссылка на сцену основанием не является.
+        basis = (req.evidence_basis or "").strip()
+        if basis:
+            new_status = VerificationStatus.PARTIAL
+        else:
+            new_status = VerificationStatus.UNVERIFIED
+            warnings.append(
+                "Для вывода (INFERRED) не указано явное основание: ссылка на сцену "
+                "сама по себе основанием не является. Утверждение сохранено как "
+                "неподтверждённое."
+            )
     else:
         new_status = VerificationStatus.NOT_APPLICABLE
+
+    scope = (
+        "Утверждение добавлено вручную; автоматической проверки "
+        "происхождения по фрагменту источника не выполнялось."
+    )
+    if claim_kind == ClaimKind.ATTRIBUTE:
+        scope += (
+            " Утверждение — характеристика, а не самостоятельный объект мира."
+        )
+    elif claim_kind == ClaimKind.RELATION:
+        scope += " Утверждение — связь между объектами."
 
     el.add_claim(
         Claim(
             text=req.text,
             provenance=prov,
+            kind=claim_kind,
             confidence=req.confidence,
             source_ref=req.source_ref,
             notes=req.notes,
-            evidence_scope=(
-                "Утверждение добавлено вручную; автоматической проверки "
-                "происхождения по фрагменту источника не выполнялось."
-            ),
+            evidence_scope=scope,
+            evidence_basis=(req.evidence_basis or None),
             verification_status=new_status,
         )
     )
@@ -407,7 +473,9 @@ async def add_claim(
             "last_claim": {
                 "text": req.text,
                 "provenance": req.provenance,
+                "kind": claim_kind.value,
                 "confidence": req.confidence,
+                "claim_ref": f"{element_id}:{el.claims[-1].id}",
             },
         },
     }
@@ -534,20 +602,7 @@ async def element_history(
                 }
                 for d in el.decisions
             ],
-            "claims": [
-                {
-                    "id": c.id,
-                    "text": c.text,
-                    "provenance": c.provenance,
-                    "confidence": c.confidence,
-                    "source_ref": c.source_ref,
-                    "notes": c.notes,
-                    "evidence_span": c.evidence_span,
-                    "evidence_scope": c.evidence_scope,
-                    "verification_status": c.verification_status,
-                }
-                for c in el.claims
-            ],
+            "claims": [_claim_payload(el.id, c) for c in el.claims],
         },
     }
 

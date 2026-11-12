@@ -67,6 +67,25 @@ class VerificationStatus(str, Enum):
     NOT_APPLICABLE = "NOT_APPLICABLE"
 
 
+class ClaimKind(str, Enum):
+    """Природа утверждения — не смешивать с происхождением.
+
+    ENTITY — утверждение называет самостоятельный объект мира.
+    ATTRIBUTE — утверждение фиксирует характеристику объекта
+    (например, «безмятежна» — признак фигуры, а не отдельная сущность).
+    RELATION — утверждение фиксирует связь между объектами.
+
+    Provenance отвечает на вопрос «откуда взялось», ClaimKind — на вопрос
+    «что именно утверждается». Признак, упомянутый в абзаце книги, не
+    становится самостоятельным элементом мира только потому, что слово
+    найдено в тексте.
+    """
+
+    ENTITY = "ENTITY"
+    ATTRIBUTE = "ATTRIBUTE"
+    RELATION = "RELATION"
+
+
 class Claim(BaseModel):
     """Одно утверждение внутри элемента мира с собственным происхождением.
 
@@ -78,6 +97,8 @@ class Claim(BaseModel):
     id: str = Field(default_factory=lambda: f"claim_{uuid4().hex[:8]}")
     text: str
     provenance: ProvenanceCategory
+    kind: ClaimKind = ClaimKind.ENTITY
+    """Природа утверждения: сущность, характеристика или связь."""
     confidence: float = Field(ge=0.0, le=1.0, default=0.7)
     source_ref: str = ""
     """Ссылка на источник: «scene:chapter_1:paragraph_3», «book:entity:hero» и т.д."""
@@ -90,6 +111,11 @@ class Claim(BaseModel):
     связь можно было восстановить машинно, а не разбором текста."""
     evidence_scope: Optional[str] = None
     """Что именно подтверждает опорный фрагмент и чего он не подтверждает."""
+    evidence_basis: Optional[str] = None
+    """Явное основание вывода для INFERRED — что именно выведено из материала.
+
+    Ссылка на сцену сама по себе основанием не является: основание —
+    это конкретный аргумент, по которому утверждение следует из материала."""
     verification_status: VerificationStatus = VerificationStatus.NOT_APPLICABLE
     """Состояние подтверждения утверждения (см. VerificationStatus)."""
 
@@ -188,6 +214,26 @@ class WorldDevelopmentElement(BaseModel):
 
     def claims_by_provenance(self, category: ProvenanceCategory) -> list[Claim]:
         return [c for c in self.claims if c.provenance == category]
+
+    def claims_by_kind(self, kind: ClaimKind) -> list[Claim]:
+        return [c for c in self.claims if c.kind == kind]
+
+    def nature(self) -> ClaimKind:
+        """Природа элемента: сущность, характеристика или связь.
+
+        Определяется по утверждениям: если все утверждения элемента —
+        характеристики, то и элемент является характеристикой, а не
+        самостоятельным объектом мира. Смешанный элемент (например, фигура
+        с характеристиками) остаётся сущностью.
+        """
+        if not self.claims:
+            return ClaimKind.ENTITY
+        kinds = {c.kind for c in self.claims}
+        if kinds == {ClaimKind.ATTRIBUTE}:
+            return ClaimKind.ATTRIBUTE
+        if kinds == {ClaimKind.RELATION}:
+            return ClaimKind.RELATION
+        return ClaimKind.ENTITY
 
     def to_summary(self) -> dict:
         return {

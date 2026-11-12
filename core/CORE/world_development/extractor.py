@@ -27,6 +27,14 @@ SOURCE прикрепляется только к тем элементам, ч�
 присутствует в этом абзаце. Если связь не установлена — элемент получает
 только INFERRED-утверждение с пометкой о недостаточности доказательств.
 
+Три уровня знания не смешиваются (см. ClaimKind):
+- SOURCE — буквальный текст книги;
+- ATTRIBUTE / RELATION — характеристика или связь: слово в абзаце подтверждает
+  употребление признака, но не то, что он самостоятельный объект мира;
+- INFERRED / DEVELOPED — вывод или творческое развитие. У вывода обязательно
+  указано явное основание (evidence_basis): ссылка на сцену сама по себе
+  основанием не является.
+
 Не меняет исходную книгу, канон или World Model.
 """
 
@@ -40,6 +48,7 @@ from typing import Optional
 
 from .models import (
     Claim,
+    ClaimKind,
     ElementType,
     ProvenanceCategory,
     SourceScene,
@@ -312,12 +321,20 @@ class Candidate:
 
     ``word`` — опорный фрагмент как в тексте сцены (по нему проверяется,
     подтверждает ли абзац книги этот элемент). ``name`` — каноническое имя
-    элемента, ``type`` — его категория.
+    элемента, ``type`` — его категория, ``kind`` — природа утверждения
+    (сущность, характеристика или связь).
     """
 
     word: str
     name: str
     type: ElementType
+    kind: ClaimKind = ClaimKind.ENTITY
+    unnamed: bool = False
+    """Лицо названо общим словом, а не именем: «фигура», «человек», «старик».
+
+    Такое упоминание подтверждает само присутствие упоминания, но не
+    устанавливает личность, имя, статус или возраст.
+    """
     tentative: bool = False
     """Связь с источником неоднозначна: текстовое совпадение есть,
     но характер конструкции не подтверждён (например, маркер «как»,
@@ -406,11 +423,28 @@ def _is_sentence_initial(text: str, pos: int) -> bool:
     return not any(ch.isalpha() for ch in prefix[cut + 1:])
 
 
+#: Слова, которые не могут входить в имя художественного образа:
+#: местоимения, наречия, союзы, служебные частицы.
+_IMAGE_STOP_WORDS = {
+    "его", "ее", "её", "их", "им", "ими", "свой", "своя", "свои", "свою",
+    "кто", "что", "кто-то", "что-то", "где-то", "где", "куда", "откуда",
+    "который", "которая", "которое", "которые",
+    "так", "там", "тут", "здесь", "тогда", "теперь", "уже", "ещё", "еще",
+    "очень", "ведь", "быть", "был", "была", "было", "были",
+    # наречия — ими образ не называется
+    "медленно", "нежно", "настойчиво", "уверенно", "быстро", "легко",
+    "тихо", "громко", "далеко", "близко", "рядом", "вдали", "рано",
+    "поздно", "много", "мало", "почти", "совсем", "слишком", "также",
+    "даже", "лишь", "потом", "затем", "сейчас", "вниз", "вверх", "вперёд",
+    "назад", "всё", "все",
+}
+
+
 def _comparison_spans(text: str) -> list[tuple[int, int]]:
     """Границы сравнительных оборотов («словно каменное изваяние»)."""
     spans: list[tuple[int, int]] = []
     for m in re.finditer(
-        rf"(?:{'|'.join(_COMPARISON_MARKERS)})\s+([а-яёa-z]+(?:\s+[а-яёa-z]+)?)",
+        rf"(?:{'|'.join(_COMPARISON_MARKERS)})\s+([а-яёa-z-]+(?:\s+[а-яёa-z-]+)?)",
         text,
         re.IGNORECASE,
     ):
@@ -419,15 +453,46 @@ def _comparison_spans(text: str) -> list[tuple[int, int]]:
 
 
 def _iter_comparisons(text: str):
-    """Перебирает сравнительные обороты: (маркер, однозначность, сырой захват)."""
+    """Перебирает сравнительные обороты: (маркер, однозначность, захват, позиция)."""
     pattern = re.compile(
-        rf"(?:{'|'.join(_COMPARISON_MARKERS)})\s+([а-яёa-z]+(?:\s+[а-яёa-z]+)?)",
+        rf"(?:{'|'.join(_COMPARISON_MARKERS)})\s+([а-яёa-z-]+(?:\s+[а-яёa-z-]+)?)",
         re.IGNORECASE,
     )
     for m in pattern.finditer(text):
         captured = m.group(1)
         head = m.group(0)[: len(m.group(0)) - len(captured)].strip().lower()
-        yield head, head in _UNAMBIGUOUS_COMPARISON_MARKERS, captured
+        yield head, head in _UNAMBIGUOUS_COMPARISON_MARKERS, captured, m.start()
+
+
+def _last_word_stem(text: str) -> str:
+    """Основа последнего слова фрагмента."""
+    words = [w for w in text.replace("ё", "е").split() if w]
+    return _stem(words[-1]) if words else ""
+
+
+def _is_comparison_context(text: str, marker_pos: int, captured: str) -> bool:
+    """Является ли оборот с «как» сравнением.
+
+    Проверяются конструкции, похожие на сравнение, но имеющие другой смысл:
+    - «так как» — союз «потому что»;
+    - «как X, так и Y» — парная конструкция;
+    - «таких … как» — перечисление;
+    - «время как» — придаточное.
+    """
+    before = " ".join(text[max(0, marker_pos - 45):marker_pos].lower().replace("ё", "е").split())
+    after = text[marker_pos:marker_pos + 60].lower().replace("ё", "е")
+
+    if before.endswith("так"):
+        return False
+    if re.search(r"как\s+[\w-]+(?:\s+[\w-]+)?,?\s+так\s+и\b", after):
+        return False
+    if re.search(r"\bтаки(х|е|и)\b", before[-16:]):
+        return False
+    if _last_word_stem(before).startswith(
+        ("врем", "момент", "час", "ден", "ноч", "случа")
+    ):
+        return False
+    return True
 
 
 def _looks_like_verb(word: str, endings: tuple[str, ...]) -> bool:
@@ -574,7 +639,13 @@ def _collect_candidates(text: str) -> tuple[list[Candidate], list[Candidate]]:
                 candidate = Candidate(word=word, name=canonical, type=etype)
                 bucket = concepts
             elif etype in _REAL_TYPES:
-                candidate = Candidate(word=word, name=canonical, type=etype)
+                # Лицо, названное общим словом, — не установленное лицо.
+                candidate = Candidate(
+                    word=word,
+                    name=canonical,
+                    type=etype,
+                    unnamed=(etype == ElementType.PERSON),
+                )
                 bucket = real
 
         if candidate is not None and bucket is not None and candidate.name not in seen:
@@ -610,11 +681,16 @@ def _find_comparison_objects(text: str) -> list[Candidate]:
     """
     candidates: list[Candidate] = []
     seen: set[str] = set()
-    for marker, unambiguous, captured in _iter_comparisons(text):
-        if not unambiguous and _is_conjunction_context(captured):
-            continue
+    for marker, unambiguous, captured, pos in _iter_comparisons(text):
+        if not unambiguous:
+            if _is_conjunction_context(captured):
+                continue
+            if not _is_comparison_context(text, pos, captured):
+                continue
         words = [w for w in captured.split() if not _is_stop(w)]
-        meaningful = [w for w in words if w not in _NOT_PROPER_NOUNS]
+        meaningful = [
+            w for w in words if w not in _NOT_PROPER_NOUNS and w not in _IMAGE_STOP_WORDS
+        ]
         if not meaningful:
             continue
         # Оставляем только значимую часть оборота (до двух слов).
@@ -637,9 +713,12 @@ def _find_comparison_objects(text: str) -> list[Candidate]:
 def _find_attributes(text: str) -> list[Candidate]:
     """Найти признаки и свойства сцены (CONCEPT).
 
-    Это свойства объектов, а не независимые сущности мира. Признаки внутри
-    сравнительного оборота не выделяются отдельно — они принадлежат образу
-    («каменное изваяние» — это образ, а не «каменный» + «изваяние»).
+    Это свойства объектов, а не независимые сущности мира, поэтому их
+    утверждения помечаются как ATTRIBUTE: наличие слова в абзаце книги
+    подтверждает употребление признака, но не делает его отдельным
+    объектом мира. Признаки внутри сравнительного оборота не выделяются
+    отдельно — они принадлежат образу («каменное изваяние» — это образ,
+    а не «каменный» + «изваяние»).
     """
     candidates: list[Candidate] = []
     seen: set[str] = set()
@@ -661,7 +740,14 @@ def _find_attributes(text: str) -> list[Candidate]:
         if name is None or name in seen:
             continue
         seen.add(name)
-        candidates.append(Candidate(word=word, name=name, type=ElementType.CONCEPT))
+        candidates.append(
+            Candidate(
+                word=word,
+                name=name,
+                type=ElementType.CONCEPT,
+                kind=ClaimKind.ATTRIBUTE,
+            )
+        )
     return candidates
 
 
@@ -685,10 +771,35 @@ _SCOPE_LIMITS = {
     ElementType.CONCEPT: "Не подтверждает: применимости понятия к другим элементам и его трактовки.",
 }
 
+#: Границы для неназванного лица: общее слово не устанавливает личность.
+SCOPE_CONFIRMS_PERSON_UNNAMED = (
+    "Подтверждает: в абзаце книги употреблено «{span}» — прямое упоминание, "
+    "без установления кто это."
+)
+
+SCOPE_LIMITS_PERSON_UNNAMED = (
+    "Не подтверждает: личность, имя, статус, возраст и связи упомянутого "
+    "(в том числе связь с Учителем), если они не выражены этим словом. "
+    "Общее слово не называет конкретного человека."
+)
+
 #: Граница, общая для всех типов: подтверждение одного слова не переносится
 #: на свойства, выраженные другими словами того же абзаца.
-_UNIVERSAL_LIMIT = (
+UNIVERSAL_LIMIT = (
     "Не переносит на элемент утверждения, выраженные другими словами того же абзаца."
+)
+
+#: Что подтверждает фрагмент, если утверждение — характеристика (ATTRIBUTE).
+SCOPE_CONFIRMS_ATTRIBUTE = (
+    "Подтверждает: в абзаце книги употреблено «{span}» — упоминание признака."
+)
+
+#: Чего не подтверждает фрагмент, если утверждение — характеристика.
+#: Ключевое различие: слово в книге не доказывает самостоятельный объект мира.
+SCOPE_LIMITS_ATTRIBUTE = (
+    "Не подтверждает: что этот признак является свойством конкретного объекта "
+    "и принадлежит именно ему; владелец признака не установлен. "
+    "Признак — характеристика, а не самостоятельный объект мира."
 )
 
 #: Оговорка для сравнений, найденных по неоднозначному маркеру «как».
@@ -697,6 +808,31 @@ _TENTATIVE_NOTE = (
     "не подтверждён: маркер «как» допускает союзное употребление. "
     "Требуется авторская оценка."
 )
+
+
+def build_scope(element_type: ElementType, span: str, *, attribute: bool = False,
+                unnamed_person: bool = False) -> str:
+    """Граница подтверждения: что фрагмент подтверждает и чего не подтверждает.
+
+    Для характеристики (attribute=True) граница особая: слово подтверждает
+    употребление признака, но не то, что он принадлежит конкретному объекту.
+    Для неназванного лица (unnamed_person=True) — особая: общее слово не
+    называет конкретного человека.
+    Общая граница одна: подтверждение одного слова не переносится на другие
+    слова того же абзаца.
+    """
+    if attribute:
+        confirms = SCOPE_CONFIRMS_ATTRIBUTE.format(span=span)
+        limits = SCOPE_LIMITS_ATTRIBUTE
+    elif unnamed_person:
+        confirms = SCOPE_CONFIRMS_PERSON_UNNAMED.format(span=span)
+        limits = SCOPE_LIMITS_PERSON_UNNAMED
+    else:
+        confirms = _SCOPE_CONFIRMS.get(
+            element_type, _SCOPE_CONFIRMS[ElementType.CONCEPT]
+        ).format(span=span)
+        limits = _SCOPE_LIMITS.get(element_type, _SCOPE_LIMITS[ElementType.CONCEPT])
+    return f"{confirms} {limits} {UNIVERSAL_LIMIT}"
 
 
 def mentions_entity(text: str, name: str) -> bool:
@@ -773,28 +909,65 @@ def _paragraph_confirms(paragraph_text: str, anchor: str) -> bool:
     return any(_stem(token) == target_stem for token in normalized.split())
 
 
-def _make_source_claim(match: dict, element_name: str, anchor: str) -> Claim:
-    """SOURCE-утверждение: буквальный текст абзаца + ссылка на него."""
+def _make_source_claim(
+    match: dict,
+    element_name: str,
+    anchor: str,
+    *,
+    kind: ClaimKind = ClaimKind.ENTITY,
+    scope: str = "",
+    status: VerificationStatus = VerificationStatus.SUPPORTED,
+    notes: str = "",
+) -> Claim:
+    """SOURCE-утверждение: буквальный текст абзаца + ссылка на него.
+
+    ``kind`` различает сущность, характеристику и связь. Граница
+    подтверждения (``scope``) обязана быть задана явно: слово в абзаце
+    подтверждает употребение признака, но не то, что он принадлежит
+    конкретному объекту.
+    """
     return Claim(
         text=match["text"],
         provenance=ProvenanceCategory.SOURCE,
+        kind=kind,
         confidence=1.0,
         source_ref=f"book:chapter_{match['chapter_id']}:{match['id']}",
-        notes=(
+        notes=notes
+        or (
             f"Подтверждает элемент «{element_name}»: опорный фрагмент "
             f"«{anchor}» найден в этом абзаце книги."
         ),
+        evidence_span=anchor,
+        evidence_scope=scope,
+        verification_status=status,
     )
 
 
-def _make_meta_claim(text: str, provenance: ProvenanceCategory, confidence: float, scene_ref: str, notes: str) -> Claim:
+def _make_meta_claim(
+    text: str,
+    provenance: ProvenanceCategory,
+    confidence: float,
+    scene_ref: str,
+    notes: str,
+    *,
+    kind: ClaimKind = ClaimKind.ENTITY,
+    evidence_span: str = "",
+    evidence_scope: str = "",
+    evidence_basis: str = "",
+    status: VerificationStatus = VerificationStatus.NOT_APPLICABLE,
+) -> Claim:
     """Мета-утверждение об элементе (не цитата из книги)."""
     return Claim(
         text=text,
         provenance=provenance,
+        kind=kind,
         confidence=confidence,
         source_ref=scene_ref,
         notes=notes,
+        evidence_span=evidence_span or None,
+        evidence_scope=evidence_scope or None,
+        evidence_basis=evidence_basis or None,
+        verification_status=status,
     )
 
 
@@ -821,8 +994,10 @@ def extract_from_scene(
     подтверждённого происхождения не выдаётся.
 
     Каждое утверждение получает:
+    - kind — природа утверждения: сущность, характеристика или связь;
     - evidence_span — точный опорный фрагмент;
     - evidence_scope — что фрагмент подтверждает и чего не подтверждает;
+    - evidence_basis — явное основание вывода (для INFERRED);
     - verification_status — честное состояние подтверждения.
     """
     result = ExtractionResult(scene_text=scene_text)
@@ -861,6 +1036,12 @@ def extract_from_scene(
                 "книги, поэтому само упоминание элемента подтверждено текстом; "
                 "свойства элемента подтверждением не считаются."
             )
+            meta_basis = (
+                "Основание вывода: опорный фрагмент «"
+                f"{candidate.word}» дословно встречается в абзаце книги "
+                f"{confirming[0]['id']} — подтверждается само упоминание элемента, "
+                "а не его свойства."
+            )
         elif scene_matched:
             meta_status = VerificationStatus.UNVERIFIED
             meta_notes = (
@@ -868,34 +1049,54 @@ def extract_from_scene(
                 f"{candidate.word}» в найденном абзаце книги отсутствует — "
                 "происхождение не подтверждено."
             )
+            meta_basis = (
+                "Основание вывода не установлено: текст сцены совпадает с абзацем "
+                f"книги {book_matches[0]['id']}, но опорного фрагмента «"
+                f"{candidate.word}» в нём нет. Ссылка на сцену сама по себе "
+                "основанием не является."
+            )
         else:
             meta_status = VerificationStatus.UNVERIFIED
             meta_notes = (
                 "Вывод системы об элементе. Текст сцены не совпадает с абзацем "
                 "книги — происхождение не подтверждено."
             )
+            meta_basis = (
+                "Основание вывода не установлено: текст сцены не совпадает ни с "
+                "одним абзацем книги. Ссылка на сцену сама по себе основанием "
+                "не является."
+            )
+        meta_scope = (
+            f"Подтверждает: само наличие упоминания «{candidate.word}» в сцене "
+            f"{chapter or 'unknown'}/{paragraph or 'unknown'}. Это вывод системы, "
+            "а не цитата книги."
+        )
+        if candidate.kind == ClaimKind.ATTRIBUTE:
+            meta_scope = f"{meta_scope} {SCOPE_LIMITS_ATTRIBUTE}"
         element.add_claim(
-            Claim(
-                text=meta_text,
-                provenance=ProvenanceCategory.INFERRED,
-                confidence=confidence,
-                source_ref=scene_ref,
-                notes=meta_notes,
+            _make_meta_claim(
+                meta_text,
+                ProvenanceCategory.INFERRED,
+                confidence,
+                scene_ref,
+                meta_notes,
+                kind=candidate.kind,
                 evidence_span=candidate.word,
-                evidence_scope=(
-                    f"Подтверждает: само наличие упоминания «{candidate.word}» в сцене "
-                    f"{chapter or 'unknown'}/{paragraph or 'unknown'}. Это вывод системы, "
-                    "а не цитата книги."
-                ),
-                verification_status=meta_status,
+                evidence_scope=meta_scope,
+                evidence_basis=meta_basis,
+                status=meta_status,
             )
         )
 
         # ── SOURCE-утверждения: только подтверждающие абзацы ────────
-        confirms_text = _SCOPE_CONFIRMS.get(candidate.type, _SCOPE_CONFIRMS[ElementType.CONCEPT])
-        limits_text = _SCOPE_LIMITS.get(candidate.type, _SCOPE_LIMITS[ElementType.CONCEPT])
+        is_attribute = candidate.kind == ClaimKind.ATTRIBUTE
         for match in confirming:
-            scope = confirms_text.format(span=candidate.word)
+            scope = build_scope(
+                candidate.type,
+                candidate.word,
+                attribute=is_attribute,
+                unnamed_person=candidate.unnamed,
+            )
             notes = (
                 f"Подтверждает элемент «{candidate.name}»: опорный фрагмент "
                 f"«{candidate.word}» найден в этом абзаце книги."
@@ -909,15 +1110,14 @@ def extract_from_scene(
                     f"фрагмент «{candidate.word}» найден в этом абзаце книги."
                 )
             element.add_claim(
-                Claim(
-                    text=match["text"],
-                    provenance=ProvenanceCategory.SOURCE,
-                    confidence=1.0,
-                    source_ref=f"book:chapter_{match['chapter_id']}:{match['id']}",
+                _make_source_claim(
+                    match,
+                    candidate.name,
+                    candidate.word,
+                    kind=candidate.kind,
+                    scope=scope,
+                    status=status,
                     notes=notes,
-                    evidence_span=candidate.word,
-                    evidence_scope=f"{scope} {limits_text} {_UNIVERSAL_LIMIT}",
-                    verification_status=status,
                 )
             )
         return element

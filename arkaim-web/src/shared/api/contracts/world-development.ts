@@ -34,11 +34,27 @@ export type WDVerificationStatus =
   | 'CONFLICT'
   | 'NOT_APPLICABLE';
 
+/**
+ * Природа утверждения — не смешивается с происхождением.
+ *
+ * ENTITY — утверждение называет самостоятельный объект мира.
+ * ATTRIBUTE — утверждение фиксирует характеристику объекта
+ * (слово в книге не доказывает, что это отдельная сущность).
+ * RELATION — утверждение фиксирует связь между объектами.
+ */
+export type WDClaimKind = 'ENTITY' | 'ATTRIBUTE' | 'RELATION';
+
 /** Утверждение элемента. */
 export interface WDClaim {
   id: string;
+  /** Составной адрес: идентификатор элемента-владельца. */
+  element_id?: string;
+  /** Составной адрес целиком: `${element_id}:${id}`. */
+  claim_ref?: string;
   text: string;
   provenance: WDProvenanceCategory;
+  /** Природа утверждения: сущность, характеристика или связь. */
+  kind?: WDClaimKind;
   confidence: number;
   source_ref: string;
   notes?: string;
@@ -46,6 +62,8 @@ export interface WDClaim {
   evidence_span?: string;
   /** Что фрагмент подтверждает и чего он не подтверждает. */
   evidence_scope?: string;
+  /** Явное основание вывода. Ссылка на сцену сама по себе основанием не является. */
+  evidence_basis?: string;
   /** Состояние подтверждения. */
   verification_status?: WDVerificationStatus;
 }
@@ -72,7 +90,11 @@ export interface WDElementSummary {
   id: string;
   type: WDElementType;
   name: string;
+  /** Природа элемента: сущность, характеристика или связь. */
+  nature?: WDClaimKind;
   status: WDElementStatus;
+  /** Состояние записи в контуре: proposed | accepted | rejected | superseded. */
+  lifecycle_status?: 'proposed' | 'accepted' | 'rejected' | 'superseded';
   version: number;
   claims_count: number;
   links_count: number;
@@ -111,6 +133,12 @@ export interface WDElementList {
   elements: WDElementSummary[];
   total: number;
   status_filter?: string;
+  /** Показаны ли выведенные из оборота записи. */
+  include_inactive?: boolean;
+  /** Сколько элементов в активном контуре. */
+  active_total?: number;
+  /** Сколько записей на диске, включая выведенные. */
+  records_total?: number;
 }
 
 /** Запрос создания элемента вручную. */
@@ -154,9 +182,13 @@ export interface WDExtractSceneResponse {
 export interface WDAddClaimRequest {
   text: string;
   provenance: WDProvenanceCategory;
+  /** Природа утверждения: сущность, характеристика или связь. */
+  kind?: WDClaimKind;
   confidence?: number;
   source_ref?: string;
   notes?: string;
+  /** Явное основание вывода. Обязательно для INFERRED. */
+  evidence_basis?: string;
 }
 
 /** Добавление связи. */
@@ -228,9 +260,11 @@ export interface WDResearchContext {
 export function listElements(
   status?: WDElementStatus,
   limit = 50,
+  includeInactive = false,
 ): Promise<WDElementList> {
   const params = new URLSearchParams();
   if (status) params.set('status', status);
+  if (includeInactive) params.set('include_inactive', 'true');
   params.set('limit', String(limit));
   const qs = params.toString();
   return apiCall<WDElementList>(

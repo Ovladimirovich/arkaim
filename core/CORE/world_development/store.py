@@ -13,7 +13,6 @@ core/OS_DATA/world_development/.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
@@ -208,6 +207,41 @@ class WorldDevelopmentStore(JsonLifecycleStore):
 
     def count(self, status: Optional[str] = None) -> int:
         return len(self.list_elements(status=status))
+
+    def record_status(self, record_id: str) -> Optional[str]:
+        """Состояние жизненного цикла записи.
+
+        Состояние записи и поле ``status`` внутри payload — разные вещи:
+        запись может быть выведена из активного контура (``rejected``,
+        ``superseded``), при этом её содержимое сохранено без изменений.
+        """
+        record = self.get(record_id)
+        return record.status if record is not None else None
+
+    def list_active_elements(self, limit: Optional[int] = None) -> list[WorldDevelopmentElement]:
+        """Элементы активного контура (proposed, accepted).
+
+        Выведенные из оборота записи (``rejected``, ``superseded``) в список
+        не попадают, но остаются на диске вместе с историей.
+        """
+        records = [r for r in self.list() if r.status in ACTIVE_STATUSES]
+        elements: list[WorldDevelopmentElement] = []
+        for record in records:
+            try:
+                elements.append(WorldDevelopmentElement(**record.payload))
+            except Exception:
+                continue
+        if limit is not None:
+            elements = elements[:limit]
+        return elements
+
+    def record_path(self, record_id: str) -> Path:
+        """Путь к файлу записи.
+
+        Нужен для безопасной записи: скрипт исправлений делает резервную
+        копию файла и заменяет его атомарно, поэтому должен знать точный путь.
+        """
+        return self._dir / f"{record_id}.json"
 
 
 __all__ = [

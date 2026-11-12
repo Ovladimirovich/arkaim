@@ -26,7 +26,12 @@ World Development — регрессионные тесты этапа D и пр
 - элемент World Development хранит ссылку на намерение, а не его текст;
 - ссылка разрешается в исходную запись намерения;
 - связь, якорь и утверждения переживают пересоздание хранилища;
-- семантический детектор ловит подмену Учителя жрецами.
+- семантический детектор ловит подмену Учителя жрецами;
+- три уровня знания не смешиваются: SOURCE (текст книги), ATTRIBUTE/RELATION
+  (характеристика или связь), INFERRED/DEVELOPED (вывод или развитие);
+- слово в книге не доказывает принадлежность признака конкретному объекту;
+- у каждого INFERRED-вывода указано явное основание;
+- утверждения адресуются составным ключом (element_id, claim_id).
 """
 
 import json
@@ -46,7 +51,12 @@ from world_development.extractor import (  # noqa: E402
     extract_from_scene,
     mentions_entity,
 )
-from world_development.models import ProvenanceCategory, VerificationStatus  # noqa: E402
+from world_development.models import (  # noqa: E402
+    Claim,
+    ClaimKind,
+    ProvenanceCategory,
+    VerificationStatus,
+)
 from world_development.store import WorldDevelopmentStore  # noqa: E402
 
 BOOK_DOC = REPO_ROOT / "core" / "KNOWLEDGE" / "BOOK_DOCUMENT.json"
@@ -532,3 +542,212 @@ def test_priest_substitution_is_detected():
     intent_text = ai.get_intent(INTENT_ID)["text"]
     assert _semantic_conflict("Пещера — место жреческой деятельности", intent_text)
     assert not _semantic_conflict("Назначение места: место уединения и раздумий", intent_text)
+
+
+# ── Три уровня знания: SOURCE / ATTRIBUTE-RELATION / INFERRED ──────
+
+
+def test_claim_kind_separates_attribute_from_entity(scene: str):
+    """Признак помечен как характеристика, самостоятельный объект — как сущность."""
+    result = extract_from_scene(scene, chapter="ch_01", paragraph="p_0009")
+    by_name = {e.name: e for e in result.all_elements()}
+
+    figure = by_name["Фигура"]
+    assert figure.claims
+    assert all(c.kind == ClaimKind.ENTITY for c in figure.claims)
+
+    calm = by_name["Безмятежность"]
+    assert calm.claims
+    assert all(c.kind == ClaimKind.ATTRIBUTE for c in calm.claims)
+
+
+def test_attribute_scope_does_not_claim_ownership(scene: str):
+    """Слово в книге не доказывает, что признак принадлежит конкретному объекту."""
+    result = extract_from_scene(scene, chapter="ch_01", paragraph="p_0009")
+    calm = _element(result, "Безмятежность")
+    for c in calm.claims:
+        scope = c.evidence_scope or ""
+        assert "характеристика, а не самостоятельный объект мира" in scope
+        assert "Не подтверждает" in scope
+
+
+def test_element_nature_reflects_claim_kinds(scene: str):
+    """Природа элемента выводится из его утверждений."""
+    result = extract_from_scene(scene, chapter="ch_01", paragraph="p_0009")
+    by_name = {e.name: e for e in result.all_elements()}
+    assert by_name["Безмятежность"].nature() == ClaimKind.ATTRIBUTE
+    assert by_name["Фигура"].nature() == ClaimKind.ENTITY
+    assert result.images, "ожидался художественный образ"
+    assert result.images[0].nature() == ClaimKind.ENTITY
+
+
+def test_inferred_claim_states_explicit_basis(scene: str):
+    """У каждого INFERRED-вывода есть явное основание."""
+    result = extract_from_scene(scene, chapter="ch_01", paragraph="p_0009")
+    for element in result.all_elements():
+        for c in element.claims:
+            if c.provenance == ProvenanceCategory.INFERRED:
+                assert c.evidence_basis, f"у «{element.name}» нет основания вывода"
+
+
+def test_inferred_without_book_match_has_no_established_basis():
+    """Ссылка на сцену сама по себе основанием не является."""
+    result = extract_from_scene("Пещера была полна золота и жрецы приносили дары.")
+    for element in result.all_elements():
+        for c in element.claims:
+            if c.provenance == ProvenanceCategory.INFERRED:
+                assert "не установлено" in (c.evidence_basis or "")
+                assert c.verification_status == VerificationStatus.UNVERIFIED
+
+
+def test_source_claim_keeps_universal_limit(scene: str):
+    """Подтверждение одного слова не переносится на другие слова абзаца."""
+    result = extract_from_scene(scene, chapter="ch_01", paragraph="p_0009")
+    for element in result.all_elements():
+        for c in element.claims:
+            if c.provenance == ProvenanceCategory.SOURCE:
+                assert "Не переносит на элемент утверждения" in (c.evidence_scope or "")
+
+
+# ── Составной адрес утверждения (element_id, claim_id) ───────────
+
+
+def test_claim_ref_is_composite_and_unique_per_element():
+    """Один и тот же claim_id в разных элементах даёт разные адреса."""
+    from core.routes.world_development import _claim_payload
+
+    claim = Claim(text="Текст утверждения", provenance=ProvenanceCategory.SOURCE)
+    first = _claim_payload("wd_aaaaaaaaaaaa", claim)
+    second = _claim_payload("wd_bbbbbbbbbbbb", claim)
+
+    assert first["claim_ref"] == f"wd_aaaaaaaaaaaa:{claim.id}"
+    assert second["claim_ref"] == f"wd_bbbbbbbbbbbb:{claim.id}"
+    assert first["claim_ref"] != second["claim_ref"]
+    assert first["element_id"] == "wd_aaaaaaaaaaaa"
+    assert second["element_id"] == "wd_bbbbbbbbbbbb"
+
+
+# ── API: уровни, адреса и основание вывода ────────────────────────
+
+
+@pytest.fixture
+def wd_client(tmp_path, monkeypatch):
+    """Клиент API World Development на временном хранилище."""
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from auth import rbac
+    from core.routes import world_development as wd_route
+
+    store = WorldDevelopmentStore(data_dir=tmp_path)
+    monkeypatch.setattr(wd_route, "_get_store", lambda: store)
+
+    app = FastAPI()
+    app.include_router(wd_route.router)
+
+    async def fixed_user() -> dict:
+        return {"user_id": "wd-test", "role": "admin", "provider": "test"}
+
+    app.dependency_overrides[rbac.get_current_user] = fixed_user
+    return TestClient(app), store
+
+
+def test_api_returns_kind_nature_and_composite_address(wd_client, scene):
+    """Карточка отдаёт природу утверждения и составной адрес."""
+    client, store = wd_client
+    result = extract_from_scene(scene, chapter="ch_01", paragraph="p_0009")
+    element = _element(result, "Пещера")
+    store.propose_element(element)
+
+    resp = client.get(f"/book/world-development/elements/{element.id}")
+    assert resp.status_code == 200
+    data = resp.json()["data"]
+
+    assert data["nature"] == "ENTITY"
+    assert data["claims"]
+    for c in data["claims"]:
+        assert c["element_id"] == element.id
+        assert c["claim_ref"] == f"{element.id}:{c['id']}"
+        assert c["kind"] in {"ENTITY", "ATTRIBUTE", "RELATION"}
+
+
+def test_api_history_returns_same_composite_address(wd_client, scene):
+    """История отдаёт тот же составной адрес, что и карточка."""
+    client, store = wd_client
+    result = extract_from_scene(scene, chapter="ch_01", paragraph="p_0009")
+    element = _element(result, "Пещера")
+    store.propose_element(element)
+
+    resp = client.get(f"/book/world-development/elements/{element.id}/history")
+    assert resp.status_code == 200
+    for c in resp.json()["data"]["claims"]:
+        assert c["claim_ref"] == f"{element.id}:{c['id']}"
+        assert c["element_id"] == element.id
+
+
+def test_api_inferred_without_basis_stays_unverified(wd_client, scene):
+    """Вывод без явного основания сохраняется как неподтверждённый."""
+    client, store = wd_client
+    result = extract_from_scene(scene, chapter="ch_01", paragraph="p_0009")
+    element = _element(result, "Пещера")
+    store.propose_element(element)
+
+    resp = client.post(
+        f"/book/world-development/elements/{element.id}/claims",
+        json={
+            "text": "Пещера — место уединения Учителя",
+            "provenance": "INFERRED",
+            "confidence": 0.6,
+            "source_ref": "scene:ch_01:p_0009",
+        },
+    )
+    assert resp.status_code == 200
+    body = resp.json()
+    assert any("основание" in w.lower() for w in body["warnings"])
+
+    stored = store.get_element(element.id)
+    last = stored.claims[-1]
+    assert last.verification_status == VerificationStatus.UNVERIFIED
+    assert last.kind == ClaimKind.ENTITY
+
+
+def test_api_inferred_with_basis_is_accepted_as_partial(wd_client, scene):
+    """Явное основание вывода принимается и сохраняется."""
+    client, store = wd_client
+    result = extract_from_scene(scene, chapter="ch_01", paragraph="p_0009")
+    element = _element(result, "Пещера")
+    store.propose_element(element)
+
+    resp = client.post(
+        f"/book/world-development/elements/{element.id}/claims",
+        json={
+            "text": "Фигура находится в пещере",
+            "provenance": "INFERRED",
+            "kind": "RELATION",
+            "confidence": 0.6,
+            "source_ref": "scene:ch_01:p_0009",
+            "evidence_basis": "В абзаце p_0009 «пещеры» и «фигура» упомянуты вместе.",
+        },
+    )
+    assert resp.status_code == 200
+    assert resp.json()["warnings"] == []
+
+    stored = store.get_element(element.id)
+    last = stored.claims[-1]
+    assert last.kind == ClaimKind.RELATION
+    assert last.evidence_basis
+    assert last.verification_status == VerificationStatus.PARTIAL
+
+
+def test_api_rejects_unknown_claim_kind(wd_client, scene):
+    """Неизвестная природа утверждения — понятная ошибка, а не молчаливое принятие."""
+    client, store = wd_client
+    result = extract_from_scene(scene, chapter="ch_01", paragraph="p_0009")
+    element = _element(result, "Пещера")
+    store.propose_element(element)
+
+    resp = client.post(
+        f"/book/world-development/elements/{element.id}/claims",
+        json={"text": "Что-то", "provenance": "DEVELOPED", "kind": "НЕИЗВЕСТНО"},
+    )
+    assert resp.status_code == 400
+    assert "природ" in resp.json()["detail"].lower()
