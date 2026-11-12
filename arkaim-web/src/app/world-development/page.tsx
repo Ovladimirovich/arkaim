@@ -32,6 +32,7 @@ import {
   type WDOwnerPilotItem,
 } from '@/shared/api/contracts/world-development';
 import { ProtectedRoute } from '@/shared/lib/guards';
+import { useAuth } from '@/app/providers';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 type ElementSummary = {
@@ -202,11 +203,13 @@ const claimKey = (c: ClaimRow, elementId: string) => `${c.element_id ?? elementI
 function PilotRow({
   item,
   ownerOptions,
+  canEdit,
   onSave,
   onCancel,
 }: {
   item: WDOwnerPilotItem;
   ownerOptions: Array<{ id: string; name: string; type: string }>;
+  canEdit: boolean;
   onSave: (itemId: string, ownerId: string | null, basis: string) => void;
   onCancel: (itemId: string) => void;
 }) {
@@ -257,13 +260,21 @@ function PilotRow({
           onChange={(e) => setBasis(e.target.value)}
           style={{ minWidth: 260 }}
         />
-        <LButton size="small" type="primary" onClick={() => onSave(item.id, owner, basis)}>
-          Сохранить решение
-        </LButton>
-        {decided && (
-          <LButton size="small" onClick={() => onCancel(item.id)}>
-            Отменить решение
-          </LButton>
+        {canEdit ? (
+          <>
+            <LButton size="small" type="primary" onClick={() => onSave(item.id, owner, basis)}>
+              Сохранить решение
+            </LButton>
+            {decided && (
+              <LButton size="small" onClick={() => onCancel(item.id)}>
+                Отменить решение
+              </LButton>
+            )}
+          </>
+        ) : (
+          <span style={{ fontSize: 11, color: '#999' }}>
+            Изменять решения может редактор или администратор
+          </span>
         )}
       </Space>
     </div>
@@ -300,6 +311,9 @@ function WorldDevelopmentPage() {
   const [ownerDraft, setOwnerDraft] = useState<Record<string, string>>({});
 
   const queryClient = useQueryClient();
+  const { user } = useAuth();
+  // Читать раздел могут все авторизованные; менять — редактор и администратор.
+  const canEdit = user?.role === 'editor' || user?.role === 'admin';
 
   const { data: authorIntents = [] } = useQuery<WDAuthorIntent[]>({
     queryKey: ['wd-author-intents'],
@@ -585,6 +599,7 @@ function WorldDevelopmentPage() {
                 key={item.id}
                 item={item}
                 ownerOptions={pilot.owner_options}
+                canEdit={canEdit}
                 onSave={handlePilotSave}
                 onCancel={handlePilotCancel}
               />

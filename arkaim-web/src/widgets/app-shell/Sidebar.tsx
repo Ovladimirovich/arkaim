@@ -34,7 +34,7 @@ const NAV_GROUPS = [
       { key: '/studio', icon: <VideoCameraOutlined />, label: 'Studio', roles: ['editor', 'admin'] },
       { key: '/world-explorer', icon: <BranchesOutlined />, label: 'Исследование' },
       { key: '/world-engine', icon: <GlobalOutlined />, label: 'World Engine' },
-      { key: '/world-development', icon: <DeploymentUnitOutlined />, label: 'World Development', roles: ['editor', 'admin'] },
+      { key: '/world-development', icon: <DeploymentUnitOutlined />, label: 'World Development' },
       { key: '/knowledge', icon: <BookOutlined />, label: 'Знания' },
       { key: '/temporal', icon: <ClockCircleOutlined />, label: 'Время мира' },
       { key: '/map', icon: <GlobalOutlined />, label: 'Карта мира' },
