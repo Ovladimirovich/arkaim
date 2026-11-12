@@ -9,7 +9,7 @@ import {
   CodeOutlined, BellOutlined, SearchOutlined, BranchesOutlined,
   UserOutlined, ClockCircleOutlined, ExperimentOutlined, FundOutlined,
   HomeOutlined, BarChartOutlined, ProfileOutlined, LayoutOutlined,
-  AppstoreOutlined, CheckCircleOutlined,
+  AppstoreOutlined, CheckCircleOutlined, DeploymentUnitOutlined,
 } from '@ant-design/icons';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -34,6 +34,7 @@ const NAV_GROUPS = [
       { key: '/studio', icon: <VideoCameraOutlined />, label: 'Studio', roles: ['editor', 'admin'] },
       { key: '/world-explorer', icon: <BranchesOutlined />, label: 'Исследование' },
       { key: '/world-engine', icon: <GlobalOutlined />, label: 'World Engine' },
+      { key: '/world-development', icon: <DeploymentUnitOutlined />, label: 'World Development', roles: ['editor', 'admin'] },
       { key: '/knowledge', icon: <BookOutlined />, label: 'Знания' },
       { key: '/temporal', icon: <ClockCircleOutlined />, label: 'Время мира' },
       { key: '/map', icon: <GlobalOutlined />, label: 'Карта мира' },
