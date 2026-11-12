@@ -22,6 +22,11 @@ from .axes import (
 #: Имя источника карточки, в котором лежат авторские намерения.
 AUTHOR_INTENT_SOURCE = "author_intent"
 
+#: Имя источника карточки с фрагментами, подобранными поиском по сходству.
+#: Сущность в таком абзаце упомянута, но привязка абзаца к сущности проектом
+#: не подтверждена — значит, опираться на такой фрагмент нельзя.
+SIMILAR_SOURCE = "book_similar"
+
 #: Legacy-категории, означающие машинный вывод: без явного основания они
 #: не могут считаться подтверждением.
 MACHINE_DERIVED_CATEGORIES = frozenset(
@@ -245,7 +250,10 @@ def from_card_claim(claim: Any, source_name: str = "") -> AxesView:
             )
 
     # Проверка: карточка не проверяет утверждения.
-    if origin in (OriginAxis.HYPOTHESIS, OriginAxis.DEVELOPED):
+    if source_name == SIMILAR_SOURCE:
+        # Фрагмент подобран поиском; сам абзац сущности не привязан.
+        verification = VerificationAxis.UNVERIFIED
+    elif origin in (OriginAxis.HYPOTHESIS, OriginAxis.DEVELOPED):
         verification = VerificationAxis.UNVERIFIED
     elif source_ref.startswith("book:"):
         verification = VerificationAxis.PARTIAL
@@ -253,7 +261,12 @@ def from_card_claim(claim: Any, source_name: str = "") -> AxesView:
         verification = VerificationAxis.NOT_APPLICABLE
 
     # Допустимость: подтверждённым карточное утверждение не бывает.
-    if origin in (OriginAxis.HYPOTHESIS, OriginAxis.DEVELOPED):
+    if source_name == SIMILAR_SOURCE:
+        admissibility = AdmissibilityAxis.NOT_ADMISSIBLE
+        notes.append(
+            "связь фрагмента с сущностью не подтверждена — опираться нельзя"
+        )
+    elif origin in (OriginAxis.HYPOTHESIS, OriginAxis.DEVELOPED):
         admissibility = AdmissibilityAxis.NOT_ADMISSIBLE
     elif category_value in MACHINE_DERIVED_CATEGORIES:
         admissibility = AdmissibilityAxis.NOT_ADMISSIBLE
@@ -318,6 +331,7 @@ def aggregate_axes(views: list[AxesView]) -> AxesView:
 
 
 __all__ = [
+    "SIMILAR_SOURCE",
     "aggregate_axes",
     "from_card_claim",
     "from_unified_claim",

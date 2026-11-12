@@ -10,6 +10,7 @@
 
 from .adapters import (
     AUTHOR_INTENT_SOURCE,
+    SIMILAR_SOURCE,
     MACHINE_DERIVED_CATEGORIES,
     aggregate_axes,
     from_card_claim,
@@ -43,6 +44,7 @@ __all__ = [
     "CORRESPONDENCE",
     "Correspondence",
     "MACHINE_DERIVED_CATEGORIES",
+    "SIMILAR_SOURCE",
     "NatureAxis",
     "OriginAxis",
     "SCALE_NOTES",

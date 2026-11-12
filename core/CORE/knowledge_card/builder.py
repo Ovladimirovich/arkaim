@@ -21,6 +21,8 @@ from narrative_engine.provenance.unified_claim import UnifiedClaim
 from knowledge_expansion.provenance_gate import item_is_unverified
 
 from provenance_standard.adapters import aggregate_axes, from_card_claim
+from provenance_standard.axes import AdmissibilityAxis, VerificationAxis
+from narrative_engine.provenance.claim import CanonClaim
 
 from .models import (
     KnowledgeCard,
@@ -40,6 +42,28 @@ _NOT_FOUND_NOTE = "Сущность не найдена ни в одной си�
 #: она молча ломалась на этих категориях. Используется общий словарь проекта.
 _CATEGORY_TO_LEVEL = SOURCE_CATEGORY_DEFAULT_LEVEL
 
+#: Падежные окончания, отбрасываемые от названия сущности при поиске
+#: упоминания: «пещера» → «пещер», «учитель» → «учител», «гиперборея» →
+#: «гиперборе». Окончание отбрасывается, только если от названия остаётся
+#: не меньше пяти букв: иначе основа неотличима от другого слова.
+_MENTION_ENDINGS = (
+    "ами", "ями", "ому", "ему", "ыми", "ими", "ого", "его", "ах", "ях",
+    "ов", "ев", "ая", "яя", "ое", "ее", "ый", "ий", "ой", "ей", "ом", "ем",
+    "ам", "ям", "ь", "а", "я", "ы", "и", "у", "ю", "е", "о",
+)
+
+#: Окончания, которыми настоящее слово может продолжать основу.
+#: «пещер» + «ы» = «пещеры»; «пещер» + «к» («пещерка») — нет, поэтому
+#: «пещерка» не будет принято за упоминание пещеры.
+_MENTION_SUFFIXES = (
+    "ами", "ями", "ому", "ему", "ыми", "ими", "ого", "его", "ах", "ях",
+    "ов", "ев", "ая", "яя", "ое", "ее", "ый", "ий", "ой", "ей", "ом", "ем",
+    "ам", "ям", "а", "ы", "и", "у", "ю", "е", "о", "ь", "",
+)
+
+#: Минимальная длина основы, при которой отбрасывание окончания безопасно.
+_MENTION_MIN_STEM = 5
+
 
 def _slug(value: str) -> str:
     value = re.sub(r"[^a-zA-Z0-9а-яА-Я]+", "_", str(value or "").strip().lower()).strip(
@@ -51,6 +75,88 @@ def _slug(value: str) -> str:
 def _normal(value: Any) -> str:
     return " ".join(str(value or "").casefold().split())
 
+
+def _mention_stem(name: str) -> str:
+    """Основа названия для поиска упоминания: «пещера» → «пещер»."""
+    word = _normal(name)
+    if " " in word or len(word) < _MENTION_MIN_STEM:
+        return word
+    for ending in _MENTION_ENDINGS:
+        if word.endswith(ending) and len(word) - len(ending) >= _MENTION_MIN_STEM:
+            return word[: len(word) - len(ending)]
+    return word
+
+
+def _significant_words(names: list[str]) -> set[str]:
+    """Значимые слова названия: длинные слова, приведённые к основе.
+
+    Короткие слова не значащи: иначе совпадение стало бы слишком широким.
+    """
+    words: set[str] = set()
+    for name in names:
+        for part in _normal(name).split():
+            if len(part) < _MENTION_MIN_STEM:
+                continue
+            words.add(_mention_stem(part))
+    return words
+
+
+def _same_subject(title: str, entity_words: set[str]) -> bool:
+    """Название события и сущность об одном предмете?
+
+    Сравниваются **значимые слова**: одно название должно входить в другое.
+    «Пробуждение» входит в «Духовное пробуждение» — тот же предмет. А
+    «Космический импульс и пробуждение носителя» — другой: слово
+    «пробуждение» в нём есть, но предмет не тот.
+    """
+    title_words = _significant_words([title])
+    if not title_words or not entity_words:
+        return False
+    smaller, larger = sorted((title_words, entity_words), key=len)
+    return smaller.issubset(larger)
+
+
+def _mention_pattern(name: str) -> re.Pattern | None:
+    """Регулярное выражение упоминания названия сущности в тексте абзаца.
+
+    Однословные длинные названия ищутся по основе с допустимыми падежными
+    окончаниями; короткие — целиком. Совпадение внутри слова («пещерка»
+    для «пещеры») не допускается.
+
+    Многословные названия ищутся **по значимым словам**: «Космический
+    импульс» в книге звучит и как «импульс», искать только точную фразу
+    значило бы терять законные упоминания. Слова короче пяти букв
+    значимыми не считаются — иначе совпадение стало бы слишком широким.
+    """
+    word = _normal(name)
+    if not word:
+        return None
+    if " " in word:
+        parts = [part for part in word.split() if len(part) >= _MENTION_MIN_STEM]
+        if not parts:
+            # Значимых слов нет — ищем название целиком, без рекурсии.
+            return re.compile(
+                r"(?<![\w])" + re.escape(word) + r"(?![\w])",
+                re.IGNORECASE | re.UNICODE,
+            )
+        alternatives = []
+        for part in parts:
+            pattern = _mention_pattern(part)
+            if pattern:
+                alternatives.append(pattern.pattern)
+        if not alternatives:
+            return None
+        return re.compile(
+            r"(?:" + "|".join(alternatives) + r")", re.IGNORECASE | re.UNICODE
+        )
+    if len(word) < _MENTION_MIN_STEM:
+        return re.compile(r"(?<![\w])" + re.escape(word), re.IGNORECASE | re.UNICODE)
+    stem = _mention_stem(word)
+    suffix = "(?:" + "|".join(re.escape(s) for s in _MENTION_SUFFIXES) + ")"
+    return re.compile(
+        r"(?<![\w])" + re.escape(stem) + suffix + r"(?![\w])",
+        re.IGNORECASE | re.UNICODE,
+)
 
 def _parse_category(
     value: Any,
@@ -121,6 +227,7 @@ class KnowledgeCardBuilder:
         self._world_engine: Any = None
         self._retriever: Any = None
         self._retriever_initialized = False
+
         self._json_cache: dict[str, tuple[float, Any]] = {}
 
     def _engine(self) -> Any:
@@ -402,12 +509,261 @@ class KnowledgeCardBuilder:
         ]
         return list(dict.fromkeys(aliases))
 
-    def _book_claims(self, queries: str | list[str]) -> list[CardClaim]:
+    def _book_paragraphs(self) -> dict[str, str]:
+        """Абзацы книги: id → текст. Кэшируется вместе с остальным JSON."""
+        cached = self._json_cache.get("__book_paragraphs__")
+        if cached is not None:
+            return cached[1]
+        data = self._load_json("BOOK_DOCUMENT.json")
+        paragraphs: dict[str, str] = {}
+        try:
+            for para in (data or {}).get("content", {}).get("paragraphs", []):
+                pid = str(para.get("id") or "")
+                if pid:
+                    paragraphs[pid] = str(para.get("text") or "")
+        except Exception:
+            log.debug("knowledge_card_book_paragraphs_failed", exc_info=True)
+            paragraphs = {}
+        self._json_cache["__book_paragraphs__"] = (0.0, paragraphs)
+        return paragraphs
+
+    def _book_chunks(self) -> list[dict[str, Any]]:
+        """Корпус обогащённых фрагментов книги — список записей."""
+        cached = self._json_cache.get("__book_chunk_list__")
+        if cached is not None:
+            return cached[1]
+        data = self._load_json("enriched_chunks.json")
+        items = list(data.values()) if isinstance(data, dict) else list(data or [])
+        items = [item for item in items if isinstance(item, dict)]
+        self._json_cache["__book_chunk_list__"] = (0.0, items)
+        return items
+
+    def _book_chunks_by_paragraph(self) -> dict[str, dict[str, Any]]:
+        """Корпус обогащённых фрагментов книги: абзац → фрагмент.
+
+        Фрагмент взят из ``enriched_chunks.json`` — того же корпуса, по
+        которому работает поиск, поэтому идентификаторы совпадают.
+        """
+        cached = self._json_cache.get("__book_chunks__")
+        if cached is not None:
+            return cached[1]
+        data = self._load_json("enriched_chunks.json")
+        index: dict[str, dict[str, Any]] = {}
+        for chunk in data or []:
+            if not isinstance(chunk, dict):
+                continue
+            pid = str(chunk.get("paragraph_id") or "")
+            if pid and pid not in index:
+                index[pid] = chunk
+        self._json_cache["__book_chunks__"] = (0.0, index)
+        return index
+
+    @staticmethod
+    def _paragraph_ids(raw: Any) -> list[str]:
+        """«p_0009» или «9-10» → список идентификаторов абзацев."""
+        text = str(raw or "").strip()
+        if not text:
+            return []
+        if re.fullmatch(r"p_\d+", text):
+            return [text]
+        if re.fullmatch(r"\d+(?:\s*-\s*\d+)?", text):
+            if "-" in text:
+                start, end = (int(part) for part in text.split("-"))
+            else:
+                start = end = int(text)
+            if end < start:
+                start, end = end, start
+            if end - start > 50:
+                end = start + 50
+            return [f"p_{number:04d}" for number in range(start, end + 1)]
+        return []
+
+    def _entity_catalog_chunks(self, names: list[str]) -> dict[str, str]:
+        """Фрагменты, которые каталог проекта относит к сущности.
+
+        Каталог (``enriched_catalog.json``) — собственная структурированная
+        разметка корпуса: у каждого фрагмента перечислены темы, герои и
+        символы. Это машинная классификация, поэтому она **не является
+        подтверждением**: она лишь говорит, что фрагмент относится к
+        теме, а не что это доказанное знание о сущности.
+
+        Возвращает ``{chunk_id: подтверждающая тема}``.
+        """
+        cached = self._json_cache.get("__catalog_chunks__")
+        if cached is None:
+            data = self._load_json("enriched_catalog.json")
+            items = list(data.values()) if isinstance(data, dict) else list(data or [])
+            cached = (0.0, [item for item in items if isinstance(item, dict)])
+            self._json_cache["__catalog_chunks__"] = cached
+        catalog = cached[1]
+
+        patterns = [p for p in (_mention_pattern(name) for name in names) if p]
+        if not patterns:
+            return {}
+        result: dict[str, str] = {}
+        for chunk in catalog:
+            chunk_id = str(chunk.get("id") or "")
+            if not chunk_id:
+                continue
+            for tag in (
+                *(chunk.get("themes") or []),
+                *(chunk.get("characters") or []),
+                *(chunk.get("symbols") or []),
+            ):
+                label = str(tag)
+                if any(p.search(label) for p in patterns):
+                    result[chunk_id] = label
+                    break
+        return result
+
+    def _entity_temporal_chunks(self, names: list[str]) -> dict[str, tuple[str, str]]:
+        """Фрагменты книги, привязанные к событию сущности решением владельца.
+
+        ``claim_temporal_links.json`` — реестр одобренных связей «книжное
+        утверждение → событие». Событие опознаётся по названию: если название
+        события соответствует сущности, его книжные утверждения относятся к
+        ней по решению владельца, а не по похожести текста.
+
+        Возвращает ``{chunk_id: (идентификатор события, название события)}``.
+        """
+        cached = self._json_cache.get("__temporal_chunks__")
+        if cached is None:
+            events: list[dict] = []
+            world_model = self._load_world_model()
+            if isinstance(world_model, dict):
+                events = [
+                    item
+                    for item in (world_model.get("canonical_events") or [])
+                    if isinstance(item, dict)
+                ]
+            links = self._load_json("claim_temporal_links.json")
+            link_items = links.get("links") if isinstance(links, dict) else links
+            if isinstance(link_items, dict):
+                link_items = list(link_items.values())
+
+            by_claim: dict[str, str] = {}
+            for chunk in self._book_chunks():
+                claim_id = CanonClaim.make_id(
+                    str(chunk.get("text") or ""),
+                    source_id="book",
+                    location=f"chunk:{chunk.get('id')}",
+                )
+                by_claim[claim_id] = str(chunk.get("id") or "")
+
+            chunks_by_event: dict[str, list[str]] = {}
+            for link in link_items or []:
+                if not isinstance(link, dict):
+                    continue
+                event_id = str(link.get("event_id") or "")
+                chunk_id = by_claim.get(str(link.get("claim_id") or ""))
+                if event_id and chunk_id:
+                    chunks_by_event.setdefault(event_id, []).append(chunk_id)
+
+            events_by_id = {
+                str(event.get("id") or ""): event for event in events if event.get("id")
+            }
+            cached = (0.0, (chunks_by_event, events_by_id))
+            self._json_cache["__temporal_chunks__"] = cached
+        chunks_by_event, events_by_id = cached[1]
+
+        entity_words = _significant_words(names)
+        if not entity_words:
+            return {}
+        result: dict[str, tuple[str, str]] = {}
+        for event_id, chunk_ids in chunks_by_event.items():
+            event = events_by_id.get(event_id)
+            if not event:
+                continue
+            title = str(event.get("title_ru") or event.get("title") or "")
+            if not title or not _same_subject(title, entity_words):
+                continue
+            for chunk_id in chunk_ids:
+                result[chunk_id] = (event_id, title)
+        return result
+
+    def _load_world_model(self) -> Any:
+        """Модель мира с каноническими событиями."""
+        path = Path(__file__).resolve().parent.parent / "narrative_engine" / "data" / "WORLD_MODEL.json"
+        try:
+            with open(path, encoding="utf-8") as handle:
+                return json.load(handle)
+        except Exception:
+            log.debug("knowledge_card_world_model_load_failed", exc_info=True)
+            return None
+
+    def _entity_anchor_paragraphs(self, names: list[str]) -> set[str]:
+        """Абзацы, где проект уже сам связал сущность с местом в книге.
+
+        Источники привязки — те, что уже есть в проекте и решены человеком:
+        элементы World Development и авторские намерения. Ничего нового
+        здесь не выводится: используются только существующие решения.
+        """
+        wanted = {_normal(name) for name in names if _normal(name)}
+        if not wanted:
+            return set()
+        anchors: set[str] = set()
+
+        try:
+            from world_development.store import WorldDevelopmentStore
+
+            store = WorldDevelopmentStore()
+            for element in store.list_active_elements():
+                if _normal(element.name) not in wanted:
+                    continue
+                anchors.update(self._paragraph_ids(element.source_scene.paragraph))
+        except Exception:
+            log.debug("knowledge_card_wd_anchors_failed", exc_info=True)
+
+        try:
+            from world_development.author_intent import list_intents
+
+            for intent in list_intents():
+                related = [
+                    _normal(rel.get("name"))
+                    for rel in (intent.get("related_elements") or [])
+                    if isinstance(rel, dict)
+                ]
+                if not wanted.intersection(related):
+                    continue
+                for scene in intent.get("related_scenes") or []:
+                    if isinstance(scene, dict):
+                        pid = str(scene.get("paragraph_id") or "")
+                        if pid:
+                            anchors.add(pid)
+        except Exception:
+            log.debug("knowledge_card_intent_anchors_failed", exc_info=True)
+
+        return anchors
+
+    def _book_claims(
+        self,
+        queries: str | list[str],
+        names: list[str] | None = None,
+    ) -> tuple[list[CardClaim], list[CardClaim]]:
+        """Книжные фрагменты — раздельно: с подтверждённой привязкой и без неё.
+
+        Возвращает ``(anchored, similar)``:
+
+        - ``anchored`` — абзацы, где проект уже связал сущность с местом в
+          книге; именно они попадают в источник ``book``;
+        - ``similar`` — абзацы, где сущность лишь упомянута; они попадают в
+          источник ``book_similar`` и **не могут** выдаваться за знание о
+          сущности.
+
+        Фрагменты, где сущность не упоминается вовсе, отбрасываются: они
+        не говорят о сущности ничего, даже если поиск вернул их по сходству.
+        """
         claims: list[CardClaim] = []
+        similar: list[CardClaim] = []
+        # Множества отсечки живут внутри вызова: сборщик — синглтон, и
+        # состояние между карточками привело бы к тому, что вторая сборка
+        # того же элемента оказывалась пустой.
         seen: set[str] = set()
+        book_seen: set[str] = set()
+        similar_seen: set[str] = set()
         retriever = self._retriever_or_none()
         if retriever is None:
-            return claims
+            return claims, similar
         query_terms = [queries] if isinstance(queries, str) else queries
         results: list[dict[str, Any]] = []
         for query in dict.fromkeys(
@@ -421,6 +777,94 @@ class KnowledgeCardBuilder:
                 log.warning(
                     "knowledge_card_book_search_failed query=%s", query, exc_info=True
                 )
+
+        entity_names = [n for n in (names or []) if _normal(n)]
+        patterns = [p for p in (_mention_pattern(n) for n in entity_names) if p]
+        anchors = self._entity_anchor_paragraphs(entity_names) if entity_names else set()
+        catalog_chunks = self._entity_catalog_chunks(entity_names) if entity_names else {}
+        temporal_chunks = self._entity_temporal_chunks(entity_names) if entity_names else {}
+        paragraphs = self._book_paragraphs()
+        chunks_by_paragraph = self._book_chunks_by_paragraph()
+
+        # 1. Привязанные абзацы берутся напрямую: их связь с сущностью уже
+        #    решена в проекте, и поиск о них ничего не знает.
+        for paragraph_id in sorted(anchors):
+            chunk = chunks_by_paragraph.get(paragraph_id)
+            if not chunk:
+                continue
+            text = str(chunk.get("text") or "").strip()
+            chunk_id = str(chunk.get("id") or "") or None
+            if not text or not chunk_id:
+                continue
+            before = len(claims)
+            self._claim(
+                seen,
+                claims,
+                text,
+                ProvenanceCategory.AUTHOR_CANON,
+                source_ref=f"book:{chunk_id}",
+                confidence=1.0,
+                chunk_id=chunk_id,
+                source_title=str(chunk.get("chapter_title") or "Наследие Аркаима"),
+                notes=(
+                    "абзац привязан к сущности решением проекта "
+                    "(элемент мира или авторское намерение)"
+                ),
+            )
+            # Причина статуса должна быть видна и в представлении осей:
+            # по одной «PARTIAL» непонятно, чем она подтверждена.
+            for claim in claims[before:]:
+                if claim.axes is not None:
+                    claim.axes.notes = "; ".join(
+                        part
+                        for part in (
+                            claim.axes.notes,
+                            "привязка подтверждена решением проекта: элемент мира "
+                            "или авторское намерение",
+                        )
+                        if part
+                    )
+
+        # 2. Фрагменты, привязанные к событию сущности решением владельца,
+        #    тоже берутся напрямую: поиск о них может и не знать.
+        chunks_by_id = {
+            str(chunk.get("id") or ""): chunk for chunk in self._book_chunks()
+        }
+        for chunk_id, (event_id, event_title) in sorted(temporal_chunks.items()):
+            chunk = chunks_by_id.get(chunk_id)
+            if not chunk:
+                continue
+            text = str(chunk.get("text") or "").strip()
+            if not text:
+                continue
+            claim = CardClaim(
+                text=text,
+                provenance=_tag(
+                    ProvenanceCategory.AUTHOR_CANON,
+                    1.0,
+                    source_title=str(chunk.get("chapter_title") or "Наследие Аркаима"),
+                ),
+                chunk_id=chunk_id,
+                source_ref=f"book:{chunk_id}",
+                notes=(
+                    f"утверждение одобрено как связь с событием «{event_title}» "
+                    "(claim_temporal_links.json)"
+                ),
+            )
+            axes = from_card_claim(claim)
+            axes.verification = VerificationAxis.PARTIAL
+            axes.notes = (
+                "привязка фрагмента подтверждена решением владельца: "
+                f"утверждение связано с событием «{event_title}»"
+            )
+            claim.axes = axes
+            if _normal(text) in book_seen:
+                continue
+            book_seen.add(_normal(text))
+            claims.append(claim)
+
+        # 3. Найденное поиском: привязанное уже учтено, остальное — только
+        #    при фактическом упоминании сущности, и с честной пометкой.
         for item in results:
             text = str(item.get("text", "")).strip()
             if not text:
@@ -428,18 +872,114 @@ class KnowledgeCardBuilder:
             if str(item.get("source") or "") in ("genome", "screenplay"):
                 continue
             chunk_id = str(item.get("chunk_id") or "") or None
-            self._claim(
-                seen,
-                claims,
-                text,
-                ProvenanceCategory.AUTHOR_CANON,
-                source_ref=f"book:{chunk_id or 'chunk'}",
-                confidence=1.0,
+            meta = item.get("metadata") or {}
+            paragraph_id = str(meta.get("paragraph_id") or "")
+            chapter = str(item.get("chapter_title") or "").strip()
+
+            if paragraph_id and paragraph_id in anchors:
+                # Привязанный абзац уже добавлен выше — из поиска он не нужен.
+                continue
+            if patterns:
+                body = paragraphs.get(paragraph_id, "")
+                if not body:
+                    body = text
+                if not any(p.search(body) for p in patterns):
+                    # Сущность в абзаце не названа — фрагмент не о сущности.
+                    continue
+            event = temporal_chunks.get(chunk_id or "")
+            if event:
+                # Фрагмент привязан к событию сущности решением владельца.
+                claim = CardClaim(
+                    text=text,
+                    provenance=_tag(
+                        ProvenanceCategory.AUTHOR_CANON,
+                        1.0,
+                        source_title="Наследие Аркаима",
+                        notes=chapter or None,
+                    ),
+                    chunk_id=chunk_id,
+                    source_ref=f"book:{chunk_id or 'chunk'}",
+                    notes=(
+                        f"утверждение одобрено как связь с событием «{event[1]}» "
+                        "(claim_temporal_links.json)"
+                    ),
+                )
+                axes = from_card_claim(claim)
+                axes.verification = VerificationAxis.PARTIAL
+                axes.notes = (
+                    "привязка фрагмента подтверждена решением владельца: "
+                    f"утверждение связано с событием «{event[1]}»"
+                )
+                claim.axes = axes
+                if _normal(text) in book_seen:
+                    continue
+                book_seen.add(_normal(text))
+                claims.append(claim)
+                continue
+            theme = catalog_chunks.get(chunk_id or "")
+            if theme:
+                # Каталог проекта относит фрагмент к сущности: он остаётся
+                # книжным, но привязка машинная и подтверждением не является.
+                claim = CardClaim(
+                    text=text,
+                    provenance=_tag(
+                        ProvenanceCategory.AUTHOR_CANON,
+                        1.0,
+                        source_title="Наследие Аркаима",
+                        notes=chapter or None,
+                    ),
+                    chunk_id=chunk_id,
+                    source_ref=f"book:{chunk_id or 'chunk'}",
+                    notes=(
+                        f"фрагмент отнесён каталогом к теме «{theme}»; привязка "
+                        "машинная, решением владельца не подтверждена"
+                    ),
+                )
+                axes = from_card_claim(claim)
+                axes.verification = VerificationAxis.UNVERIFIED
+                axes.notes = (
+                    "привязка фрагмента с сущностью получена из каталога тем — "
+                    "она машинная и подтверждением не является"
+                )
+                claim.axes = axes
+                if _normal(text) in book_seen:
+                    continue
+                book_seen.add(_normal(text))
+                claims.append(claim)
+                continue
+
+            # Сущность в абзаце названа, но ни каталог, ни решение проекта
+            # этого не подтверждают: фрагмент остаётся книжным, но опираться
+            # на него как на знание о сущности нельзя.
+            claim = CardClaim(
+                text=text,
+                provenance=_tag(
+                    ProvenanceCategory.AUTHOR_CANON,
+                    1.0,
+                    source_title="Наследие Аркаима",
+                    notes=chapter or None,
+                ),
                 chunk_id=chunk_id,
-                source_title="Наследие Аркаима",
-                notes=str(item.get("chapter_title") or "").strip() or None,
+                source_ref=f"book:{chunk_id or 'chunk'}",
+                notes=(
+                    "сущность в абзаце упомянута, но привязка фрагмента к "
+                    "сущности проектом не подтверждена"
+                ),
             )
-        return claims
+            axes = from_card_claim(claim)
+            axes.verification = VerificationAxis.UNVERIFIED
+            axes.admissibility = AdmissibilityAxis.NOT_ADMISSIBLE
+            axes.notes = (
+                "привязка фрагмента с сущностью — только по упоминанию; "
+                "опираться как на знание о сущности нельзя"
+            )
+            claim.axes = axes
+            normalized = _normal(text)
+            if normalized in similar_seen:
+                continue
+            similar_seen.add(normalized)
+            claims.append(claim)
+        return claims, similar
 
     def _genome_claims(self, queries: str | list[str]) -> list[CardClaim]:
         """Project genome fallback results without treating them as book evidence."""
@@ -1117,7 +1657,14 @@ class KnowledgeCardBuilder:
                 if str(term or "").strip()
             )
         )
-        book_claims = self._book_claims(knowledge_queries)
+        mention_names = [
+            name
+            for name in (resolved_name, query, *self._approved_rag_aliases(canonical_id))
+            if str(name or "").strip()
+        ]
+        book_claims, book_similar_claims = self._book_claims(
+            knowledge_queries, mention_names
+        )
         genome_claims = self._genome_claims(knowledge_queries)
         screenplay_claims = self._screenplay_claims(knowledge_queries)
         world_claims, relations = self._world_claims(resolved)
