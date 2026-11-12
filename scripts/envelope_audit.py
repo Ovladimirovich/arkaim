@@ -22,7 +22,6 @@ import re
 import sys
 import urllib.error
 import urllib.request
-from collections import defaultdict
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -316,7 +315,7 @@ def main() -> int:
         else:
             ok_count += 1
 
-    print(f"--- СООТВЕТСТВИЕ ФОРМЫ ОТВЕТА И РЕЕСТРА ---")
+    print("--- СООТВЕТСТВИЕ ФОРМЫ ОТВЕТА И РЕЕСТРА ---")
     print(f"  соответствуют: {ok_count}")
     print(f"  расхождение: {len(mismatch)}")
     for fname, method, path, bp, shape, reg, key, sm in mismatch:
@@ -324,7 +323,7 @@ def main() -> int:
         print(f"      маршрут: {bp} | фактически: {shape} | в реестре: {reg}")
         print(f"      исходник: {sm['file']}:{sm['line']} | роль: {sm['role'] or '—'}")
     print()
-    print(f"--- НЕ ЗАРЕГИСТРИРОВАНЫ В РЕЕСТРЕ ---")
+    print("--- НЕ ЗАРЕГИСТРИРОВАНЫ В РЕЕСТРЕ ---")
     print(f"  всего: {len(missing)}")
     for fname, method, path, bp, shape, sm in missing:
         flag = "!! ОПАСНО" if shape == "enveloped" else "   безопасно"
@@ -332,7 +331,7 @@ def main() -> int:
         print(f"      маршрут: {bp} | фактически: {shape}")
         print(f"      исходник: {sm['file']}:{sm['line']} | роль: {sm['role'] or '—'}")
     print()
-    print(f"--- ВЫЗОВЫ БЕЗ МАРШРУТА В BACKEND ---")
+    print("--- ВЫЗОВЫ БЕЗ МАРШРУТА В BACKEND ---")
     print(f"  всего: {len(no_route)}")
     for fname, method, path in no_route:
         print(f"    {method} {path}  ({fname})")
