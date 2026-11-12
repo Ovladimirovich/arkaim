@@ -53,9 +53,10 @@ export const ENVELOPE_MAP: Record<string, Envelope> = {
   'GET /book/reader/reading-progress': 'direct',
   'GET /book/reader/reading-position': 'enveloped',
   // analytics: reader history stats (enveloped), graph stats (direct), cache stats (enveloped)
-  'GET /book/reader/history/stats': 'enveloped',
+  'GET /book/reader/history/stats': 'direct',
   'GET /book/graph/stats': 'direct',
   'GET /book/cache/stats': 'enveloped',
+  'GET /book/memory/stats': 'enveloped',
   // knowledge (F2; enveloped)
   'GET /book/knowledge/search': 'enveloped',
   'GET /book/knowledge/autocomplete': 'enveloped',
@@ -103,6 +104,11 @@ export const ENVELOPE_MAP: Record<string, Envelope> = {
   // Бэкенд отдаёт {ok, data} — проверено по коду api_routes.py.
   'GET /book/world-explorer/best-paths': 'enveloped',
   'GET /book/world-explorer/cache/stats': 'enveloped',
+  'GET /book/world-explorer/free-points': 'enveloped',
+  'POST /book/world-explorer/explore-deep': 'enveloped',
+  'POST /book/world-explorer/unified': 'enveloped',
+  'POST /book/world-explorer/export': 'enveloped',
+  'GET /book/world-explorer/sources/search': 'enveloped',
   // history POST / feedback POST / history DELETE возвращают {ok, id} БЕЗ data → direct
   'POST /book/world-explorer/history': 'direct',
   'POST /book/world-explorer/feedback': 'direct',
@@ -127,18 +133,18 @@ export const ENVELOPE_MAP: Record<string, Envelope> = {
   'POST /book/community/artifacts/{artifact_id}/approve': 'direct',
   'POST /book/community/artifacts/{artifact_id}/reject': 'direct',
   // -- presence (F4; reader+ view, editor+ write) --
-  'GET /book/presence/suggestions': 'enveloped',
-  'GET /book/presence/suggestions/stats': 'enveloped',
-  'GET /book/presence/suggestions/{suggestion_id}/view': 'enveloped',
+  'GET /book/presence/suggestions': 'direct',
+  'GET /book/presence/suggestions/stats': 'direct',
+  'POST /book/presence/suggestions/{suggestion_id}/view': 'direct',
   'POST /book/presence/suggestions/{suggestion_id}/approve': 'direct',
   'POST /book/presence/suggestions/{suggestion_id}/reject': 'direct',
-  'GET /book/presence/trending': 'enveloped',
+  'GET /book/presence/trending': 'direct',
   // -- email (F4; reader+ view, editor+ write) --
-  'GET /book/email/drafts': 'enveloped',
+  'GET /book/email/drafts': 'direct',
   'POST /book/email/drafts/{draft_id}/send': 'direct',
-  'GET /book/email/stats': 'enveloped',
-  'GET /book/email/draft/auto': 'enveloped',
-  'GET /book/email/draft/topic/{topic}': 'enveloped',
+  'GET /book/email/stats': 'direct',
+  'POST /book/email/draft/auto': 'direct',
+  'POST /book/email/draft/topic/{topic}': 'direct',
   // -- drafts approve (F4; reader+ view, editor+ write) --
   'GET /book/drafts': 'enveloped',
   'POST /book/drafts/{draft_id}/approve': 'direct',

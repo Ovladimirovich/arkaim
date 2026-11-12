@@ -1,34 +1,52 @@
 /**
  * contracts/email.ts — typed-контракты email API (F4, F4_SPEC §3.3).
  *
- * Фактические backend response bodies (forensic audit 2026-09-18):
- *   GET  /book/email/drafts                    → enveloped {ok, data: EmailDraft[]}
- *   POST /book/email/drafts/{id}/send           → direct {ok, draft_id}
- *   GET  /book/email/stats                     → enveloped {ok, data: {sent, pending, subscribers}}
- *   GET  /book/email/draft/auto                → enveloped {ok, data: EmailDraft}
- *   GET  /book/email/draft/topic/{topic}       → enveloped {ok, data: EmailDraft}
+ * Фактические ответы backend'а, проверенные живьём 2026-11-12:
+ *   GET  /book/email/drafts              → direct: массив черновиков
+ *   POST /book/email/drafts/{id}/send     → direct {ok, draft_id}
+ *   GET  /book/email/stats                → direct {subscribers, drafts, sender_config}
+ *   POST /book/email/draft/auto           → direct {ok, draft_id, subject, status, pulse_used}
+ *   POST /book/email/draft/topic/{topic}  → direct {ok, draft_id, subject}
  *
- * RBAC: reader+ для чтения; editor+ для send.
+ * Прежние формы («enveloped {ok, data: …}») и метод GET на маршрутах
+ * создания черновика не соответствовали backend'у: живые ответы — 405.
+ *
+ * RBAC: drafts — reader+; stats и создание черновика — editor+/admin+.
  */
 
 import { apiCall } from '../client';
 
 // ── Types ──────────────────────────────────────────────────
 
+/** Черновик письма — форма, которую реально отдаёт backend. */
 export interface EmailDraft {
-  id: string;
-  topic: string;
+  id: number | string;
   subject: string;
-  body: string;
-  status: 'draft' | 'sent' | 'scheduled';
+  /** Наблюдаемые значения: draft, pending_approval, sent, approved. */
+  status: string;
   created_at: string;
+  approved_at?: string;
   sent_at?: string;
 }
 
+/** Статистика подписок — форма, которую реально отдаёт backend. */
 export interface EmailStats {
-  sent: number;
-  pending: number;
   subscribers: number;
+  drafts: number;
+  sender_config?: Record<string, unknown>;
+}
+
+/**
+ * Ответ маршрутов **создания** черновика.
+ *
+ * Сам черновик не возвращается — только его идентификатор и тема.
+ */
+export interface EmailDraftCreated {
+  ok: boolean;
+  draft_id: string | number;
+  subject: string;
+  status?: string;
+  pulse_used?: boolean;
 }
 
 // ── Functions ──────────────────────────────────────────────
@@ -51,12 +69,29 @@ export function getEmailStats(): Promise<EmailStats> {
   return apiCall('GET', '/book/email/stats');
 }
 
-/** GET /book/email/draft/auto */
-export function getAutoDraft(): Promise<EmailDraft> {
-  return apiCall('GET', '/book/email/draft/auto');
+/**
+ * POST /book/email/draft/auto — **создаёт** черновик из Pulse.
+ *
+ * Метод GET не работал: backend объявляет только POST (живой ответ 405).
+ */
+export function createAutoDraft(
+  topic?: string,
+  template: 'weekly' | 'deep_dive' = 'weekly',
+): Promise<EmailDraftCreated> {
+  return apiCall('POST', '/book/email/draft/auto', {
+    method: 'POST',
+    body: { topic: topic ?? null, template },
+  });
 }
 
-/** GET /book/email/draft/topic/{topic} */
-export function getTopicDraft(topic: string): Promise<EmailDraft> {
-  return apiCall('GET', `/book/email/draft/topic/${encodeURIComponent(topic)}`);
+/**
+ * POST /book/email/draft/topic/{topic} — **создаёт** черновик по теме.
+ *
+ * Метод GET не работал: backend объявляет только POST (живой ответ 405).
+ */
+export function createTopicDraft(topic: string): Promise<EmailDraftCreated> {
+  return apiCall('POST', `/book/email/draft/topic/${encodeURIComponent(topic)}`, {
+    method: 'POST',
+    body: {},
+  });
 }
