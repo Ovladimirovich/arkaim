@@ -169,21 +169,64 @@ def test_pilot_items_carry_fragment_and_boundary():
         assert "Не переносит" in item.evidence_scope
 
 
-def test_pilot_has_no_saved_decisions():
-    """Пилот подготовлен, но решений автора в нём ещё нет."""
+def test_pilot_without_decision_has_none():
+    """Пункт без решения автора: решения нет и владельца нет.
+
+    Проверяется инвариант, а не момент��ное состояние: как только автор
+    начнёт разметку, пункты без решения обязаны остаться без решения.
+    """
     items = PilotStore().load()
-    assert all(not item.decision.decided for item in items)
+    for item in items:
+        if not item.decision.decided:
+            assert item.decision.owner_element_id is None
+            assert item.decision.decided_at is None
 
 
-def test_pilot_suggestions_are_not_decisions():
-    """Подсказки — подсказки: решение остаётся непринятым."""
+def test_pilot_suggestions_alone_are_not_decisions():
+    """Подсказки сами по себе не являются решением."""
     items = PilotStore().load()
     with_suggestions = [i for i in items if i.suggestions]
     assert with_suggestions, "в пилоте должны быть пункты с подсказками"
     for item in with_suggestions:
-        assert not item.decision.decided
-        assert item.decision.owner_element_id is None
+        if not item.decision.decided:
+            # Подсказки есть, решения нет — решение принимает автор.
+            assert item.decision.owner_element_id is None
         assert item.suggestion_note
+
+
+def test_pilot_saved_decisions_are_complete():
+    """Каждое сохранённое решение полно и указывает на существующего владельца.
+
+    Владелец либо назначен (тогда это действующий элемент мира), либо
+    решение «оставить без владельца» — и тогда основание обязано быть.
+    """
+    from world_development.store import WorldDevelopmentStore
+
+    active = {el.id for el in WorldDevelopmentStore().list_active_elements()}
+    items = PilotStore().load()
+    decided = [i for i in items if i.decision.decided]
+    for item in decided:
+        d = item.decision
+        assert d.decided_at, f"{item.id}: решение без даты"
+        assert d.decided_by, f"{item.id}: решение без автора"
+        if d.owner_element_id:
+            assert d.owner_element_id in active, (
+                f"{item.id}: владелец {d.owner_element_id} не является действующим элементом"
+            )
+        else:
+            assert d.basis, f"{item.id}: «без владельца» должно быть с основанием"
+
+
+def test_pilot_decision_does_not_change_evidence():
+    """Решение автора не меняет доказательство пункта."""
+    items = PilotStore().load()
+    for item in items:
+        if not item.decision.decided:
+            continue
+        assert item.anchor, f"{item.id}: якорь исчез после решения"
+        assert item.paragraph_ref.startswith("book:"), f"{item.id}: адрес источника изменён"
+        assert "Не подтверждает" in item.evidence_scope, f"{item.id}: граница изменилась"
+        assert "Не переносит" in item.evidence_scope, f"{item.id}: граница изменилась"
 
 
 def test_pilot_decision_is_saved_and_cancellable(tmp_path):
@@ -224,7 +267,12 @@ def test_pilot_decision_description():
 # ── API ───────────────────────────────────────────────────────────
 
 
-def test_pilot_api_lists_items_without_decisions():
+def test_pilot_api_matches_stored_decisions():
+    """API отдаёт ровно то, что лежит в файле пилота.
+
+    Счётчики проверяются против файла, а не против «нуля»: разметка идёт,
+    и тест должен ломаться только при настоящем расхождении.
+    """
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
     from auth import rbac
@@ -242,13 +290,24 @@ def test_pilot_api_lists_items_without_decisions():
     resp = client.get("/book/world-development/pilot/owners")
     assert resp.status_code == 200
     data = resp.json()["data"]
-    assert data["total"] == 15
-    assert data["decided"] == 0
+
+    stored = PilotStore().load()
+    decided = [i for i in stored if i.decision.decided]
+    with_owner = [i for i in decided if i.decision.owner_element_id]
+
+    assert data["total"] == len(stored) == 15
+    assert data["decided"] == len(decided)
+    assert data["with_owner"] == len(with_owner)
     assert data["owner_options"], "владельцы выбираются из действующих элементов"
     first = data["items"][0]
     assert first["anchor"]
     assert "Не подтверждает" in first["evidence_scope"]
-    assert first["decision"]["decided"] is False
+    # Решение пункта отдаётся ровно таким, каким лежит в файле.
+    stored_first = next(i for i in stored if i.id == first["id"])
+    assert first["decision"]["decided"] == stored_first.decision.decided
+    assert first["decision"]["owner_element_id"] == stored_first.decision.owner_element_id
+    assert first["evidence_scope"] == stored_first.evidence_scope
+    assert first["anchor"] == stored_first.anchor
 
 
 def test_owner_api_rejects_non_attribute():
