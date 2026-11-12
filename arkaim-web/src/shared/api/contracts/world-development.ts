@@ -66,6 +66,38 @@ export interface WDClaim {
   evidence_basis?: string;
   /** Состояние подтверждения. */
   verification_status?: WDVerificationStatus;
+  /** Назначенный автором владелец — только для признаков. */
+  owner_element_id?: string | null;
+  /** Почему автор считает владельцем именно этот элемент. */
+  owner_basis?: string | null;
+  owner_decided_at?: string | null;
+  owner_decided_by?: string | null;
+}
+
+/** Решение автора по владельцу признака. */
+export interface WDOwnerDecision {
+  owner_element_id?: string | null;
+  basis: string;
+  decided_at?: string | null;
+  decided_by: string;
+  decided: boolean;
+}
+
+/** Пункт пилота авторской разметки. */
+export interface WDOwnerPilotItem {
+  id: string;
+  characteristic: string;
+  anchor: string;
+  paragraph_ref: string;
+  paragraph_id: string;
+  chapter_id: string;
+  sentence: string;
+  evidence_scope: string;
+  /** Подсказки — элементы, найденные рядом. Не решения. */
+  suggestions: string[];
+  suggestion_note: string;
+  decision: WDOwnerDecision;
+  decision_state: string;
 }
 
 /** Авторское решение. */
@@ -319,6 +351,71 @@ export function elementDecision(
     'POST',
     `/book/world-development/elements/${encodeURIComponent(elementId)}/decisions/${encodeURIComponent(action)}`,
     { method: 'POST', body: req },
+  );
+}
+
+/** Назначение владельца: элемент-владелец либо «без владельца». */
+export interface WDOwnerAssignRequest {
+  owner_element_id?: string | null;
+  basis?: string;
+  by?: string;
+}
+
+/** Пилот авторской разметки. */
+export interface WDOwnerPilot {
+  items: WDOwnerPilotItem[];
+  total: number;
+  decided: number;
+  with_owner: number;
+  owner_options: Array<{ id: string; name: string; type: string }>;
+}
+
+/** Назначить владельца признака. */
+export function assignClaimOwner(
+  elementId: string,
+  claimId: string,
+  req: WDOwnerAssignRequest,
+): Promise<WDClaim> {
+  return apiCall<WDClaim>(
+    'POST',
+    `/book/world-development/elements/${encodeURIComponent(elementId)}/claims/${encodeURIComponent(claimId)}/owner`,
+    { method: 'POST', body: req },
+  );
+}
+
+/** Отменить назначение владельца. */
+export function clearClaimOwner(
+  elementId: string,
+  claimId: string,
+): Promise<WDClaim> {
+  return apiCall<WDClaim>(
+    'DELETE',
+    `/book/world-development/elements/${encodeURIComponent(elementId)}/claims/${encodeURIComponent(claimId)}/owner`,
+  );
+}
+
+/** Пункты пилота авторской разметки. */
+export function listPilotOwners(): Promise<WDOwnerPilot> {
+  return apiCall<WDOwnerPilot>('GET', '/book/world-development/pilot/owners');
+}
+
+/** Сохранить решение автора по пункту пилота. */
+export function savePilotOwner(
+  itemId: string,
+  req: WDOwnerAssignRequest,
+): Promise<WDOwnerPilotItem> {
+  return apiCall<WDOwnerPilotItem>(
+    'POST',
+    `/book/world-development/pilot/owners/${encodeURIComponent(itemId)}`,
+    { method: 'POST', body: req },
+  );
+}
+
+/** Отменить решение по пункту пилота. */
+export function cancelPilotOwner(itemId: string): Promise<WDOwnerPilotItem> {
+  return apiCall<WDOwnerPilotItem>(
+    'DELETE',
+    `/book/world-development/pilot/owners/${encodeURIComponent(itemId)}`,
   );
 }
 

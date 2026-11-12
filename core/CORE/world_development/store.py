@@ -30,6 +30,7 @@ from narrative_engine.lifecycle_store import (
 from .models import (
     WorldDevelopmentElement,
     Claim,
+    ClaimKind,
     SourceScene,
     AuthorDecision,
     ProvenanceCategory,
@@ -207,6 +208,60 @@ class WorldDevelopmentStore(JsonLifecycleStore):
 
     def count(self, status: Optional[str] = None) -> int:
         return len(self.list_elements(status=status))
+
+    def assign_claim_owner(
+        self,
+        element_id: str,
+        claim_id: str,
+        *,
+        owner_element_id: Optional[str] = None,
+        basis: str = "",
+        by: str = "owner",
+    ) -> WorldDevelopmentElement:
+        """Назначить владельца признака.
+
+        Назначение — отдельный слой: поля доказательства (якорь, граница,
+        основание вывода, статус проверки) не меняются. Решение попадает в
+        историю элемента.
+        """
+        from datetime import datetime, timezone
+
+        element = self.get_element(element_id)
+        if element is None:
+            raise KeyError(f"Элемент не найден: {element_id}")
+        claim = next((c for c in element.claims if c.id == claim_id), None)
+        if claim is None:
+            raise KeyError(f"Утверждение не найдено: ({element_id}, {claim_id})")
+        if claim.kind != ClaimKind.ATTRIBUTE:
+            raise ValueError(
+                "Владелец назначается только признаку (kind=ATTRIBUTE)"
+            )
+        claim.owner_element_id = owner_element_id or None
+        claim.owner_basis = basis or None
+        claim.owner_decided_at = datetime.now(tz=timezone.utc).isoformat()
+        claim.owner_decided_by = by
+        element.record_decision(
+            "modify",
+            by=by,
+            note=(
+                f"Назначен владелец признака: {owner_element_id or 'оставлено без владельца'}"
+                + (f" (основание: {basis})" if basis else "")
+            ),
+        )
+        self.propose_element(element)
+        return element
+
+    def clear_claim_owner(
+        self,
+        element_id: str,
+        claim_id: str,
+        *,
+        by: str = "owner",
+    ) -> WorldDevelopmentElement:
+        """Отменить назначение владельца: признак снова без владельца."""
+        return self.assign_claim_owner(
+            element_id, claim_id, owner_element_id=None, basis="", by=by
+        )
 
     def record_status(self, record_id: str) -> Optional[str]:
         """Состояние жизненного цикла записи.

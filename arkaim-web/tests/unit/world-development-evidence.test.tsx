@@ -153,6 +153,42 @@ vi.mock('@/shared/api/contracts/world-development', () => ({
     }),
   ),
   listAuthorIntents: vi.fn(() => Promise.resolve({ author_intents: [] })),
+  listPilotOwners: vi.fn(() =>
+    Promise.resolve({
+      items: [
+        {
+          id: 'pilot_01',
+          characteristic: 'Одиночество',
+          anchor: 'Одинокая',
+          paragraph_ref: 'book:chapter_ch_01:p_0009',
+          paragraph_id: 'p_0009',
+          chapter_id: 'ch_01',
+          sentence: 'Одинокая, словно каменное изваниие.',
+          evidence_scope: 'Подтверждает: упоминание признака. Не подтверждает: владельца.',
+          suggestions: ['wd_e03f7263d779'],
+          suggestion_note: 'Подсказка, а не решение.',
+          decision: {
+            owner_element_id: null,
+            basis: '',
+            decided_at: null,
+            decided_by: 'owner',
+            decided: false,
+          },
+          decision_state: 'решение не принято',
+        },
+      ],
+      total: 1,
+      decided: 0,
+      with_owner: 0,
+      owner_options: [
+        { id: 'wd_e03f7263d779', name: 'Фигура', type: 'PERSON' },
+      ],
+    }),
+  ),
+  savePilotOwner: vi.fn(),
+  cancelPilotOwner: vi.fn(),
+  assignClaimOwner: vi.fn(),
+  clearClaimOwner: vi.fn(),
   extractScene: vi.fn(),
   addClaim: vi.fn(),
   addLink: vi.fn(),
@@ -298,6 +334,21 @@ describe('World Development — доказательства элемента', 
 
     expect(screen.getByText(/В обороте: 1/)).toBeTruthy();
     expect(screen.getByText(/в архиве: 2/)).toBeTruthy();
+  });
+
+  it('показывает панель пилота разметки владельцев', async () => {
+    renderPage();
+
+    await waitFor(() => {
+      expect(screen.getByText('Пилот авторской разметки владельцев')).toBeTruthy();
+    });
+
+    // Показываются фрагмент, граница и подсказки — но не решение.
+    expect(screen.getByText('Точный фрагмент книги')).toBeTruthy();
+    expect(screen.getByText('Граница доказательства')).toBeTruthy();
+    expect(screen.getByText(/Подсказки \(не решение\)/)).toBeTruthy();
+    expect(screen.getByText('НЕ РЕШЕНО')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Сохранить решение/i })).toBeTruthy();
   });
 
   it('позволяет показать выведенные из оборота записи', async () => {

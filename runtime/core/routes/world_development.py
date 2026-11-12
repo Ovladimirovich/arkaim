@@ -96,6 +96,17 @@ class AuthorConstraintRequest(BaseModel):
     intent_id: str = Field(..., min_length=1, description="ID записи AUTHOR_INTENT")
 
 
+class OwnerAssignRequest(BaseModel):
+    """Назначение владельца признака."""
+
+    owner_element_id: Optional[str] = Field(
+        None,
+        description="ID элемента-владельца; пусто — оставить характеристику без владельца",
+    )
+    basis: str = Field("", description="Основание решения автора")
+    by: str = Field("owner", description="Кем принято решение")
+
+
 class ResearchRequest(BaseModel):
     element_id: str = Field(..., min_length=1)
 
@@ -178,6 +189,10 @@ def _claim_payload(element_id: str, c: Claim) -> dict:
         "evidence_scope": c.evidence_scope,
         "evidence_basis": c.evidence_basis,
         "verification_status": c.verification_status,
+        "owner_element_id": c.owner_element_id,
+        "owner_basis": c.owner_basis,
+        "owner_decided_at": c.owner_decided_at,
+        "owner_decided_by": c.owner_decided_by,
     }
 
 
@@ -685,6 +700,161 @@ async def check_consistency(
             ],
             "recommendations": report.recommendations,
         },
+    }
+
+
+@router.post("/elements/{element_id}/claims/{claim_id}/owner", summary="Назначить владельца признака")
+async def assign_owner(
+    element_id: str,
+    claim_id: str,
+    req: OwnerAssignRequest,
+    _: None = Depends(require_role("editor", "admin")),
+):
+    """Назначить владельца признака.
+
+    Назначение — решение автора, отдельный слой: поля доказательства
+    (якорь, граница, основание, статус проверки) не меняются.
+    """
+    store = _get_store()
+    try:
+        element = store.assign_claim_owner(
+            element_id,
+            claim_id,
+            owner_element_id=req.owner_element_id,
+            basis=req.basis,
+            by=req.by,
+        )
+    except KeyError as exc:
+        raise HTTPException(404, str(exc))
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+    claim = next(c for c in element.claims if c.id == claim_id)
+    return {
+        "ok": True,
+        "data": {
+            "element_id": element_id,
+            "claim_id": claim_id,
+            "owner_element_id": claim.owner_element_id,
+            "owner_basis": claim.owner_basis,
+            "owner_decided_at": claim.owner_decided_at,
+            "owner_decided_by": claim.owner_decided_by,
+            "evidence_span": claim.evidence_span,
+            "evidence_scope": claim.evidence_scope,
+            "evidence_basis": claim.evidence_basis,
+            "verification_status": claim.verification_status,
+            "version": element.version,
+            "decisions_count": len(element.decisions),
+        },
+    }
+
+
+@router.delete("/elements/{element_id}/claims/{claim_id}/owner", summary="Отменить назначение владельца")
+async def clear_owner(
+    element_id: str,
+    claim_id: str,
+    _: None = Depends(require_role("editor", "admin")),
+):
+    """Отменить назначение: признак снова остаётся без владельца."""
+    store = _get_store()
+    try:
+        element = store.clear_claim_owner(element_id, claim_id)
+    except KeyError as exc:
+        raise HTTPException(404, str(exc))
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+    claim = next(c for c in element.claims if c.id == claim_id)
+    return {
+        "ok": True,
+        "data": {
+            "element_id": element_id,
+            "claim_id": claim_id,
+            "owner_element_id": claim.owner_element_id,
+            "evidence_span": claim.evidence_span,
+            "verification_status": claim.verification_status,
+        },
+    }
+
+
+# ── Пилот авторской разметки владельцев ───────────────────────────
+
+
+@router.get("/pilot/owners", summary="Пилот разметки владельцев характеристик")
+async def pilot_owners(
+    _: None = Depends(require_role("reader", "editor", "admin")),
+):
+    """Пункты пилота: фрагмент, граница, подсказки и решение автора.
+
+    Подсказки — подсказки: они не являются решением и ничего не сохраняют.
+    """
+    from world_development.owners import PilotStore
+
+    items = PilotStore().load()
+    store = _get_store()
+    active = [
+        {"id": el.id, "name": el.name, "type": el.type.value}
+        for el in store.list_active_elements()
+    ]
+    return {
+        "ok": True,
+        "data": {
+            "items": [
+                {
+                    **item.model_dump(mode="json"),
+                    "decision_state": item.decision.describe(),
+                }
+                for item in items
+            ],
+            "total": len(items),
+            "decided": sum(1 for i in items if i.decision.decided),
+            "with_owner": sum(
+                1 for i in items if i.decision.decided and i.decision.owner_element_id
+            ),
+            "owner_options": active,
+        },
+    }
+
+
+@router.post("/pilot/owners/{item_id}", summary="Сохранить решение по пункту пилота")
+async def pilot_decide(
+    item_id: str,
+    req: OwnerAssignRequest,
+    _: None = Depends(require_role("editor", "admin")),
+):
+    """Сохранить решение автора: владелец либо «оставить без владельца»."""
+    from world_development.owners import PilotStore
+
+    pilot = PilotStore()
+    try:
+        item = pilot.decide(
+            item_id,
+            owner_element_id=req.owner_element_id,
+            basis=req.basis,
+            decided_by=req.by,
+        )
+    except KeyError as exc:
+        raise HTTPException(404, str(exc))
+    return {
+        "ok": True,
+        "data": {**item.model_dump(mode="json"), "decision_state": item.decision.describe()},
+    }
+
+
+@router.delete("/pilot/owners/{item_id}", summary="Отменить решение по пункту пилота")
+async def pilot_cancel(
+    item_id: str,
+    _: None = Depends(require_role("editor", "admin")),
+):
+    """Отменить решение: пункт снова без владельца."""
+    from world_development.owners import PilotStore
+
+    pilot = PilotStore()
+    try:
+        item = pilot.cancel(item_id)
+    except KeyError as exc:
+        raise HTTPException(404, str(exc))
+    return {
+        "ok": True,
+        "data": {**item.model_dump(mode="json"), "decision_state": item.decision.describe()},
     }
 
 

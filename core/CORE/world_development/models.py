@@ -118,6 +118,20 @@ class Claim(BaseModel):
     это конкретный аргумент, по которому утверждение следует из материала."""
     verification_status: VerificationStatus = VerificationStatus.NOT_APPLICABLE
     """Состояние подтверждения утверждения (см. VerificationStatus)."""
+    owner_element_id: Optional[str] = None
+    """Назначенный автором владелец — только для утверждений ATTRIBUTE.
+
+    Это отдельный слой, а не часть доказательства: назначение владельца
+    **не меняет** ни якорь, ни границу, ни статус проверки. Принадлежность
+    признака к объекту остаётся авторским решением и не становится
+    утверждением книги.
+    """
+    owner_basis: Optional[str] = None
+    """Почему автор считает владельцем именно этот элемент."""
+    owner_decided_at: Optional[str] = None
+    """Когда владелец был назначен (ISO 8601)."""
+    owner_decided_by: Optional[str] = None
+    """Кем назначен."""
 
 
 class SourceScene(BaseModel):

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { LButton, LInput, LSpace, LModal } from '@/shared/ui/light';
 import { PlusOutlined, SearchOutlined, MessageOutlined, EditOutlined, CheckOutlined, CloseOutlined, ExclamationCircleOutlined } from '@ant-design/icons';
 import { message, Tag, Table, Select, Space, Alert, Checkbox } from 'antd';
@@ -16,6 +16,11 @@ import {
   researchElement,
   checkConsistency,
   getElementHistory,
+  assignClaimOwner,
+  clearClaimOwner,
+  listPilotOwners,
+  savePilotOwner,
+  cancelPilotOwner,
   type WDElementType,
   type WDElementStatus,
   type WDProvenanceCategory,
@@ -23,6 +28,8 @@ import {
   type WDAuthorIntent,
   type WDVerificationStatus,
   type WDClaimKind,
+  type WDOwnerPilot,
+  type WDOwnerPilotItem,
 } from '@/shared/api/contracts/world-development';
 import { ProtectedRoute } from '@/shared/lib/guards';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -57,6 +64,10 @@ type ClaimRow = {
   evidence_scope?: string;
   evidence_basis?: string;
   verification_status?: WDVerificationStatus;
+  owner_element_id?: string | null;
+  owner_basis?: string | null;
+  owner_decided_at?: string | null;
+  owner_decided_by?: string | null;
 };
 
 /**
@@ -184,6 +195,81 @@ const kindColor = (k?: WDClaimKind) => {
 /** Составной адрес утверждения: элемент-владелец + идентификатор claim. */
 const claimKey = (c: ClaimRow, elementId: string) => `${c.element_id ?? elementId}:${c.id}`;
 
+/**
+ * Строка пилота разметки: фрагмент книги, граница доказательства,
+ * подсказки и решение автора.
+ */
+function PilotRow({
+  item,
+  ownerOptions,
+  onSave,
+  onCancel,
+}: {
+  item: WDOwnerPilotItem;
+  ownerOptions: Array<{ id: string; name: string; type: string }>;
+  onSave: (itemId: string, ownerId: string | null, basis: string) => void;
+  onCancel: (itemId: string) => void;
+}) {
+  const [owner, setOwner] = useState<string | null>(item.decision.owner_element_id ?? null);
+  const [basis, setBasis] = useState(item.decision.basis ?? '');
+
+  useEffect(() => {
+    setOwner(item.decision.owner_element_id ?? null);
+    setBasis(item.decision.basis ?? '');
+  }, [item.decision.owner_element_id, item.decision.basis]);
+
+  const decided = item.decision.decided;
+  return (
+    <div style={{ border: '1px solid #d9d9d9', borderRadius: 4, padding: 8, background: '#fff' }}>
+      <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 6 }}>
+        <Tag color="geekblue">{item.characteristic}</Tag>
+        <Tag color={decided ? 'green' : 'default'}>
+          {decided ? (item.decision.owner_element_id ? 'ВЛАДЕЛЕЦ НАЗНАЧЕН' : 'БЕЗ ВЛАДЕЛЬЦА') : 'НЕ РЕШЕНО'}
+        </Tag>
+        <span style={{ fontSize: 11, color: '#666' }}>абзац: {item.paragraph_id}</span>
+      </div>
+      <div style={{ fontSize: 11, color: '#666', marginBottom: 2 }}>Точный фрагмент книги</div>
+      <div style={{ fontSize: 13, marginBottom: 6 }}>
+        <span style={{ background: '#fff1b8', padding: '1px 4px', borderRadius: 2, fontWeight: 600 }}>
+          {item.anchor}
+        </span>
+        <span style={{ color: '#666', marginLeft: 8 }}>{item.sentence}</span>
+      </div>
+      <div style={{ fontSize: 11, color: '#666', marginBottom: 2 }}>Граница доказательства</div>
+      <div style={{ fontSize: 12, color: '#555', marginBottom: 6 }}>{item.evidence_scope}</div>
+      <div style={{ fontSize: 11, color: '#666', marginBottom: 6 }}>
+        Подсказки (не решение): {item.suggestions.length > 0 ? item.suggestions.join(', ') : 'нет'}
+        {' — '}
+        {item.suggestion_note}
+      </div>
+      <Space size="small" wrap>
+        <Select
+          style={{ minWidth: 240 }}
+          placeholder="Выбрать владельца"
+          allowClear
+          value={owner ?? undefined}
+          options={ownerOptions.map((el) => ({ value: el.id, label: `${el.name} (${el.type})` }))}
+          onChange={(value) => setOwner(value ?? null)}
+        />
+        <LInput
+          placeholder="основание решения"
+          value={basis}
+          onChange={(e) => setBasis(e.target.value)}
+          style={{ minWidth: 260 }}
+        />
+        <LButton size="small" type="primary" onClick={() => onSave(item.id, owner, basis)}>
+          Сохранить решение
+        </LButton>
+        {decided && (
+          <LButton size="small" onClick={() => onCancel(item.id)}>
+            Отменить решение
+          </LButton>
+        )}
+      </Space>
+    </div>
+  );
+}
+
 
 function WorldDevelopmentPage() {
   const [searchQuery, setSearchQuery] = useState('');
@@ -211,6 +297,7 @@ function WorldDevelopmentPage() {
   const [researchResult, setResearchResult] = useState<any>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [historyData, setHistoryData] = useState<any>(null);
+  const [ownerDraft, setOwnerDraft] = useState<Record<string, string>>({});
 
   const queryClient = useQueryClient();
 
@@ -238,6 +325,11 @@ function WorldDevelopmentPage() {
   const elements = elementList?.elements ?? [];
   const activeTotal = elementList?.active_total;
   const recordsTotal = elementList?.records_total;
+
+  const { data: pilot } = useQuery<WDOwnerPilot>({
+    queryKey: ['wd-pilot-owners'],
+    queryFn: listPilotOwners,
+  });
 
   const handleExtract = useCallback(async () => {
     const text = extractTextRef.current?.value.trim();
@@ -366,6 +458,55 @@ function WorldDevelopmentPage() {
     } catch (err: any) { message.error(err.message || 'Ошибка загрузки истории'); }
   }, [detailId]);
 
+  const handleAssignOwner = useCallback(async (
+    elementId: string,
+    claimId: string,
+    ownerElementId: string | null,
+    basis?: string,
+  ) => {
+    try {
+      await assignClaimOwner(elementId, claimId, {
+        owner_element_id: ownerElementId,
+        basis: basis ?? '',
+        by: 'owner',
+      });
+      message.success(ownerElementId ? 'Владелец назначен' : 'Решение сохранено: без владельца');
+      await openDetail(elementId);
+    } catch (err: any) {
+      message.error(err.message || 'Не удалось назначить владельца');
+    }
+  }, []);
+
+  const handleClearOwner = useCallback(async (elementId: string, claimId: string) => {
+    try {
+      await clearClaimOwner(elementId, claimId);
+      message.success('Назначение отменено');
+      await openDetail(elementId);
+    } catch (err: any) {
+      message.error(err.message || 'Не удалось отменить назначение');
+    }
+  }, []);
+
+  const handlePilotSave = useCallback(async (itemId: string, ownerId: string | null, basis: string) => {
+    try {
+      await savePilotOwner(itemId, { owner_element_id: ownerId, basis, by: 'owner' });
+      message.success(ownerId ? 'Владелец назначен' : 'Решение сохранено: без владельца');
+      await queryClient.invalidateQueries({ queryKey: ['wd-pilot-owners'] });
+    } catch (err: any) {
+      message.error(err.message || 'Не удалось сохранить решение');
+    }
+  }, [queryClient]);
+
+  const handlePilotCancel = useCallback(async (itemId: string) => {
+    try {
+      await cancelPilotOwner(itemId);
+      message.success('Решение отменено');
+      await queryClient.invalidateQueries({ queryKey: ['wd-pilot-owners'] });
+    } catch (err: any) {
+      message.error(err.message || 'Не удалось отменить решение');
+    }
+  }, [queryClient]);
+
   const columns = [
     { title: 'Имя', dataIndex: 'name', key: 'name', render: (t: string) => <span style={{ fontWeight: 500 }}>{t}</span> },
     { title: 'Тип', dataIndex: 'type', key: 'type', render: (t: string) => <Tag color="blue">{t}</Tag> },
@@ -428,6 +569,29 @@ function WorldDevelopmentPage() {
       {isLoading ? <div style={{ padding: 24, textAlign: 'center' }}>Загрузка...</div> : elements.length === 0 ? (
         <div style={{ padding: 24, textAlign: 'center' }}>Элементов расширенного мира пока нет. Создайте первый или извлеките из сцены.</div>
       ) : <Table columns={columns} dataSource={elements} rowKey="id" size="middle" scroll={{ x: 'max-content' }} />}
+
+      {/* Пилот авторской разметки владельцев характеристик */}
+      {pilot && pilot.total > 0 && (
+        <div style={{ marginTop: 24, borderTop: '1px solid var(--card-border)', paddingTop: 16 }}>
+          <div style={{ fontWeight: 600, marginBottom: 4 }}>Пилот авторской разметки владельцев</div>
+          <div style={{ fontSize: 12, color: '#666', marginBottom: 12 }}>
+            Пунктов: {pilot.total} · с решением: {pilot.decided} · с владельцем: {pilot.with_owner}.
+            Подсказки — только подсказки: решение принимает автор, и оно не меняет
+            доказательство (якорь, границу и статус проверки).
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {pilot.items.map((item: WDOwnerPilotItem) => (
+              <PilotRow
+                key={item.id}
+                item={item}
+                ownerOptions={pilot.owner_options}
+                onSave={handlePilotSave}
+                onCancel={handlePilotCancel}
+              />
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Извлечение из сцены */}
       <LModal open={extractOpen} title="Извлечение из сцены книги" onCancel={() => setExtractOpen(false)} width={520}>
@@ -597,6 +761,68 @@ function WorldDevelopmentPage() {
                               )}
                               {c.provenance !== 'SOURCE' && (
                                 <div style={{ fontSize: 11, color: '#999' }}>уверенность вывода: {(c.confidence * 100).toFixed(0)}%</div>
+                              )}
+                              {c.kind === 'ATTRIBUTE' && (
+                                <div style={{ marginTop: 6, padding: 6, background: '#f0f8ff', border: '1px solid #d6e9ff', borderRadius: 4 }}>
+                                  <div style={{ fontSize: 11, color: '#666', marginBottom: 2 }}>Владелец признака — решение автора</div>
+                                  {c.owner_element_id ? (
+                                    <div style={{ fontSize: 12, marginBottom: 4 }}>
+                                      назначен: <b>{c.owner_element_id}</b>
+                                      {c.owner_basis ? ` — ${c.owner_basis}` : ''}
+                                      {c.owner_decided_at ? ` (${c.owner_decided_at.slice(0, 10)})` : ''}
+                                    </div>
+                                  ) : (
+                                    <div style={{ fontSize: 12, marginBottom: 4, color: '#856404' }}>
+                                      не назначен — принадлежность не установлена
+                                    </div>
+                                  )}
+                                  <div style={{ fontSize: 11, color: '#666', marginBottom: 4 }}>
+                                    Назначение владельца не меняет доказательство: якорь, граница и статус остаются прежними.
+                                  </div>
+                                  <Space size="small" wrap>
+                                    <Select
+                                      style={{ minWidth: 220 }}
+                                      placeholder="Выбрать владельца"
+                                      value={c.owner_element_id ?? undefined}
+                                      options={(elements as ElementSummary[]).map((el) => ({
+                                        value: el.id,
+                                        label: `${el.name} (${el.type})`,
+                                      }))}
+                                      onChange={(value) =>
+                                        handleAssignOwner(
+                                          detailElement.id,
+                                          c.id,
+                                          value,
+                                          ownerDraft[claimKey(c, detailElement.id)] ?? c.owner_basis ?? '',
+                                        )
+                                      }
+                                    />
+                                    <LInput
+                                      placeholder="основание решения"
+                                      value={ownerDraft[claimKey(c, detailElement.id)] ?? c.owner_basis ?? ''}
+                                      onChange={(e) =>
+                                        setOwnerDraft((prev) => ({
+                                          ...prev,
+                                          [claimKey(c, detailElement.id)]: e.target.value,
+                                        }))
+                                      }
+                                      onPressEnter={() =>
+                                        handleAssignOwner(
+                                          detailElement.id,
+                                          c.id,
+                                          c.owner_element_id ?? null,
+                                          ownerDraft[claimKey(c, detailElement.id)] ?? c.owner_basis ?? '',
+                                        )
+                                      }
+                                      style={{ minWidth: 240 }}
+                                    />
+                                    {c.owner_element_id && (
+                                      <LButton size="small" onClick={() => handleClearOwner(detailElement.id, c.id)}>
+                                        Отменить
+                                      </LButton>
+                                    )}
+                                  </Space>
+                                </div>
                               )}
                               <div style={{ fontSize: 10, color: '#aaa', marginTop: 4 }}>
                                 адрес: {c.claim_ref ?? claimKey(c, detailElement.id)}
