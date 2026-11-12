@@ -22,6 +22,7 @@ from knowledge_expansion.provenance_gate import item_is_unverified
 
 from provenance_standard.adapters import aggregate_axes, from_card_claim
 from provenance_standard.axes import AdmissibilityAxis, VerificationAxis
+from provenance_standard.subject_match import SubjectMatch, match_subject
 from narrative_engine.provenance.claim import CanonClaim
 
 from .models import (
@@ -85,35 +86,6 @@ def _mention_stem(name: str) -> str:
         if word.endswith(ending) and len(word) - len(ending) >= _MENTION_MIN_STEM:
             return word[: len(word) - len(ending)]
     return word
-
-
-def _significant_words(names: list[str]) -> set[str]:
-    """Значимые слова названия: длинные слова, приведённые к основе.
-
-    Короткие слова не значащи: иначе совпадение стало бы слишком широким.
-    """
-    words: set[str] = set()
-    for name in names:
-        for part in _normal(name).split():
-            if len(part) < _MENTION_MIN_STEM:
-                continue
-            words.add(_mention_stem(part))
-    return words
-
-
-def _same_subject(title: str, entity_words: set[str]) -> bool:
-    """Название события и сущность об одном предмете?
-
-    Сравниваются **значимые слова**: одно название должно входить в другое.
-    «Пробуждение» входит в «Духовное пробуждение» — тот же предмет. А
-    «Космический импульс и пробуждение носителя» — другой: слово
-    «пробуждение» в нём есть, но предмет не тот.
-    """
-    title_words = _significant_words([title])
-    if not title_words or not entity_words:
-        return False
-    smaller, larger = sorted((title_words, entity_words), key=len)
-    return smaller.issubset(larger)
 
 
 def _mention_pattern(name: str) -> re.Pattern | None:
@@ -616,7 +588,9 @@ class KnowledgeCardBuilder:
                     break
         return result
 
-    def _entity_temporal_chunks(self, names: list[str]) -> dict[str, tuple[str, str]]:
+    def _entity_temporal_chunks(
+        self, names: list[str], aliases: list[str] | None = None
+    ) -> dict[str, tuple[str, str, SubjectMatch]]:
         """Фрагменты книги, привязанные к событию сущности решением владельца.
 
         ``claim_temporal_links.json`` — реестр одобренных связей «книжное
@@ -624,7 +598,10 @@ class KnowledgeCardBuilder:
         события соответствует сущности, его книжные утверждения относятся к
         ней по решению владельца, а не по похожести текста.
 
-        Возвращает ``{chunk_id: (идентификатор события, название события)}``.
+        Возвращает ``{chunk_id: (идентификатор события, название события,
+        вид сопоставления)}``. Сопоставление — по правилам
+        ``provenance_standard.subject_match``: дословное совпадение, явный
+        алиас или полное вхождение. Одно общее слово связи не создаёт.
         """
         cached = self._json_cache.get("__temporal_chunks__")
         if cached is None:
@@ -666,19 +643,19 @@ class KnowledgeCardBuilder:
             self._json_cache["__temporal_chunks__"] = cached
         chunks_by_event, events_by_id = cached[1]
 
-        entity_words = _significant_words(names)
-        if not entity_words:
+        if not names:
             return {}
-        result: dict[str, tuple[str, str]] = {}
+        result: dict[str, tuple[str, str, SubjectMatch]] = {}
         for event_id, chunk_ids in chunks_by_event.items():
             event = events_by_id.get(event_id)
             if not event:
                 continue
             title = str(event.get("title_ru") or event.get("title") or "")
-            if not title or not _same_subject(title, entity_words):
+            match = match_subject(title, names, aliases or [])
+            if match is SubjectMatch.NONE:
                 continue
             for chunk_id in chunk_ids:
-                result[chunk_id] = (event_id, title)
+                result[chunk_id] = (event_id, title, match)
         return result
 
     def _load_world_model(self) -> Any:
@@ -739,6 +716,7 @@ class KnowledgeCardBuilder:
         self,
         queries: str | list[str],
         names: list[str] | None = None,
+        aliases: list[str] | None = None,
     ) -> tuple[list[CardClaim], list[CardClaim]]:
         """Книжные фрагменты — раздельно: с подтверждённой привязкой и без неё.
 
@@ -782,7 +760,9 @@ class KnowledgeCardBuilder:
         patterns = [p for p in (_mention_pattern(n) for n in entity_names) if p]
         anchors = self._entity_anchor_paragraphs(entity_names) if entity_names else set()
         catalog_chunks = self._entity_catalog_chunks(entity_names) if entity_names else {}
-        temporal_chunks = self._entity_temporal_chunks(entity_names) if entity_names else {}
+        temporal_chunks = (
+            self._entity_temporal_chunks(entity_names, aliases) if entity_names else {}
+        )
         paragraphs = self._book_paragraphs()
         chunks_by_paragraph = self._book_chunks_by_paragraph()
 
@@ -830,7 +810,9 @@ class KnowledgeCardBuilder:
         chunks_by_id = {
             str(chunk.get("id") or ""): chunk for chunk in self._book_chunks()
         }
-        for chunk_id, (event_id, event_title) in sorted(temporal_chunks.items()):
+        for chunk_id, (event_id, event_title, subject_match) in sorted(
+            temporal_chunks.items()
+        ):
             chunk = chunks_by_id.get(chunk_id)
             if not chunk:
                 continue
@@ -857,6 +839,13 @@ class KnowledgeCardBuilder:
                 "привязка фрагмента подтверждена решением владельца: "
                 f"утверждение связано с событием «{event_title}»"
             )
+            if subject_match is SubjectMatch.CONTAINED:
+                axes.notes += (
+                    "; название события сопоставлено с сущностью по вхождению, "
+                    "а не дословно — это кандидат, а не тождество"
+                )
+            elif subject_match is SubjectMatch.ALIAS:
+                axes.notes += "; сопоставление — через одобренный алиас"
             claim.axes = axes
             if _normal(text) in book_seen:
                 continue
@@ -910,6 +899,13 @@ class KnowledgeCardBuilder:
                     "привязка фрагмента подтверждена решением владельца: "
                     f"утверждение связано с событием «{event[1]}»"
                 )
+                if event[2] is SubjectMatch.CONTAINED:
+                    axes.notes += (
+                        "; название события сопоставлено с сущностью по вхождению, "
+                        "а не дословно — это кандидат, а не тождество"
+                    )
+                elif event[2] is SubjectMatch.ALIAS:
+                    axes.notes += "; сопоставление — через одобренный алиас"
                 claim.axes = axes
                 if _normal(text) in book_seen:
                     continue
@@ -1657,13 +1653,16 @@ class KnowledgeCardBuilder:
                 if str(term or "").strip()
             )
         )
+        approved_aliases = [
+            alias for alias in self._approved_rag_aliases(canonical_id) if alias
+        ]
         mention_names = [
             name
-            for name in (resolved_name, query, *self._approved_rag_aliases(canonical_id))
+            for name in (resolved_name, query, *approved_aliases)
             if str(name or "").strip()
         ]
         book_claims, book_similar_claims = self._book_claims(
-            knowledge_queries, mention_names
+            knowledge_queries, mention_names, approved_aliases
         )
         genome_claims = self._genome_claims(knowledge_queries)
         screenplay_claims = self._screenplay_claims(knowledge_queries)

@@ -216,14 +216,28 @@ def test_mention_stem_handles_russian_forms():
 
 
 def test_event_title_must_describe_the_same_subject():
-    """Название события и сущность об одном предмете."""
-    from knowledge_card.builder import _same_subject, _significant_words
+    """Название события и сущность об одном предмете.
 
-    entity = _significant_words(["Духовное пробуждение"])
-    assert _same_subject("Пробуждение", entity)
-    # «Космический импульс и пробуждение носителя» — другое событие.
-    assert not _same_subject("Космический импульс и пробуждение носителя", entity)
-    assert _same_subject(
-        "Космический импульс и пробуждение носителя",
-        _significant_words(["Космический импульс"]),
+    Правила вынесены в ``provenance_standard.subject_match``:
+    вхождение — кандидат, но не тождество; одно общее слово — не связь.
+    """
+    from provenance_standard.subject_match import SubjectMatch, match_subject
+
+    assert (
+        match_subject("Пробуждение", ["Духовное пробуждение"])
+        is SubjectMatch.CONTAINED
+    )
+    # «Космический импульс и пробуждение носителя» — другое событие:
+    # общее слово «пробуждение» есть, но предмет другой.
+    assert (
+        match_subject(
+            "Космический импульс и пробуждение носителя", ["Духовное пробуждение"]
+        )
+        is SubjectMatch.NONE
+    )
+    assert (
+        match_subject(
+            "Космический импульс и пробуждение носителя", ["Космический импульс"]
+        )
+        is SubjectMatch.CONTAINED
     )

@@ -29,6 +29,15 @@ from .axes import (
     StandardClaim,
     VerificationAxis,
 )
+from .source_ref import (
+    FILE_COLLECTIONS,
+    ResolvedSource,
+    SourceCatalog,
+    SourceRefStatus,
+    resolve_many,
+    resolve_source_ref,
+)
+from .subject_match import SubjectMatch, match_subject, normalize_name
 from .validator import (
     ValidationIssue,
     ValidationReport,
@@ -43,12 +52,17 @@ __all__ = [
     "AxesView",
     "CORRESPONDENCE",
     "Correspondence",
+    "FILE_COLLECTIONS",
     "MACHINE_DERIVED_CATEGORIES",
-    "SIMILAR_SOURCE",
     "NatureAxis",
     "OriginAxis",
+    "ResolvedSource",
     "SCALE_NOTES",
+    "SIMILAR_SOURCE",
+    "SourceCatalog",
+    "SourceRefStatus",
     "StandardClaim",
+    "SubjectMatch",
     "ValidationIssue",
     "ValidationReport",
     "VerificationAxis",
@@ -58,6 +72,10 @@ __all__ = [
     "from_unified_claim",
     "from_world_development_claim",
     "from_world_model_record",
+    "match_subject",
+    "normalize_name",
+    "resolve_many",
+    "resolve_source_ref",
     "validate_claim",
     "validate_collection",
 ]
