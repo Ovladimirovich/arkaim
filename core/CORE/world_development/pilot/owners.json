@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-11-12T08:50:48.293812+00:00",
+  "updated_at": "2026-11-12T11:51:21.186396+00:00",
   "items": [
     {
       "id": "pilot_01",
@@ -17,11 +17,11 @@
       ],
       "suggestion_note": "В этом предложении несколько кандидатов: принадлежность признака автором не определяется автоматически.",
       "decision": {
-        "owner_element_id": null,
-        "basis": "",
-        "decided_at": null,
+        "owner_element_id": "wd_e03f7263d779",
+        "basis": "была",
+        "decided_at": "2026-11-12T11:03:30.889924+00:00",
         "decided_by": "owner",
-        "decided": false
+        "decided": true
       }
     },
     {
@@ -39,11 +39,11 @@
       ],
       "suggestion_note": "В этом предложении несколько кандидатов: принадлежность признака автором не определяется автоматически.",
       "decision": {
-        "owner_element_id": null,
-        "basis": "",
-        "decided_at": null,
+        "owner_element_id": "wd_e03f7263d779",
+        "basis": "сидящая фигура",
+        "decided_at": "2026-11-12T11:04:47.473176+00:00",
         "decided_by": "owner",
-        "decided": false
+        "decided": true
       }
     },
     {
@@ -61,11 +61,11 @@
       ],
       "suggestion_note": "В этом предложении несколько кандидатов: принадлежность признака автором не определяется автоматически.",
       "decision": {
-        "owner_element_id": null,
-        "basis": "",
-        "decided_at": null,
+        "owner_element_id": "wd_e03f7263d779",
+        "basis": " неподвижно сидящая фигура",
+        "decided_at": "2026-11-12T11:05:36.803545+00:00",
         "decided_by": "owner",
-        "decided": false
+        "decided": true
       }
     },
     {
@@ -83,11 +83,11 @@
       ],
       "suggestion_note": "В этом предложении несколько кандидатов: принадлежность признака автором не определяется автоматически.",
       "decision": {
-        "owner_element_id": null,
-        "basis": "",
-        "decided_at": null,
+        "owner_element_id": "wd_e03f7263d779",
+        "basis": "словно каменное изваяние",
+        "decided_at": "2026-11-12T11:06:30.200359+00:00",
         "decided_by": "owner",
-        "decided": false
+        "decided": true
       }
     },
     {
@@ -105,10 +105,10 @@
       "suggestion_note": "В этом предложении найден один кандидат — подсказка, а не решение.",
       "decision": {
         "owner_element_id": null,
-        "basis": "",
-        "decided_at": null,
+        "basis": "характер",
+        "decided_at": "2026-11-12T11:10:17.564443+00:00",
         "decided_by": "owner",
-        "decided": false
+        "decided": true
       }
     },
     {
@@ -126,10 +126,10 @@
       "suggestion_note": "В этом предложении найден один кандидат — подсказка, а не решение.",
       "decision": {
         "owner_element_id": null,
-        "basis": "",
-        "decided_at": null,
+        "basis": " умиротворяющей ",
+        "decided_at": "2026-11-12T11:09:55.563967+00:00",
         "decided_by": "owner",
-        "decided": false
+        "decided": true
       }
     },
     {
@@ -147,10 +147,10 @@
       "suggestion_note": "В этом предложении найден один кандидат — подсказка, а не решение.",
       "decision": {
         "owner_element_id": null,
-        "basis": "",
-        "decided_at": null,
+        "basis": "цивилизация Атлантиды",
+        "decided_at": "2026-11-12T11:09:16.509967+00:00",
         "decided_by": "owner",
-        "decided": false
+        "decided": true
       }
     },
     {
@@ -168,10 +168,10 @@
       "suggestion_note": "В этом предложении найден один кандидат — подсказка, а не решение.",
       "decision": {
         "owner_element_id": null,
-        "basis": "",
-        "decided_at": null,
+        "basis": " законов жизни",
+        "decided_at": "2026-11-12T11:10:49.341910+00:00",
         "decided_by": "owner",
-        "decided": false
+        "decided": true
       }
     },
     {
@@ -192,10 +192,10 @@
       "suggestion_note": "В этом предложении несколько кандидатов: принадлежность признака автором не определяется автоматически.",
       "decision": {
         "owner_element_id": null,
-        "basis": "",
-        "decided_at": null,
+        "basis": " направлялся ",
+        "decided_at": "2026-11-12T11:11:58.745222+00:00",
         "decided_by": "owner",
-        "decided": false
+        "decided": true
       }
     },
     {
@@ -216,10 +216,10 @@
       "suggestion_note": "В этом предложении несколько кандидатов: принадлежность признака автором не определяется автоматически.",
       "decision": {
         "owner_element_id": null,
-        "basis": "",
-        "decided_at": null,
+        "basis": "глазами",
+        "decided_at": "2026-11-12T11:12:22.232025+00:00",
         "decided_by": "owner",
-        "decided": false
+        "decided": true
       }
     },
     {
@@ -238,10 +238,10 @@
       "suggestion_note": "В этом предложении несколько кандидатов: принадлежность признака автором не определяется автоматически.",
       "decision": {
         "owner_element_id": null,
-        "basis": "",
-        "decided_at": null,
+        "basis": " проживать бесконечно долго",
+        "decided_at": "2026-11-12T11:13:32.248330+00:00",
         "decided_by": "owner",
-        "decided": false
+        "decided": true
       }
     },
     {
@@ -260,10 +260,10 @@
       "suggestion_note": "В этом предложении несколько кандидатов: принадлежность признака автором не определяется автоматически.",
       "decision": {
         "owner_element_id": null,
-        "basis": "",
-        "decided_at": null,
+        "basis": "человек",
+        "decided_at": "2026-11-12T11:14:26.383090+00:00",
         "decided_by": "owner",
-        "decided": false
+        "decided": true
       }
     },
     {
@@ -279,10 +279,10 @@
       "suggestion_note": "В этом предложении подходящего объекта не найдено: признак может относиться к тому, что названо в соседней части текста.",
       "decision": {
         "owner_element_id": null,
-        "basis": "",
-        "decided_at": null,
+        "basis": " в подсознании ",
+        "decided_at": "2026-11-12T11:14:44.350149+00:00",
         "decided_by": "owner",
-        "decided": false
+        "decided": true
       }
     },
     {
@@ -298,10 +298,10 @@
       "suggestion_note": "В этом предложении подходящего объекта не найдено: признак может относиться к тому, что названо в соседней части текста.",
       "decision": {
         "owner_element_id": null,
-        "basis": "",
-        "decided_at": null,
+        "basis": " пара",
+        "decided_at": "2026-11-12T11:15:04.567711+00:00",
         "decided_by": "owner",
-        "decided": false
+        "decided": true
       }
     },
     {
@@ -317,10 +317,10 @@
       "suggestion_note": "В этом предложении подходящего объекта не найдено: признак может относиться к тому, что названо в соседней части текста.",
       "decision": {
         "owner_element_id": null,
-        "basis": "",
-        "decided_at": null,
+        "basis": " телом и духом",
+        "decided_at": "2026-11-12T11:51:21.186064+00:00",
         "decided_by": "owner",
-        "decided": false
+        "decided": true
       }
     }
   ]
