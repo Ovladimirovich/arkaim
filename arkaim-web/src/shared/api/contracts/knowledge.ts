@@ -243,6 +243,38 @@ export interface KnowledgeCardProvenance {
 }
 
 /** Утверждение внутри источника карточки. */
+/**
+ * Проекция утверждения на шесть осей единой модели (этап 2).
+ *
+ * Это представление, а не отдельные данные: прежние `provenance` и
+ * `source_ref` остаются источником истины. Пустые значения честные —
+ * отсутствие якоря означает «якоря нет».
+ */
+export interface KnowledgeCardAxes {
+  /** Происхождение: SOURCE / AUTHOR_INTENT / INFERRED / HYPOTHESIS / DEVELOPED. */
+  origin?: string | null;
+  /** Природа утверждения: ENTITY / ATTRIBUTE / RELATION. */
+  nature?: string | null;
+  /** Состояние проверки: SUPPORTED / PARTIAL / UNVERIFIED / CONFLICT / NOT_APPLICABLE. */
+  verification?: string;
+  /** Допустимость: ADMISSIBLE / CONDITIONAL / NOT_ADMISSIBLE. */
+  admissibility?: string;
+  /** Оценка уверенности. Не заменяет доказательство. */
+  confidence?: number;
+  /** Точный опорный фрагмент. */
+  evidence_span?: string | null;
+  /** Граница подтверждения. */
+  evidence_scope?: string | null;
+  /** Основание вывода. */
+  evidence_basis?: string | null;
+  /** Значение прежней категории происхождения — как есть. */
+  legacy_category?: string | null;
+  /** Значение прежнего уровня источника — как есть. */
+  legacy_level?: string | null;
+  /** Пояснение проекции: почему ось осталась неопределённой. */
+  notes?: string;
+}
+
 export interface KnowledgeCardClaim {
   text: string;
   provenance?: KnowledgeCardProvenance;
@@ -250,6 +282,8 @@ export interface KnowledgeCardClaim {
   chunk_id?: string;
   chapter_title?: string | null;
   notes?: string;
+  /** Проекция на шесть осей единой модели. */
+  axes?: KnowledgeCardAxes | null;
 }
 
 /** Агрегация по одному источнику знаний (book, archaeology, genome, …). */
@@ -261,6 +295,8 @@ export interface KnowledgeCardSource {
   summary?: string;
   confidence?: number;
   raw_refs?: string[];
+  /** Проекция источника на шесть осей — по правилу слабейшего звена. */
+  axes?: KnowledgeCardAxes | null;
 }
 
 /** Primary entity (WorldEngine/MAP_DATA) со своим provenance. */

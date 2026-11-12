@@ -15,6 +15,8 @@ from typing import Optional
 
 from narrative_engine.source_levels import ProvenanceCategory, ProvenanceTag
 
+from provenance_standard.axes import AxesView
+
 
 class CardClaim(BaseModel):
     """Утверждение о сущности с заявленным provenance."""
@@ -25,6 +27,13 @@ class CardClaim(BaseModel):
     chunk_id: Optional[str] = None  # For book claims — traceable to source location
     chapter_title: Optional[str] = None
     notes: str = ""
+    axes: Optional[AxesView] = None
+    """Проекция на шесть осей единой модели (этап 2).
+
+    Не хранилище и не второй словарь: это **представление** уже имеющихся
+    данных. Отсутствующие якорь, граница и основание остаются пустыми —
+    карточка их не знает, и придумывать их нельзя.
+    """
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -54,6 +63,12 @@ class SourceAggregation(BaseModel):
     summary: str = ""  # One-line summary of what this source says
     confidence: float = 0.0  # Aggregate confidence for this source
     raw_refs: list[dict] = Field(default_factory=list)  # Raw data references
+    axes: Optional[AxesView] = None
+    """Проекция источника на шесть осей — по правилу слабейшего звена.
+
+    Если хотя бы одно утверждение источника недопустимо, источник в целом
+    не может быть подан как подтверждённый.
+    """
 
     model_config = ConfigDict(
         json_schema_extra={

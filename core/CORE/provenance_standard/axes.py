@@ -219,8 +219,52 @@ class StandardClaim(BaseModel):
         return None
 
 
+class AxesView(BaseModel):
+    """Проекция утверждения на шесть осей — **без повтора** его собственных полей.
+
+    Используется там, где исходная запись уже хранит текст, ссылку на
+    источник и идентификатор (например, утверждение карточки знаний):
+    представление несёт только оси и значения legacy-словаря, чтобы
+    не дублировать данные и не заводить третьего словаря происхождения.
+
+    Пустые значения — честные: отсутствие якоря означает «якоря нет», а не
+    «якорь не нужен».
+    """
+
+    origin: Optional[OriginAxis] = None
+    """Не определено — если источник происхождения не установлен однозначно."""
+    nature: Optional[NatureAxis] = None
+    """Не определено — если природа утверждения в записи не различается."""
+    verification: VerificationAxis = VerificationAxis.NOT_APPLICABLE
+    """Состояние проверки. NOT_APPLICABLE — проверка не производилась."""
+    admissibility: AdmissibilityAxis = AdmissibilityAxis.NOT_ADMISSIBLE
+    """Можно ли опираться на утверждение как на подтверждённое знание."""
+    confidence: float = 0.0
+    """Оценка уверенности. Не заменяет доказательство."""
+    evidence_span: Optional[str] = None
+    """Точный опорный фрагмент. None — якоря нет."""
+    evidence_scope: Optional[str] = None
+    """Граница подтверждения. None — границы не установлено."""
+    evidence_basis: Optional[str] = None
+    """Основание вывода. None — основание не указано."""
+    legacy_category: Optional[str] = None
+    """Значение ProvenanceCategory из narrative_engine — как есть."""
+    legacy_level: Optional[str] = None
+    """Значение SourceLevel из narrative_engine — как есть."""
+    notes: str = ""
+    """Пояснение проекции: почему ось осталась неопределённой."""
+
+    def correspondence(self) -> Optional[Correspondence]:
+        """Соответствие значениям legacy-словарей (если origin установлен)."""
+        for item in CORRESPONDENCE:
+            if item.origin is self.origin:
+                return item
+        return None
+
+
 __all__ = [
     "AdmissibilityAxis",
+    "AxesView",
     "CORRESPONDENCE",
     "Correspondence",
     "NatureAxis",

@@ -12,10 +12,26 @@ from typing import Any, Optional
 
 from .axes import (
     AdmissibilityAxis,
+    AxesView,
     NatureAxis,
     OriginAxis,
     StandardClaim,
     VerificationAxis,
+)
+
+#: Имя источника карточки, в котором лежат авторские намерения.
+AUTHOR_INTENT_SOURCE = "author_intent"
+
+#: Legacy-категории, означающие машинный вывод: без явного основания они
+#: не могут считаться подтверждением.
+MACHINE_DERIVED_CATEGORIES = frozenset(
+    {
+        "DERIVED",
+        "SYSTEM_INTERPRETATION",
+        "ARTISTIC_MODEL",
+        "RECONSTRUCTION",
+        "FUTURE_EXTRAPOLATION",
+    }
 )
 
 #: Наши значения происхождения → значения legacy-словаря.
@@ -178,7 +194,132 @@ def from_world_model_record(record: dict) -> StandardClaim:
     )
 
 
+def from_card_claim(claim: Any, source_name: str = "") -> AxesView:
+    """Проекция утверждения Knowledge Card на шесть осей.
+
+    Карточка знаний — **собиратель**, а не проверятель: она собирает
+    утверждения из разных источников и хранит указатель на источник, но не
+    производит дословных якорей и не проверяет утверждения. Поэтому:
+
+    - ``nature`` остаётся ``None`` — карточка не различает сущность,
+      характеристику и связь;
+    - ``evidence_span`` / ``evidence_scope`` / ``evidence_basis`` остаются
+      ``None`` — якоря, границы и основания у утверждения карточки нет, и
+      придумывать их нельзя;
+    - ``verification`` никогда не бывает ``SUPPORTED``: карточка не
+      проверяет.
+
+    Происхождение переносится только там, где решение однозначно:
+
+    - источник ``author_intent`` — авторское намерение, это факт о
+      происхождении, а не перевод словаря;
+    - категория ``HYPOTHESIS`` — однозначное соответствие;
+    - всё остальное остаётся ``None``: legacy-категория ``AUTHOR_CANON``
+      смешивает дословную цитату и авторский канон, а перевод такого
+      значения — решение человека, а не словаря.
+
+    Допустимость выводится **консервативно**: подтверждённым (``ADMISSIBLE``)
+    карточное утверждение быть не может, маши��ный вывод без основания —
+    недопустим, а всё, что прослеживается до источника, — условно.
+    """
+    provenance = getattr(claim, "provenance", None)
+    category = getattr(provenance, "category", None)
+    category_value = getattr(category, "value", category)
+    level = getattr(provenance, "source_level", None)
+    level_value = getattr(level, "value", level)
+    source_ref = str(getattr(claim, "source_ref", "") or "")
+    confidence = float(getattr(provenance, "confidence", 0.0) or 0.0)
+    if not source_name:
+        # Имя источника — по префиксу ссылки: «book:chunk_x» → «book».
+        source_name = source_ref.split(":", 1)[0] if ":" in source_ref else ""
+
+    notes: list[str] = []
+    origin: Optional[OriginAxis] = None
+    if source_name == AUTHOR_INTENT_SOURCE:
+        origin = OriginAxis.AUTHOR_INTENT
+    else:
+        origin = _origin_from_legacy(category_value)
+        if origin is None and category_value:
+            notes.append(
+                "происхождение не переведено: legacy-категория неоднозначна"
+            )
+
+    # Проверка: карточка не проверяет утверждения.
+    if origin in (OriginAxis.HYPOTHESIS, OriginAxis.DEVELOPED):
+        verification = VerificationAxis.UNVERIFIED
+    elif source_ref.startswith("book:"):
+        verification = VerificationAxis.PARTIAL
+    else:
+        verification = VerificationAxis.NOT_APPLICABLE
+
+    # Допустимость: подтверждённым карточное утверждение не бывает.
+    if origin in (OriginAxis.HYPOTHESIS, OriginAxis.DEVELOPED):
+        admissibility = AdmissibilityAxis.NOT_ADMISSIBLE
+    elif category_value in MACHINE_DERIVED_CATEGORIES:
+        admissibility = AdmissibilityAxis.NOT_ADMISSIBLE
+        notes.append("машинный вывод без явного основания — подтверждением не является")
+    elif not source_ref:
+        admissibility = AdmissibilityAxis.NOT_ADMISSIBLE
+        notes.append("нет ссылки на источник")
+    else:
+        admissibility = AdmissibilityAxis.CONDITIONAL
+
+    return AxesView(
+        origin=origin,
+        nature=None,
+        verification=verification,
+        admissibility=admissibility,
+        confidence=confidence,
+        evidence_span=None,
+        evidence_scope=None,
+        evidence_basis=None,
+        legacy_category=category_value,
+        legacy_level=level_value,
+        notes="; ".join(notes),
+    )
+
+
+def aggregate_axes(views: list[AxesView]) -> AxesView:
+    """Свести проекции в одну — по правилу слабейшего звена.
+
+    Если хотя бы одно утверждение недопустимо, источник в целом не может
+    быть подан как подтверждение: иначе неподтверждённый факт получит
+    подтверждение за счёт соседа.
+    """
+    if not views:
+        return AxesView(notes="источник не содержит утверждений")
+    if any(v.admissibility is AdmissibilityAxis.NOT_ADMISSIBLE for v in views):
+        admissibility = AdmissibilityAxis.NOT_ADMISSIBLE
+    elif any(v.admissibility is AdmissibilityAxis.CONDITIONAL for v in views):
+        admissibility = AdmissibilityAxis.CONDITIONAL
+    else:
+        admissibility = AdmissibilityAxis.ADMISSIBLE
+    if any(v.verification is VerificationAxis.UNVERIFIED for v in views):
+        verification = VerificationAxis.UNVERIFIED
+    elif any(v.verification is VerificationAxis.PARTIAL for v in views):
+        verification = VerificationAxis.PARTIAL
+    else:
+        verification = views[0].verification
+    categories = {v.legacy_category for v in views if v.legacy_category}
+    levels = {v.legacy_level for v in views if v.legacy_level}
+    return AxesView(
+        origin=None,
+        nature=None,
+        verification=verification,
+        admissibility=admissibility,
+        confidence=min((v.confidence for v in views), default=0.0),
+        evidence_span=None,
+        evidence_scope=None,
+        evidence_basis=None,
+        legacy_category=next(iter(categories)) if len(categories) == 1 else None,
+        legacy_level=next(iter(levels)) if len(levels) == 1 else None,
+        notes="сведено по правилу слабейшего звена",
+    )
+
+
 __all__ = [
+    "aggregate_axes",
+    "from_card_claim",
     "from_unified_claim",
     "from_world_development_claim",
     "from_world_model_record",

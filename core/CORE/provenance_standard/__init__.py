@@ -9,6 +9,10 @@
 """
 
 from .adapters import (
+    AUTHOR_INTENT_SOURCE,
+    MACHINE_DERIVED_CATEGORIES,
+    aggregate_axes,
+    from_card_claim,
     from_unified_claim,
     from_world_development_claim,
     from_world_model_record,
@@ -17,6 +21,7 @@ from .axes import (
     CORRESPONDENCE,
     SCALE_NOTES,
     AdmissibilityAxis,
+    AxesView,
     Correspondence,
     NatureAxis,
     OriginAxis,
@@ -32,9 +37,12 @@ from .validator import (
 )
 
 __all__ = [
+    "AUTHOR_INTENT_SOURCE",
     "AdmissibilityAxis",
+    "AxesView",
     "CORRESPONDENCE",
     "Correspondence",
+    "MACHINE_DERIVED_CATEGORIES",
     "NatureAxis",
     "OriginAxis",
     "SCALE_NOTES",
@@ -43,6 +51,8 @@ __all__ = [
     "ValidationReport",
     "VerificationAxis",
     "aggregate",
+    "aggregate_axes",
+    "from_card_claim",
     "from_unified_claim",
     "from_world_development_claim",
     "from_world_model_record",

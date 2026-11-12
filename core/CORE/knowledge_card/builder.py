@@ -20,6 +20,8 @@ from narrative_engine.provenance.unified_claim import UnifiedClaim
 
 from knowledge_expansion.provenance_gate import item_is_unverified
 
+from provenance_standard.adapters import aggregate_axes, from_card_claim
+
 from .models import (
     KnowledgeCard,
     CardClaim,
@@ -363,20 +365,20 @@ class KnowledgeCardBuilder:
         if not normalized or normalized in seen:
             return
         seen.add(normalized)
-        claims.append(
-            CardClaim(
-                text=str(text).strip(),
-                provenance=_tag(
-                    category,
-                    confidence,
-                    source_title=source_title,
-                    notes=notes,
-                ),
-                chunk_id=chunk_id,
-                source_ref=source_ref or "",
-                notes=notes or "",
-            )
+        claim = CardClaim(
+            text=str(text).strip(),
+            provenance=_tag(
+                category,
+                confidence,
+                source_title=source_title,
+                notes=notes,
+            ),
+            chunk_id=chunk_id,
+            source_ref=source_ref or "",
+            notes=notes or "",
         )
+        claim.axes = from_card_claim(claim)
+        claims.append(claim)
 
     @staticmethod
     def _approved_rag_aliases(canonical_id: str) -> list[str]:
@@ -906,21 +908,79 @@ class KnowledgeCardBuilder:
                 ][:20]
 
             for fact in facts:
-                claims.append(
-                    CardClaim(
-                        text=fact.statement,
-                        provenance=ProvenanceTag(
-                            source_level=SourceLevel.CANON,
-                            category=ProvenanceCategory.AUTHOR_CANON,
-                            confidence=fact.confidence,
-                            notes=f"Book OS fact {fact.id}",
-                        ),
-                        source_ref=f"book_os:{fact.id}",
-                        chunk_id=fact.chunk_id,
-                    )
+                claim = CardClaim(
+                    text=fact.statement,
+                    provenance=ProvenanceTag(
+                        source_level=SourceLevel.CANON,
+                        category=ProvenanceCategory.AUTHOR_CANON,
+                        confidence=fact.confidence,
+                        notes=f"Book OS fact {fact.id}",
+                    ),
+                    source_ref=f"book_os:{fact.id}",
+                    chunk_id=fact.chunk_id,
                 )
+                claim.axes = from_card_claim(claim)
+                claims.append(claim)
         except Exception:
             log.debug("book_os_claims_failed entity=%s", entity_id, exc_info=True)
+        return claims
+
+    @staticmethod
+    def _author_intent_claims(
+        entity_id: str,
+        resolved_name: str,
+        query: str,
+    ) -> list[CardClaim]:
+        """Авторские намерения, связанные с сущностью.
+
+        Намерение — **не цитата книги**: это указание автора, как понимать
+        элемент. Поэтому его происхождение — ``AUTHOR_INTENT``, а
+        допустимость — условная: опираться можно с оговоркой, но нельзя
+        выдавать за подтверждение.
+
+        Источник — ``core/KNOWLEDGE/AUTHOR_INTENT.json``, единственный
+        источник намерений в проекте.
+        """
+        claims: list[CardClaim] = []
+        try:
+            from world_development.author_intent import list_intents
+        except Exception:
+            log.debug("author_intent_unavailable", exc_info=True)
+            return claims
+
+        needles = {
+            _normal(entity_id),
+            _normal(resolved_name),
+            _normal(query),
+        }
+        needles.discard("")
+
+        for intent in list_intents():
+            if str(intent.get("status") or "active").lower() != "active":
+                continue
+            related = intent.get("related_elements") or []
+            names = {_normal(el.get("name")) for el in related if isinstance(el, dict)}
+            if not (names & needles):
+                continue
+            intent_id = str(intent.get("id") or "").strip()
+            if not intent_id:
+                continue
+            constraints = list(intent.get("author_constraints") or [])
+            text = str(intent.get("text") or "").strip()
+            claim = CardClaim(
+                text=text,
+                provenance=ProvenanceTag(
+                    source_level=SourceLevel.AUTHOR_INTERPRETATION,
+                    category=ProvenanceCategory.AUTHOR_CANON,
+                    confidence=1.0,
+                    notes="; ".join(constraints)[:500],
+                ),
+                source_ref=f"author_intent:{intent_id}",
+                source_title="Авторское намерение",
+                notes="; ".join(constraints)[:500],
+            )
+            claim.axes = from_card_claim(claim)
+            claims.append(claim)
         return claims
 
     @staticmethod
@@ -966,6 +1026,7 @@ class KnowledgeCardBuilder:
             summary=summary,
             confidence=round(confidence, 4),
             claims=claims,
+            axes=aggregate_axes([c.axes for c in claims if c.axes is not None]),
         )
 
     def _unknown_aspects(
@@ -1064,6 +1125,9 @@ class KnowledgeCardBuilder:
         cross_claims = self._cross_reference_claims(knowledge_queries)
         academic_claims = self._academic_claims(knowledge_queries)
         book_os_claims = self._book_os_claims(canonical_id)
+        author_intent_claims = self._author_intent_claims(
+            canonical_id, resolved_name, query
+        )
 
         sources = [
             self._source(
@@ -1072,6 +1136,13 @@ class KnowledgeCardBuilder:
                 book_claims,
                 f"{len(book_claims)} утверждений из текста книги",
                 1.0 if book_claims else 0.0,
+            ),
+            self._source(
+                "author_intent",
+                ProvenanceCategory.AUTHOR_CANON,
+                author_intent_claims,
+                f"{len(author_intent_claims)} авторских намерений",
+                1.0 if author_intent_claims else 0.0,
             ),
             self._source(
                 "book_os",
