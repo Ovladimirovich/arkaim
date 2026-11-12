@@ -100,6 +100,9 @@ export const ENVELOPE_MAP: Record<string, Envelope> = {
   'POST /book/world-explorer/hypothesis/{hypothesis_id}/reject': 'enveloped',
   'GET /book/world-explorer/scenarios': 'enveloped',
   'POST /book/world-explorer/scenario/{scenario_id}/supersede': 'enveloped',
+  // Бэкенд отдаёт {ok, data} — проверено по коду api_routes.py.
+  'GET /book/world-explorer/best-paths': 'enveloped',
+  'GET /book/world-explorer/cache/stats': 'enveloped',
   // history POST / feedback POST / history DELETE возвращают {ok, id} БЕЗ data → direct
   'POST /book/world-explorer/history': 'direct',
   'POST /book/world-explorer/feedback': 'direct',
@@ -165,15 +168,28 @@ export const ENVELOPE_MAP: Record<string, Envelope> = {
   'GET /studio/{session_id}/export': 'direct',
   'GET /book/reader/history/full': 'enveloped',
   // ── World Development (Этап C; author tooling) ──
+  // Внимание: бэкенд отдаёт все маршруты раздела конвертом {ok, data}.
+  // Пропуск любого из них здесь означает «сырой конверт» вместо данных —
+  // панель разметки просто не отрисовалась бы, без ошибки в консоли.
   'GET /book/world-development/elements': 'enveloped',
+  'POST /book/world-development/elements': 'enveloped',
   'GET /book/world-development/elements/{element_id}': 'enveloped',
   'POST /book/world-development/extract': 'enveloped',
   'POST /book/world-development/elements/{element_id}/claims': 'enveloped',
   'POST /book/world-development/elements/{element_id}/links': 'enveloped',
+  'POST /book/world-development/elements/{element_id}/author-constraints': 'enveloped',
   'POST /book/world-development/elements/{element_id}/decisions/{action}': 'enveloped',
   'GET /book/world-development/elements/{element_id}/history': 'enveloped',
   'POST /book/world-development/research': 'enveloped',
   'POST /book/world-development/consistency': 'enveloped',
+  'GET /book/world-development/author-intents': 'enveloped',
+  // Назначение владельца признака (этап 1) — конверт {ok, data}.
+  'POST /book/world-development/elements/{element_id}/claims/{claim_id}/owner': 'enveloped',
+  'DELETE /book/world-development/elements/{element_id}/claims/{claim_id}/owner': 'enveloped',
+  // Пилот авторской разметки (этап 1) — конверт {ok, data}.
+  'GET /book/world-development/pilot/owners': 'enveloped',
+  'POST /book/world-development/pilot/owners/{item_id}': 'enveloped',
+  'DELETE /book/world-development/pilot/owners/{item_id}': 'enveloped',
 };
 
 export function envelopeOf(method: string, path: string): Envelope {
