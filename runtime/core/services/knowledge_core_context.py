@@ -33,19 +33,34 @@ log = logging.getLogger("hermes.knowledge_core_context")
 
 
 def _extract_claims(card_dict: dict[str, Any], source_name: str) -> list[dict[str, Any]]:
-    """Достать claims из одного source Knowledge Card."""
+    """Достать claims из одного source Knowledge Card.
+
+    Оси допустимости переносятся из карточки **как есть**, без апгрейда:
+    ``admissibility`` и ``verification`` говорят, можно ли опираться на тезис
+    как на подтверждение. Карточка — собиратель, а не проверитель, поэтому
+    ``ADMISSIBLE`` здесь появляется только если допуск действительно подтверждён
+    данными; теряя эти поля, контекст сравнивал бы неподтверждённое с
+    подтверждённым.
+    """
     claims: list[dict[str, Any]] = []
     for source in card_dict.get("sources", []):
         if source.get("source_name") != source_name:
             continue
         for claim in source.get("claims", []):
-            claims.append(
-                {
-                    "text": claim.get("text", ""),
-                    "source_ref": claim.get("source_ref", ""),
-                    "provenance": claim.get("provenance", {}),
-                }
-            )
+            entry: dict[str, Any] = {
+                "text": claim.get("text", ""),
+                "source_ref": claim.get("source_ref", ""),
+                "provenance": claim.get("provenance", {}),
+            }
+            axes = claim.get("axes")
+            if isinstance(axes, dict):
+                admissibility = str(axes.get("admissibility") or "").strip()
+                verification = str(axes.get("verification") or "").strip()
+                if admissibility:
+                    entry["admissibility"] = admissibility
+                if verification:
+                    entry["verification"] = verification
+            claims.append(entry)
     return claims
 
 
@@ -433,6 +448,27 @@ _RELEVANT_CLAIM_GROUPS: tuple[str, ...] = (
 DIALOGUE_FACTS_MAX = 8
 DIALOGUE_FACTS_MAX_CHARS = 2600
 
+#: Порядок силы допуска при равной релевантности. Меньше — сильнее опора.
+#: Отсутствие осей трактуется как условный допуск (1), а не как подтверждение.
+_ADMISSIBILITY_RANK: dict[str, int] = {
+    "ADMISSIBLE": 0,
+    "CONDITIONAL": 1,
+    "NOT_ADMISSIBLE": 2,
+}
+
+#: Человекочитаемые метки допуска для блока материалов. ``ADMISSIBLE`` метку
+#: не получает: отсутствие оговорки и есть разрешение опираться.
+_ADMISSIBILITY_LABELS: dict[str, str] = {
+    "CONDITIONAL": "условно — только с оговоркой",
+    "NOT_ADMISSIBLE": "нельзя использовать как подтверждение",
+}
+
+
+def admissibility_label(admissibility: Any) -> str:
+    """Метка допуска для voice_prompt. Неизвестное значение остаётся как есть."""
+    key = str(admissibility or "").strip()
+    return _ADMISSIBILITY_LABELS.get(key, key)
+
 
 def attribution_category(provenance: Any) -> str:
     """Provenance-категория факта как есть (без преобразований)."""
@@ -468,7 +504,7 @@ def project_dialogue_facts(
     if not topic_stems or not contexts:
         return []
 
-    candidates: list[tuple[int, str, str, dict[str, Any]]] = []
+    candidates: list[tuple[int, int, str, str, dict[str, Any], str]] = []
     for context in contexts:
         if not isinstance(context, dict):
             continue
@@ -485,23 +521,32 @@ def project_dialogue_facts(
                     continue
                 provenance = claim.get("provenance")
                 provenance = provenance if isinstance(provenance, dict) else {}
-                candidates.append((overlap, entity_name, text, provenance))
+                admissibility = str(claim.get("admissibility") or "").strip()
+                # Оси отсутствуют (старая карточка, чужой источник) — считаем
+                # условным: неизвестный допуск не равен подтверждённому, но и
+                # не приравнивается к запрещённому.
+                rank = _ADMISSIBILITY_RANK.get(admissibility, 1)
+                candidates.append((overlap, rank, entity_name, text, provenance, admissibility))
 
-    candidates.sort(key=lambda item: (-item[0], item[1], item[2]))
+    # Релевантность первична; при равной релевантности в приоритете то, на что
+    # можно опираться. Ничего не удаляется: неподтверждённое опускается вниз,
+    # оставаясь видимым и маркированным.
+    candidates.sort(key=lambda item: (-item[0], item[1], item[2], item[3]))
 
     facts: list[dict[str, Any]] = []
     total_chars = 0
-    for overlap, entity_name, text, provenance in candidates[:max_facts]:
+    for overlap, _rank, entity_name, text, provenance, admissibility in candidates[:max_facts]:
         if facts and total_chars + len(text) > max_chars:
             break
-        facts.append(
-            {
-                "entity": entity_name,
-                "text": text,
-                "provenance": provenance,
-                "relevance": overlap,
-            }
-        )
+        fact: dict[str, Any] = {
+            "entity": entity_name,
+            "text": text,
+            "provenance": provenance,
+            "relevance": overlap,
+        }
+        if admissibility:
+            fact["admissibility"] = admissibility
+        facts.append(fact)
         total_chars += len(text)
     return facts
 
@@ -517,19 +562,34 @@ def render_dialogue_facts_block(facts: list[dict[str, Any]]) -> str:
         return ""
 
     lines = ["Дополнительные материалы Knowledge Core (релевантные вопросу):"]
+    labelled: set[str] = set()
     for fact in facts:
         category = attribution_category(fact.get("provenance"))
         entity = str(fact.get("entity") or "")
         suffix = f" (сущность: {entity})" if entity else ""
-        lines.append(f"- [{attribution_label(category)}] {fact.get('text', '')}{suffix}")
-    lines.extend(
-        [
-            "ПРАВИЛА ДОПОЛНИТЕЛЬНЫХ МАТЕРИАЛОВ:",
-            "- Используй только материалы, прямо относящиеся к вопросу; не перечисляй всё подряд.",
-            "- Не смешивай происхождение: материал с меткой «гипотеза», «реконструкция», «внешний источник» или «экстраполяция» не выдавай за канон книги — обозначай это в словах («по гипотезе», «по реконструкции», «по внешним данным»).",
-            "- Если материал противоречит разделу «Я знаю из книги» — не подменяй им основной ответ; отрази расхождение честно.",
-        ]
-    )
+        admissibility = str(fact.get("admissibility") or "").strip()
+        label = admissibility_label(admissibility)
+        if label:
+            labelled.add(admissibility)
+        note = f" — {label}" if label else ""
+        lines.append(f"- [{attribution_label(category)}] {fact.get('text', '')}{suffix}{note}")
+    rules = [
+        "ПРАВИЛА ДОПОЛНИТЕЛЬНЫХ МАТЕРИАЛОВ:",
+        "- Используй только материалы, прямо относящиеся к вопросу; не перечисляй всё подряд.",
+        "- Не смешивай происхождение: материал с меткой «гипотеза», «реконструкция», «внешний источник» или «экстраполяция» не выдавай за канон книги — обозначай это в словах («по гипотезе», «по реконструкции», «по внешним данным»).",
+        "- Если материал противоречит разделу «Я знаю из книги» — не подменяй им основной ответ; отрази расхождение честно.",
+    ]
+    # Правила допуска добавляются только когда в материалах есть оговорки:
+    # без них блок не растёт, и прежняя выдача остаётся прежней.
+    if "NOT_ADMISSIBLE" in labelled:
+        rules.append(
+            "- Материал с меткой «нельзя использовать как подтверждение» не подавай как подтверждение, доказательство или аргумент: упоминай только как неподтверждённое, явно это называя."
+        )
+    if "CONDITIONAL" in labelled:
+        rules.append(
+            "- Материал с меткой «условно» используй только с оговоркой; уверенность источника и ссылка на него сами по себе подтверждением не являются."
+        )
+    lines.extend(rules)
     return "\n".join(lines)
 
 
@@ -603,5 +663,6 @@ __all__ = [
     "render_dialogue_facts_block",
     "attribution_category",
     "attribution_label",
+    "admissibility_label",
     "merge_knowledge_core",
 ]
