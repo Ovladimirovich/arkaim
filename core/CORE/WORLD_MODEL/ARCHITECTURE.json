@@ -20,7 +20,29 @@
     "confidence": 0.8,
     "provenance_category": "EXTERNAL_SOURCE",
     "provenance_notes": "Археологический факт",
-    "source_level": "HISTORICAL"
+    "source_level": "HISTORICAL",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-11-12T21:15:25Z",
+        "decision_origin": "stage3_pilot_engineer",
+        "action": "add_conservative_provenance_axes",
+        "rationale": "Источник — внешняя археологическая заметка Milestone B (core/KNOWLEDGE/ARCHAEOLOGY.json, site Arkaim); конкретный источник (библиография) не указан, под-утверждения UNKNOWN. Evidence не подтверждены → verification не поднимается до SUPPORTED; origin не установлен; confidence сохранён (0.8).",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.8
+        }
+      }
+    ]
   },
   {
     "id": "hyperborea_palace",

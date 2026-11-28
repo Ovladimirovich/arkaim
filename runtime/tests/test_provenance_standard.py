@@ -141,18 +141,22 @@ def test_source_without_scope_is_reported(good_claim, paragraphs):
 
 
 def test_scope_must_limit(good_claim, paragraphs):
-    claim = good_claim.model_copy(update={
-        "evidence_scope": "Подтверждает: в абзаце книги употреблено «Одинокая».",
-    })
+    claim = good_claim.model_copy(
+        update={
+            "evidence_scope": "Подтверждает: в абзаце книги употреблено «Одинокая».",
+        }
+    )
     report = validate_claim(claim, resolve=_resolve(paragraphs))
     assert "scope_without_limit" in _codes(report)
 
 
 def test_inference_requires_explicit_basis(good_claim, paragraphs):
-    claim = good_claim.model_copy(update={
-        "origin": OriginAxis.INFERRED,
-        "evidence_basis": None,
-    })
+    claim = good_claim.model_copy(
+        update={
+            "origin": OriginAxis.INFERRED,
+            "evidence_basis": None,
+        }
+    )
     report = validate_claim(claim, resolve=_resolve(paragraphs))
     assert "inferred_without_basis" in _codes(report)
 
@@ -165,23 +169,25 @@ def test_admissible_but_unverified_is_refused(good_claim, paragraphs):
 
 
 def test_confidence_is_not_evidence(good_claim, paragraphs):
-    claim = good_claim.model_copy(update={
-        "verification": VerificationAxis.UNVERIFIED,
-        "admissibility": AdmissibilityAxis.NOT_ADMISSIBLE,
-        "evidence_span": None,
-    })
+    claim = good_claim.model_copy(
+        update={
+            "verification": VerificationAxis.UNVERIFIED,
+            "admissibility": AdmissibilityAxis.NOT_ADMISSIBLE,
+            "evidence_span": None,
+        }
+    )
     report = validate_claim(claim, resolve=_resolve(paragraphs))
     assert "confidence_without_evidence" in _codes(report)
 
 
 def test_intent_does_not_replace_book_text(good_claim, paragraphs):
-    claim = good_claim.model_copy(update={
-        "origin": OriginAxis.AUTHOR_INTENT,
-        "text": paragraphs["p_0009"],
-    })
-    report = validate_claim(
-        claim, resolve=_resolve(paragraphs), book_text=paragraphs["p_0009"]
+    claim = good_claim.model_copy(
+        update={
+            "origin": OriginAxis.AUTHOR_INTENT,
+            "text": paragraphs["p_0009"],
+        }
     )
+    report = validate_claim(claim, resolve=_resolve(paragraphs), book_text=paragraphs["p_0009"])
     assert not report.ok
     assert "intent_replaces_book" in _codes(report)
 
@@ -277,18 +283,13 @@ def test_world_development_claim_maps_directly(paragraphs):
 
 def test_validator_does_not_change_contour():
     """Валидатор только читает."""
+
     def digest() -> dict:
-        return {
-            p.name: hashlib.sha256(p.read_bytes()).hexdigest()
-            for p in sorted(CONTOUR_DIR.glob("*.json"))
-        }
+        return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(CONTOUR_DIR.glob("*.json"))}
 
     before = digest()
     store = WorldDevelopmentStore()
-    paragraphs = {
-        p["id"]: p["text"]
-        for p in json.loads(BOOK_DOC.read_text(encoding="utf-8"))["content"]["paragraphs"]
-    }
+    paragraphs = {p["id"]: p["text"] for p in json.loads(BOOK_DOC.read_text(encoding="utf-8"))["content"]["paragraphs"]}
     for element in store.list_active_elements():
         for claim in element.claims:
             validate_claim(
@@ -301,10 +302,7 @@ def test_validator_does_not_change_contour():
 def test_active_contour_has_no_violations():
     """Активный контур World Development не содержит нарушений."""
     store = WorldDevelopmentStore()
-    paragraphs = {
-        p["id"]: p["text"]
-        for p in json.loads(BOOK_DOC.read_text(encoding="utf-8"))["content"]["paragraphs"]
-    }
+    paragraphs = {p["id"]: p["text"] for p in json.loads(BOOK_DOC.read_text(encoding="utf-8"))["content"]["paragraphs"]}
     reports = []
     for element in store.list_active_elements():
         for claim in element.claims:
@@ -329,11 +327,165 @@ def test_world_model_reports_confidence_without_evidence():
             continue
         if isinstance(data, list) and data and isinstance(data[0], dict):
             records.extend(data)
-    reports = [
-        validate_claim(from_world_model_record(record)) for record in records
-    ]
+    reports = [validate_claim(from_world_model_record(record)) for record in records]
     summary = aggregate(reports)
     assert summary["checked"] == len(records)
     assert summary["errors"] == 0, "валидатор не должен квалифицировать записи как ошибки"
     assert summary["codes"].get("confidence_without_evidence", 0) > 0
     assert summary["codes"].get("origin_not_set", 0) == len(records)
+
+
+# ── Stage 3 pilot: явные поля шести осей в World Model ───────────
+
+
+def test_world_model_without_explicit_axes_uses_conservative_fallback():
+    """Записи без новых полей: прежняя консервативная производная логика."""
+    record = {
+        "id": "x",
+        "description": "что-то",
+        "provenance_category": "DERIVED",
+        "source_level": "SYSTEM_INTERPRETATION",
+        "confidence": 0.5,
+        "source": "MAP_DATA.json",
+    }
+    standard = from_world_model_record(record)
+    assert standard.origin is None
+    assert standard.nature is None
+    assert standard.verification is VerificationAxis.UNVERIFIED
+    assert standard.admissibility is AdmissibilityAxis.NOT_ADMISSIBLE
+    assert standard.evidence_span is None
+    assert standard.evidence_scope is None
+    assert standard.evidence_basis is None
+
+
+def test_world_model_explicit_unverified_keeps_origin_unset():
+    """Пилот: UNVERIFIED без evidence — ошибок нет, предупреждений об якоре нет."""
+    record = {
+        "id": "arkaim_settlement",
+        "description": "Круговое укреплённое поселение бронзового века на Южном Урале",
+        "provenance_category": "EXTERNAL_SOURCE",
+        "source_level": "HISTORICAL",
+        "confidence": 0.8,
+        "source": "WORLD_MODEL",
+        "origin": None,
+        "nature": "ENTITY",
+        "verification_status": "UNVERIFIED",
+        "evidence_span": None,
+        "evidence_scope": None,
+        "evidence_basis": None,
+    }
+    report = validate_claim(from_world_model_record(record))
+    assert report.ok
+    assert report.errors == []
+    assert report.warnings == []
+
+
+def test_world_model_explicit_supported_claim_is_green():
+    """Явный SUPPORTED вместе с якорем и границей: утверждениегодно без ошибок.
+
+    Случай «SUPPORTED без evidence» здесь НЕ проверяется: текущий контур даёт в
+    нём ``ADMISSIBLE`` без ошибки — это известный зазор, зафиксирован отдельным
+    тестом ниже, а не скрыт этим докстрингом.
+    """
+    record = {
+        "id": "arkaim_settlement",
+        "description": "Круговое укреплённое поселение бронзового века на Южном Урале",
+        "provenance_category": "EXTERNAL_SOURCE",
+        "source_level": "HISTORICAL",
+        "confidence": 0.8,
+        "source": "WORLD_MODEL",
+        "origin": OriginAxis.SOURCE.value,
+        "nature": NatureAxis.ENTITY.value,
+        "verification_status": VerificationAxis.SUPPORTED.value,
+        "evidence_span": "Двойное кольцо стен",
+        "evidence_scope": ("Подтверждает: в археологической записи описано двойное кольцо стен. Не подтверждает: что оно спроектировано по единому плану."),
+        "evidence_basis": None,
+    }
+    report = validate_claim(from_world_model_record(record))
+    assert report.ok
+    assert report.errors == []
+    codes = {i.code for i in report.issues}
+    assert "source_without_anchor" not in codes
+    assert "source_without_scope" not in codes
+
+
+LEGACY_COMBOS = (
+    ("AUTHOR_CANON", "CANON", 1.0),
+    ("EXTERNAL_SOURCE", "HISTORICAL", 1.0),
+    ("DERIVED", "SYSTEM_INTERPRETATION", 0.9),
+    ("RECONSTRUCTION", "HISTORICAL", 1.0),
+    ("ARTISTIC_MODEL", "CREATIVE", 1.0),
+    ("UNKNOWN", None, 1.0),
+    (None, None, 1.0),
+)
+
+
+@pytest.mark.parametrize("category,level,confidence", LEGACY_COMBOS)
+def test_world_model_never_self_promotes_without_explicit_axes(category: str | None, level: str | None, confidence: float) -> None:
+    """Без явных полей осей адаптер НИ при какой комбинации legacy-словаря и
+    уверенности не выдаёт ``SUPPORTED`` и не делает утверждение пригодным.
+
+    Это и есть граница «не превращает неподтверждённое в подтверждённое»:
+    ``SUPPORTED``/``ADMISSIBLE`` возможны только как явное значение в записи,
+    проставленное человеком. ``AUTHOR_CANON`` даёт максимум ``PARTIAL`` /
+    ``CONDITIONAL`` — ровно как до пилота.
+    """
+    record: dict = {
+        "id": "probe",
+        "description": "проверка самоповышения",
+        "confidence": confidence,
+        "source": "WORLD_MODEL",
+    }
+    if category:
+        record["provenance_category"] = category
+    if level:
+        record["source_level"] = level
+
+    standard = from_world_model_record(record)
+
+    assert standard.verification is not VerificationAxis.SUPPORTED, f"{category}/{level}"
+    assert standard.admissibility is not AdmissibilityAxis.ADMISSIBLE, f"{category}/{level}"
+    if category == "AUTHOR_CANON":
+        assert standard.verification is VerificationAxis.PARTIAL
+        assert standard.admissibility is AdmissibilityAxis.CONDITIONAL
+    else:
+        assert standard.verification is VerificationAxis.UNVERIFIED
+        assert standard.admissibility is AdmissibilityAxis.NOT_ADMISSIBLE
+
+
+def test_world_model_origin_axis_has_no_canon_value() -> None:
+    """Ось происхождения не содержит CANON: автоприсвоение канона невозможно
+    структурно, а не только по договорённости."""
+    assert not any("CANON" in member.value for member in OriginAxis)
+
+
+def test_world_model_supported_without_evidence_is_known_gap() -> None:
+    """ХАРАКТЕРИЗУЮЩИЙ тест известного зазора (не одобрение поведения).
+
+    Если запись сама объявляет ``verification_status = SUPPORTED``, но якоря и
+    границы не несёт, адаптер выводит ``ADMISSIBLE``, а валидатор молчит:
+    правило 8 ловит только ``UNVERIFIED``/``CONFLICT``. Для пилота это безопасно
+    (``arkaim_settlement`` — ``UNVERIFIED``), но ручная правка поля в
+    ``ARCHITECTURE.json`` способна сделать неподтверждённое утверждение
+    «пригодным» без проверки.
+
+    Тест фиксирует фактическое состояние, чтобы его изменение не осталось
+    незамеченным. Устранение зазора — отдельное решение владельца (усиление
+    валидатора), а не часть Stage 3.4.
+    """
+    record = {
+        "id": "probe",
+        "description": "запись сама объявляет себя проверенной",
+        "provenance_category": "EXTERNAL_SOURCE",
+        "source_level": "HISTORICAL",
+        "confidence": 1.0,
+        "source": "WORLD_MODEL",
+        "nature": NatureAxis.ENTITY.value,
+        "verification_status": VerificationAxis.SUPPORTED.value,
+    }
+    standard = from_world_model_record(record)
+    report = validate_claim(standard)
+
+    assert standard.verification is VerificationAxis.SUPPORTED
+    assert standard.admissibility is AdmissibilityAxis.ADMISSIBLE
+    assert report.errors == [], "зазор закрывать только по решению владельца"

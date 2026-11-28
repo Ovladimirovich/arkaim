@@ -161,6 +161,16 @@ def from_unified_claim(claim: Any) -> StandardClaim:
     )
 
 
+def _origin_axis(value: object) -> Optional[OriginAxis]:
+    """Разобрать значение оси происхождения из записи (None — не определено)."""
+    if value in (None, ""):
+        return None
+    try:
+        return OriginAxis(str(value))
+    except ValueError:
+        return None
+
+
 def from_world_model_record(record: dict) -> StandardClaim:
     """Проекция записи World Model.
 
@@ -169,29 +179,59 @@ def from_world_model_record(record: dict) -> StandardClaim:
     проверки выводится из того, что запись вообще имеет подтверждаемое
     происхождение. Категория legacy сохраняется как есть: её перевод в
     нашу ось происхождения — решение человека, а не словаря.
+
+    Stage 3 (пилот): если запись несёт явные добавляемые поля шести осей
+    (``origin``, ``nature``, ``verification_status``, ``evidence_span``,
+    ``evidence_scope``, ``evidence_basis``), они читаются напрямую. Наличие
+    поля — не подтверждение его достоверности: значение ``None`` означает
+    «не определено», не «отсутствует». Записи без новых полей используют
+    прежнюю консервативную производную логику без автоматического перевода.
     """
     category = record.get("provenance_category")
     level = record.get("source_level")
     description = record.get("description") or ""
 
-    origin = _origin_from_legacy(category)
-    verification = VerificationAxis.UNVERIFIED
-    admissible = AdmissibilityAxis.NOT_ADMISSIBLE
-    if category == "AUTHOR_CANON":
-        verification = VerificationAxis.PARTIAL
+    # Ось 1 (происхождение): явное значение, если запись его несёт, иначе —
+    # консервативная производная из legacy-категории (без автоматического
+    # перевода неоднозначных значений).
+    if "origin" in record:
+        origin = _origin_axis(record.get("origin"))
+    else:
+        origin = _origin_from_legacy(category)
+
+    # Ось 2 (природа): явное значение, если запись его несёт.
+    nature = _nature_from_legacy(record.get("nature"))
+
+    # Ось 4 (проверка): явное значение, если запись его несёт; иначе —
+    # консервативная производная (AUTHOR_CANON → PARTIAL, иначе UNVERIFIED).
+    verification: Optional[VerificationAxis] = None
+    if record.get("verification_status"):
+        verification = _verification_from_legacy(record.get("verification_status"))
+    if verification is None:
+        verification = (
+            VerificationAxis.PARTIAL
+            if category == "AUTHOR_CANON"
+            else VerificationAxis.UNVERIFIED
+        )
+
+    if verification is VerificationAxis.SUPPORTED:
+        admissible = AdmissibilityAxis.ADMISSIBLE
+    elif verification is VerificationAxis.PARTIAL:
         admissible = AdmissibilityAxis.CONDITIONAL
+    else:
+        admissible = AdmissibilityAxis.NOT_ADMISSIBLE
 
     return StandardClaim(
         id=str(record.get("id") or ""),
         text=description,
         origin=origin,
-        nature=None,
+        nature=nature,
         verification=verification,
         admissibility=admissible,
         confidence=float(record.get("confidence") or 0.0),
-        evidence_span=None,
-        evidence_scope=None,
-        evidence_basis=None,
+        evidence_span=record.get("evidence_span") or None,
+        evidence_scope=record.get("evidence_scope") or None,
+        evidence_basis=record.get("evidence_basis") or None,
         source_ref=str(record.get("source") or ""),
         legacy_category=category,
         legacy_level=level,
