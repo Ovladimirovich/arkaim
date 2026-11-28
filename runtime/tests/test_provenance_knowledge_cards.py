@@ -170,6 +170,39 @@ def test_empty_source_is_marked():
     assert "пуст" in view.notes.lower() or "не содержит" in view.notes.lower()
 
 
+def test_aggregate_ceiling_is_conditional_even_when_all_claims_admissible():
+    """Агрегат не становится опорой, даже если все тезисы допущены.
+
+    Это закрытие обхода общей модели доверия: сведённая проекция не несёт
+    собственных подтверждающих данных, а допуск без них не выдаётся.
+    """
+    admitted = [
+        AxesView(admissibility=AdmissibilityAxis.ADMISSIBLE, verification=VerificationAxis.SUPPORTED, evidence_span="якорь", confidence=1.0),
+        AxesView(admissibility=AdmissibilityAxis.ADMISSIBLE, verification=VerificationAxis.SUPPORTED, evidence_basis="основание", confidence=1.0),
+    ]
+    view = aggregate_axes(admitted)
+
+    assert view.admissibility is AdmissibilityAxis.CONDITIONAL, "агрегат выдал недопустимый допуск"
+    assert view.evidence_span is None and view.evidence_basis is None
+    assert "потолок условный" in view.notes, "понижение объяснено, а не спрятано"
+
+
+def test_aggregate_never_yields_admissible_for_any_combination():
+    """Ни одна комбинация допусков не даёт агрегату ``ADMISSIBLE``."""
+    values = list(AdmissibilityAxis)
+    for first in values:
+        for second in values:
+            views = [AxesView(admissibility=first), AxesView(admissibility=second)]
+            assert aggregate_axes(views).admissibility is not AdmissibilityAxis.ADMISSIBLE, f"{first.value}+{second.value}"
+
+
+def test_card_source_aggregation_keeps_ceiling_on_real_data(card):
+    """На реальных карточных данных источник тоже не выдаётся за подтверждение."""
+    for source in card.sources:
+        assert source.axes is not None, source.source_name
+        assert source.axes.admissibility is not AdmissibilityAxis.ADMISSIBLE, source.source_name
+
+
 # ── сборщик ─────────────────────────────────────────────────────────
 
 

@@ -373,15 +373,26 @@ def aggregate_axes(views: list[AxesView]) -> AxesView:
     Если хотя бы одно утверждение недопустимо, источник в целом не может
     быть подан как подтверждение: иначе неподтверждённый факт получит
     подтверждение за счёт соседа.
+
+    **Потолок агрегата — ``CONDITIONAL``.** Сведённая проекция по построению не
+    несёт собственных подтверждающих данных (``evidence_span`` / ``evidence_scope``
+    / ``evidence_basis`` остаются ``None``), а допуск без них не выдаётся — тот же
+    закон, что действует в адаптерах и в валидаторе. Без этого агрегат оставался бы
+    обходом общей модели доверия: «все тезисы допущены, значит и источник
+    подтверждён», хотя подтверждения у самого источника в нём нет.
     """
     if not views:
         return AxesView(notes="источник не содержит утверждений")
     if any(v.admissibility is AdmissibilityAxis.NOT_ADMISSIBLE for v in views):
         admissibility = AdmissibilityAxis.NOT_ADMISSIBLE
-    elif any(v.admissibility is AdmissibilityAxis.CONDITIONAL for v in views):
-        admissibility = AdmissibilityAxis.CONDITIONAL
     else:
-        admissibility = AdmissibilityAxis.ADMISSIBLE
+        # В том числе случай «все утверждения допущены»: потолок — условный.
+        admissibility = AdmissibilityAxis.CONDITIONAL
+    notes = "сведено по правилу слабейшего звена"
+    if admissibility is AdmissibilityAxis.CONDITIONAL and all(
+        v.admissibility is AdmissibilityAxis.ADMISSIBLE for v in views
+    ):
+        notes += "; все утверждения допущены, но сведённая проекция не несёт собственных подтверждающих данных — потолок условный"
     if any(v.verification is VerificationAxis.UNVERIFIED for v in views):
         verification = VerificationAxis.UNVERIFIED
     elif any(v.verification is VerificationAxis.PARTIAL for v in views):
@@ -401,7 +412,7 @@ def aggregate_axes(views: list[AxesView]) -> AxesView:
         evidence_basis=None,
         legacy_category=next(iter(categories)) if len(categories) == 1 else None,
         legacy_level=next(iter(levels)) if len(levels) == 1 else None,
-        notes="сведено по правилу слабейшего звена",
+        notes=notes,
     )
 
 
