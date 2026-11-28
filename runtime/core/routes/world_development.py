@@ -228,10 +228,7 @@ async def list_elements(
     if include_inactive:
         elements = store.list_elements(status=status, limit=limit)
     elif status is not None:
-        elements = [
-            el for el in store.list_elements(status=status, limit=limit)
-            if store.record_status(el.id) in ("proposed", "accepted")
-        ]
+        elements = [el for el in store.list_elements(status=status, limit=limit) if store.record_status(el.id) in ("proposed", "accepted")]
     else:
         elements = store.list_active_elements(limit=limit)
     return {
@@ -309,12 +306,14 @@ async def create_element(
         ),
         author_constraints=req.author_constraints or [],
     )
-    el.add_claim(Claim(
-        text=f"Элемент '{req.name}' типа {req.type} создан автором",
-        provenance=ProvenanceCategory.SOURCE,
-        confidence=1.0,
-        source_ref=f"scene:{req.source_scene_chapter or 'unknown'}:{req.source_scene_paragraph or 'unknown'}",
-    ))
+    el.add_claim(
+        Claim(
+            text=f"Элемент '{req.name}' типа {req.type} создан автором",
+            provenance=ProvenanceCategory.SOURCE,
+            confidence=1.0,
+            source_ref=f"scene:{req.source_scene_chapter or 'unknown'}:{req.source_scene_paragraph or 'unknown'}",
+        )
+    )
     el.record_decision("propose", by="author")
 
     store = _get_store()
@@ -403,32 +402,24 @@ async def add_claim(
             if existing.provenance == ProvenanceCategory.SOURCE:
                 if _semantic_conflict(req.text, existing.text):
                     conflict_detected = True
-                    warnings.append(
-                        f"Утверждение смыслово расходится с исходным материалом: "
-                        f"'{existing.text[:60]}...' (происхождение: SOURCE)"
-                    )
+                    warnings.append(f"Утверждение смыслово расходится с исходным материалом: '{existing.text[:60]}...' (происхождение: SOURCE)")
         # Проверяем конфликт с авторскими намерениями (ссылки разрешаются в тексты)
         from world_development.author_intent import resolve_texts
 
         for constraint in resolve_texts(el.author_constraints):
             if _semantic_conflict(req.text, constraint):
                 conflict_detected = True
-                warnings.append(
-                    f"Утверждение расходится с авторским смысловым указанием: "
-                    f"'{constraint[:60]}...' (происхождение: AUTHOR_INTENT)"
-                )
+                warnings.append(f"Утверждение расходится с авторским смысловым указанием: '{constraint[:60]}...' (происхождение: AUTHOR_INTENT)")
         # Проверяем конфликт с SOURCE-утверждениями из контекста (Knowledge Cards)
         try:
             from world_development.context import research_element as _research
+
             ctx = _research(el)
             for bc in _relevant_book_claims(ctx, el.name):
                 bc_text = bc.get("text", "") if isinstance(bc, dict) else str(bc)
                 if bc_text and _semantic_conflict(req.text, bc_text):
                     conflict_detected = True
-                    warnings.append(
-                        f"Утверждение расходится с книгой: '{bc_text[:60]}...' "
-                        f"(источник: книга)"
-                    )
+                    warnings.append(f"Утверждение расходится с книгой: '{bc_text[:60]}...' (источник: книга)")
         except Exception:
             # Контекст недоступен — не блокируем добавление, но и не добавляем предупреждений
             pass
@@ -454,14 +445,9 @@ async def add_claim(
     else:
         new_status = VerificationStatus.NOT_APPLICABLE
 
-    scope = (
-        "Утверждение добавлено вручную; автоматической проверки "
-        "происхождения по фрагменту источника не выполнялось."
-    )
+    scope = "Утверждение добавлено вручную; автоматической проверки происхождения по фрагменту источника не выполнялось."
     if claim_kind == ClaimKind.ATTRIBUTE:
-        scope += (
-            " Утверждение — характеристика, а не самостоятельный объект мира."
-        )
+        scope += " Утверждение — характеристика, а не самостоятельный объект мира."
     elif claim_kind == ClaimKind.RELATION:
         scope += " Утверждение — связь между объектами."
 
@@ -652,8 +638,8 @@ async def research_element(
                 "Книжные фрагменты, действительно упоминающие элемент."
                 if context_found
                 else "Подтверждающих книжных фрагментов не найдено: элемент "
-                     "не упоминается в найденных фрагментах книги. Отсутствие "
-                     "подтверждения не означает отсутствия упоминания."
+                "не упоминается в найденных фрагментах книги. Отсутствие "
+                "подтверждения не означает отсутствия упоминания."
             ),
             "book_claims": book_claims,
             "genome_claims": ctx.genome_claims,
@@ -790,10 +776,7 @@ async def pilot_owners(
 
     items = PilotStore().load()
     store = _get_store()
-    active = [
-        {"id": el.id, "name": el.name, "type": el.type.value}
-        for el in store.list_active_elements()
-    ]
+    active = [{"id": el.id, "name": el.name, "type": el.type.value} for el in store.list_active_elements()]
     return {
         "ok": True,
         "data": {
@@ -806,9 +789,7 @@ async def pilot_owners(
             ],
             "total": len(items),
             "decided": sum(1 for i in items if i.decision.decided),
-            "with_owner": sum(
-                1 for i in items if i.decision.decided and i.decision.owner_element_id
-            ),
+            "with_owner": sum(1 for i in items if i.decision.decided and i.decision.owner_element_id),
             "owner_options": active,
         },
     }

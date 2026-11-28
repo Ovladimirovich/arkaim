@@ -426,11 +426,7 @@ def resolve_related_entities(
                     "confidence": candidate.confidence,
                     "source_level": candidate.source_level,
                     "source": candidate.source,
-                    "provenance_notes": (
-                        candidate.provenance_notes[:160]
-                        if candidate.provenance_notes
-                        else None
-                    ),
+                    "provenance_notes": (candidate.provenance_notes[:160] if candidate.provenance_notes else None),
                 }
                 for candidate in unique[:MAX_RESULTS]
             ],

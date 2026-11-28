@@ -143,9 +143,7 @@ class TestScreenplayBookLinking:
         retriever = _make_retriever_mock(
             # Книжный фрагмент в карточку попадает только когда он связан
             # с сущностью: текст должен её называть.
-            book_results=[
-                _book_result(text="Аркаим — древнее городище", chunk_id="chunk_001")
-            ],
+            book_results=[_book_result(text="Аркаим — древнее городище", chunk_id="chunk_001")],
             screenplay_results=[_screenplay_result(text="Сценарное описание")],
         )
         builder = KnowledgeCardBuilder()

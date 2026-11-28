@@ -35,8 +35,7 @@ BOOK_DOC = REPO_ROOT / "core" / "KNOWLEDGE" / "BOOK_DOCUMENT.json"
 SNAPSHOT_BEFORE = REPO_ROOT / "core" / "OS_DATA" / "_snapshots" / "wd_2026-11-12" / "records"
 WORK = REPO_ROOT / "core" / "OS_DATA" / "world_development"
 
-FIELDS = ("provenance", "kind", "confidence", "source_ref", "text", "notes",
-          "evidence_span", "evidence_scope", "evidence_basis", "verification_status")
+FIELDS = ("provenance", "kind", "confidence", "source_ref", "text", "notes", "evidence_span", "evidence_scope", "evidence_basis", "verification_status")
 
 
 @pytest.fixture(scope="module")
@@ -67,10 +66,7 @@ def now_elements() -> dict:
 
 
 def _digest(directory: Path) -> dict:
-    return {
-        p.name: hashlib.sha256(p.read_bytes()).hexdigest()
-        for p in sorted(directory.glob("*.json"))
-    }
+    return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(directory.glob("*.json"))}
 
 
 def _run_pipeline(elements: dict, paragraphs: dict) -> list:
@@ -90,12 +86,7 @@ def _run_pipeline(elements: dict, paragraphs: dict) -> list:
 def test_plan_uses_composite_addresses(before_elements: dict):
     """Каждая операция адресована существующей парой (element_id, claim_id)."""
     plans = (
-        repair.SOURCE_RESTORE_ENTITIES
-        + repair.SOURCE_RESTORE_ATTRIBUTES
-        + repair.WRONG_BINDINGS
-        + repair.UNRESOLVED
-        + repair.RENAMES
-        + repair.MERGE_PREPARED
+        repair.SOURCE_RESTORE_ENTITIES + repair.SOURCE_RESTORE_ATTRIBUTES + repair.WRONG_BINDINGS + repair.UNRESOLVED + repair.RENAMES + repair.MERGE_PREPARED
     )
     assert plans, "план операций не должен быть пустым"
     for op in plans:
@@ -110,9 +101,7 @@ def test_every_anchor_exists_in_the_book(before_elements: dict, paragraphs: dict
     """Каждый якорь действительно есть в исходном тексте книги."""
     for op in repair.SOURCE_RESTORE_ENTITIES + repair.SOURCE_RESTORE_ATTRIBUTES:
         text = paragraphs.get(op["paragraph"], "")
-        assert op["anchor"] in text, (
-            f"якорь {op['anchor']!r} не найден в {op['paragraph']}"
-        )
+        assert op["anchor"] in text, f"якорь {op['anchor']!r} не найден в {op['paragraph']}"
 
 
 def test_preconditions_pass_for_current_contour(now_elements: dict, paragraphs: dict):
@@ -125,9 +114,7 @@ def test_wrong_bindings_really_point_to_absent_words(before_elements: dict, para
     for op in repair.WRONG_BINDINGS:
         el = before_elements[op["element_id"]]
         text = paragraphs.get(op["paragraph"], "")
-        assert el.name.lower() not in text.lower(), (
-            f"({op['element_id']}, {op['claim_id']}) слово найдено — это не ошибочная привязка"
-        )
+        assert el.name.lower() not in text.lower(), f"({op['element_id']}, {op['claim_id']}) слово найдено — это не ошибочная привязка"
 
 
 def test_each_wrong_binding_states_a_basis():
@@ -143,10 +130,7 @@ def test_each_wrong_binding_states_a_basis():
 def test_unresolved_case_is_not_restored():
     """«Пределы» не восстанавливается как самостоятельная сущность."""
     assert [op["element_id"] for op in repair.UNRESOLVED] == ["wd_abfe754f1b0a"]
-    restored = {
-        op["element_id"]
-        for op in repair.SOURCE_RESTORE_ENTITIES + repair.SOURCE_RESTORE_ATTRIBUTES
-    }
+    restored = {op["element_id"] for op in repair.SOURCE_RESTORE_ENTITIES + repair.SOURCE_RESTORE_ATTRIBUTES}
     assert "wd_abfe754f1b0a" not in restored
 
 
@@ -183,10 +167,7 @@ def test_rename_matches_book_spelling():
     assert rename["new_name"].split()[-1] == book_word
     assert rename["new_name"].lower() in p_0009["text"].lower()
 
-    anchor = next(
-        o for o in repair.SOURCE_RESTORE_ENTITIES
-        if o["element_id"] == "wd_5d62d4977956"
-    )["anchor"]
+    anchor = next(o for o in repair.SOURCE_RESTORE_ENTITIES if o["element_id"] == "wd_5d62d4977956")["anchor"]
     assert anchor == repair.book_phrase("p_0009", "словно ")
     assert anchor.endswith(book_word)
 
@@ -203,9 +184,7 @@ def test_no_book_spelling_is_declared_by_hand():
     words = set(re.findall(r"[А-Яа-яЁё]{4,}", source))
     for word in words:
         if word.lower().startswith("изв"):
-            assert word.lower() in book_text, (
-                f"в скрипте написано слово {word!r}, которого нет в книге"
-            )
+            assert word.lower() in book_text, f"в скрипте написано слово {word!r}, которого нет в книге"
 
 
 def test_figure_scope_does_not_call_it_a_person():
@@ -276,10 +255,7 @@ def test_contour_is_applied_and_idempotent(now_elements: dict, paragraphs: dict)
     import copy
 
     store = WorldDevelopmentStore()
-    active = {
-        eid: el for eid, el in now_elements.items()
-        if store.record_status(eid) in ("proposed", "accepted")
-    }
+    active = {eid: el for eid, el in now_elements.items() if store.record_status(eid) in ("proposed", "accepted")}
     working = copy.deepcopy(active)
     repair.reset_changes()
     journal = _run_pipeline(working, paragraphs)
@@ -296,9 +272,25 @@ def test_active_contour_has_only_meaningful_elements():
     # Образ называется по обороту из книги — сверяем по началу имени.
     assert any(n.startswith("Каменное") for n in names), sorted(names)
     # Шумовые слова не должны остаться в обороте.
-    for noise in ("Сидящая", "Глубине", "Была", "Давно", "Очень", "Уйдя",
-                  "Изменённом", "Состоянии", "Тело", "Нашло", "Приют", "Этом",
-                  "Земной", "Суеты", "Месте", "Каменное", "Пещеры"):
+    for noise in (
+        "Сидящая",
+        "Глубине",
+        "Была",
+        "Давно",
+        "Очень",
+        "Уйдя",
+        "Изменённом",
+        "Состоянии",
+        "Тело",
+        "Нашло",
+        "Приют",
+        "Этом",
+        "Земной",
+        "Суеты",
+        "Месте",
+        "Каменное",
+        "Пещеры",
+    ):
         assert noise not in names, f"шумовой элемент «{noise}» остался в обороте"
 
     # При этом записи на диске сохранены: ничего не удалено безвозвратно.
@@ -327,21 +319,18 @@ def test_limits_withdrawn_but_kept():
     assert element is not None
     assert len(element.claims) == 3
     assert sum(1 for c in element.claims if c.verification_status.value == "UNVERIFIED") == 2
-    assert any(
-        "выводится из активного контура" in (d.note or "") for d in element.decisions
-    )
+    assert any("выводится из активного контура" in (d.note or "") for d in element.decisions)
     assert "Пределы" not in {el.name for el in store.list_active_elements()}
 
 
 def test_characteristics_have_no_owner():
     """Пять характеристик остаются ATTRIBUTE, владелец не назначен."""
     store = WorldDevelopmentStore()
-    for eid in ("wd_2dd5b1d3d232", "wd_71231962b97e", "wd_ae2048bb33d5",
-                "wd_24942ec64302", "wd_977a7bfffadf"):
+    for eid in ("wd_2dd5b1d3d232", "wd_71231962b97e", "wd_ae2048bb33d5", "wd_24942ec64302", "wd_977a7bfffadf"):
         element = store.get_element(eid)
         assert element.nature().value == "ATTRIBUTE", eid
         for c in element.claims:
-            scope = (c.evidence_scope or "")
+            scope = c.evidence_scope or ""
             assert "владелец признака не установлен" in scope, (eid, c.id)
             assert "принадлежность признака объекту" not in scope.lower(), (eid, c.id)
 
@@ -360,8 +349,7 @@ def test_cave_has_explicit_basis():
     store = WorldDevelopmentStore()
     cave = store.get_element("wd_212fd1df1492")
     meta = next(
-        (c for c in cave.claims
-         if c.provenance == ProvenanceCategory.INFERRED and c.source_ref.startswith("scene:")),
+        (c for c in cave.claims if c.provenance == ProvenanceCategory.INFERRED and c.source_ref.startswith("scene:")),
         None,
     )
     assert meta is not None
@@ -381,10 +369,7 @@ def test_merge_preserved_old_ids_and_history():
     assert old.links, "связь на объединённый элемент не записана"
     assert any(link.get("relation") == "объединено_с" for link in old.links)
     # Якорь образа — полный оборот из книги.
-    source = next(
-        c for c in target.claims
-        if c.provenance == ProvenanceCategory.SOURCE and c.evidence_span
-    )
+    source = next(c for c in target.claims if c.provenance == ProvenanceCategory.SOURCE and c.evidence_span)
     assert source.evidence_span == repair.book_phrase("p_0009", "словно ")
 
 
@@ -395,9 +380,7 @@ def test_all_historical_claim_ids_preserved():
     for eid, el in before.items():
         after = now.get(eid)
         assert after is not None, f"{eid} исчез"
-        assert {c.id for c in el.claims} <= {c.id for c in after.claims}, (
-            f"{eid}: идентификаторы утверждений изменились"
-        )
+        assert {c.id for c in el.claims} <= {c.id for c in after.claims}, f"{eid}: идентификаторы утверждений изменились"
 
 
 def test_dry_run_leaves_every_file_untouched():

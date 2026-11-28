@@ -88,17 +88,13 @@ def test_archaeology_list_field_resolves():
 
 
 def test_cross_references_file_resolves():
-    result = resolve_source_ref(
-        "CROSS_REFERENCES.json:энергетика_мест_силовые_линии:parallel.0"
-    )
+    result = resolve_source_ref("CROSS_REFERENCES.json:энергетика_мест_силовые_линии:parallel.0")
     assert result.status is SourceRefStatus.RESOLVED
     assert result.fragment is not None
 
 
 def test_academic_file_resolves():
-    result = resolve_source_ref(
-        "ACADEMIC_CONFIRMATIONS.json:путь_духовного_преображения:source.0"
-    )
+    result = resolve_source_ref("ACADEMIC_CONFIRMATIONS.json:путь_духовного_преображения:source.0")
     assert result.status is SourceRefStatus.RESOLVED
     assert result.fragment
 

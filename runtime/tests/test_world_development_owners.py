@@ -66,28 +66,32 @@ def store(tmp_path) -> WorldDevelopmentStore:
     )
     from world_development.models import Claim
 
-    element.add_claim(Claim(
-        id="claim_attr",
-        text="Одинокая, словно каменное изваяние.",
-        provenance=ProvenanceCategory.SOURCE,
-        kind=ClaimKind.ATTRIBUTE,
-        source_ref="book:chapter_ch_01:p_0009",
-        evidence_span="Одинокая",
-        evidence_scope="Подтверждает: упоминание признака. Не подтверждает: владельца.",
-        verification_status=VerificationStatus.SUPPORTED,
-        confidence=1.0,
-    ))
-    element.add_claim(Claim(
-        id="claim_entity",
-        text="Фигура в глубине пещеры.",
-        provenance=ProvenanceCategory.SOURCE,
-        kind=ClaimKind.ENTITY,
-        source_ref="book:chapter_ch_01:p_0009",
-        evidence_span="фигура",
-        evidence_scope="Подтверждает: прямое упоминание. Не подтверждает: личность.",
-        verification_status=VerificationStatus.SUPPORTED,
-        confidence=1.0,
-    ))
+    element.add_claim(
+        Claim(
+            id="claim_attr",
+            text="Одинокая, словно каменное изваяние.",
+            provenance=ProvenanceCategory.SOURCE,
+            kind=ClaimKind.ATTRIBUTE,
+            source_ref="book:chapter_ch_01:p_0009",
+            evidence_span="Одинокая",
+            evidence_scope="Подтверждает: упоминание признака. Не подтверждает: владельца.",
+            verification_status=VerificationStatus.SUPPORTED,
+            confidence=1.0,
+        )
+    )
+    element.add_claim(
+        Claim(
+            id="claim_entity",
+            text="Фигура в глубине пещеры.",
+            provenance=ProvenanceCategory.SOURCE,
+            kind=ClaimKind.ENTITY,
+            source_ref="book:chapter_ch_01:p_0009",
+            evidence_span="фигура",
+            evidence_scope="Подтверждает: прямое упоминание. Не подтверждает: личность.",
+            verification_status=VerificationStatus.SUPPORTED,
+            confidence=1.0,
+        )
+    )
 
     target = WorldDevelopmentStore(data_dir=tmp_path)
     target.propose_element(element)
@@ -100,18 +104,14 @@ def store(tmp_path) -> WorldDevelopmentStore:
 def test_owner_assignment_does_not_change_evidence(store):
     """Назначение владельца не трогает ни одного поля доказательства."""
     before = _evidence_of(store.get_element("wd_test_attr").claims[0])
-    store.assign_claim_owner(
-        "wd_test_attr", "claim_attr", owner_element_id="wd_figure", basis="фигура в том же предложении"
-    )
+    store.assign_claim_owner("wd_test_attr", "claim_attr", owner_element_id="wd_figure", basis="фигура в том же предложении")
     after = _evidence_of(store.get_element("wd_test_attr").claims[0])
     assert after == before
 
 
 def test_owner_assignment_sets_owner_fields(store):
     claim = store.get_element("wd_test_attr").claims[0]
-    store.assign_claim_owner(
-        "wd_test_attr", "claim_attr", owner_element_id="wd_figure", basis="основание"
-    )
+    store.assign_claim_owner("wd_test_attr", "claim_attr", owner_element_id="wd_figure", basis="основание")
     claim = store.get_element("wd_test_attr").claims[0]
     assert claim.owner_element_id == "wd_figure"
     assert claim.owner_basis == "основание"
@@ -210,9 +210,7 @@ def test_pilot_saved_decisions_are_complete():
         assert d.decided_at, f"{item.id}: решение без даты"
         assert d.decided_by, f"{item.id}: решение без автора"
         if d.owner_element_id:
-            assert d.owner_element_id in active, (
-                f"{item.id}: владелец {d.owner_element_id} не является действующим элементом"
-            )
+            assert d.owner_element_id in active, f"{item.id}: владелец {d.owner_element_id} не является действующим элементом"
         else:
             assert d.basis, f"{item.id}: «без владельца» должно быть с основанием"
 
@@ -231,15 +229,19 @@ def test_pilot_decision_does_not_change_evidence():
 
 def test_pilot_decision_is_saved_and_cancellable(tmp_path):
     pilot = PilotStore(path=tmp_path / "owners.json")
-    pilot.save([OwnerItem(
-        id="pilot_x",
-        characteristic="Признак",
-        anchor="признак",
-        paragraph_ref="book:chapter_ch_01:p_0001",
-        paragraph_id="p_0001",
-        evidence_scope="Не подтверждает: владельца.",
-        suggestions=["фигура"],
-    )])
+    pilot.save(
+        [
+            OwnerItem(
+                id="pilot_x",
+                characteristic="Признак",
+                anchor="признак",
+                paragraph_ref="book:chapter_ch_01:p_0001",
+                paragraph_id="p_0001",
+                evidence_scope="Не подтверждает: владельца.",
+                suggestions=["фигура"],
+            )
+        ]
+    )
     item = pilot.decide("pilot_x", owner_element_id="wd_figure", basis="основание")
     assert item.decision.decided
     assert item.decision.owner_element_id == "wd_figure"

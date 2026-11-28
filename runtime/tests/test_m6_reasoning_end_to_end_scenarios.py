@@ -35,6 +35,7 @@ from knowledge.correction_repository import CorrectionRepository
 
 # ── Сценарий 1: Два независимых источника подтверждают утверждение ─────────
 
+
 def test_scenario1_two_independent_sources_agree():
     """Вход: 2 distinct claim + их evidence. Ожидаем RESOLVED, уверенность отражает независимость."""
     reasoner = DeterministicReasoner()
@@ -67,6 +68,7 @@ def test_scenario1_two_independent_sources_agree():
 
 
 # ── Сценарий 2: Два материала от одного первоисточника (зависимость) ───────
+
 
 def test_scenario2_dependent_sources_not_counted_as_independent():
     """Вход: 2 distinct claim, но оба cite один и тот же источник (evidence_id совпадает).
@@ -103,6 +105,7 @@ def test_scenario2_dependent_sources_not_counted_as_independent():
 
 # ── Сценарий 3: Источники противоречат друг другу ──────────────────────────
 
+
 def test_scenario3_contradictory_sources_both_preserved():
     """Вход: 2 distinct claim, противоречащих друг другу.
     Проверка: метод НЕ скрывает противоречие — он фиксирует оба input-claim в lineage.
@@ -133,9 +136,9 @@ def test_scenario3_contradictory_sources_both_preserved():
 
 # ── Сценарий 4: Один источник → ложное подтверждение невозможно ────────────
 
+
 def test_scenario4_single_source_no_false_confirmation():
-    """Проверка: < 2 distinct input — ValueError. Фиксируем защиту от ложного подтверждения.
-    """
+    """Проверка: < 2 distinct input — ValueError. Фиксируем защиту от ложного подтверждения."""
     reasoner = DeterministicReasoner()
 
     with pytest.raises(ValueError, match="at least two inputs"):
@@ -165,12 +168,15 @@ def test_scenario4_single_source_no_false_confirmation():
 
 # ── Сценарий 5: Ограниченные/неполные сведения → корректная уверенность ─────
 
+
 def test_scenario5_incomplete_evidence_low_confidence():
     """Вход: 2 distinct claim, но evidence частично отсутствует (evidence_id не найден).
     Ожидаем ValueError — метод защищает от вывода на неполных данных.
     """
+
     class EvidenceLookupMissing:
         """Фикстура: только один из двух evidence существует."""
+
         def __init__(self, existing: set[str]):
             self.existing = existing
 
@@ -178,9 +184,7 @@ def test_scenario5_incomplete_evidence_low_confidence():
             return {"evidence_id": evidence_id} if evidence_id in self.existing else None
 
     # ev_ok существует, ev_missing — нет
-    reasoner = DeterministicReasoner(
-        evidence_repository=EvidenceLookupMissing({"ev_ok"})
-    )
+    reasoner = DeterministicReasoner(evidence_repository=EvidenceLookupMissing({"ev_ok"}))
 
     with pytest.raises(ValueError, match="evidence is unavailable"):
         reasoner.aggregate(
@@ -196,9 +200,7 @@ def test_scenario5_incomplete_evidence_low_confidence():
         )
 
     # Все evidence на месте → OK
-    reasoner_full = DeterministicReasoner(
-        evidence_repository=EvidenceLookupMissing({"ev_ok", "ev_missing"})
-    )
+    reasoner_full = DeterministicReasoner(evidence_repository=EvidenceLookupMissing({"ev_ok", "ev_missing"}))
     result = reasoner_full.aggregate(
         output_claim_id="claim_incomplete",
         output_text="Вывод на неполных данных",
@@ -216,6 +218,7 @@ def test_scenario5_incomplete_evidence_low_confidence():
 
 
 # ── Сценарий 6: Канон книги vs исторические материалы ───────────────────────
+
 
 def test_scenario6_canon_vs_historical_separation():
     """Вход: 2 distinct claim из канона и из истории.
@@ -259,6 +262,7 @@ def test_scenario6_canon_vs_historical_separation():
 
 # ── Сценарий 7: Исправленное утверждение + сохранение истории ───────────────
 
+
 def test_scenario7_correction_history_preserved(tmp_path):
     """Проверка: confirmed correction хранит lineage (superseded, replacement, decision_by, decided_at),
     и reasoning, связанные с superseded, помечаются stale.
@@ -266,16 +270,18 @@ def test_scenario7_correction_history_preserved(tmp_path):
     repo = CorrectionRepository(tmp_path)
 
     # PENDING-предложение
-    pending = repo.add(CorrectionRecord(
-        id="corr_s7",
-        finding_id="f_s7",
-        subject_id="region_arkaim",
-        superseded_claim_ids=["claim_old_a", "claim_old_b"],
-        evidence_ids=["ev_1"],
-        affected_reasoning_ids=["reasoning_r1", "reasoning_r2"],
-        reason="Новые данные меняют интерпретацию",
-        created_at="2026-11-01T00:00:00Z",
-    ))
+    pending = repo.add(
+        CorrectionRecord(
+            id="corr_s7",
+            finding_id="f_s7",
+            subject_id="region_arkaim",
+            superseded_claim_ids=["claim_old_a", "claim_old_b"],
+            evidence_ids=["ev_1"],
+            affected_reasoning_ids=["reasoning_r1", "reasoning_r2"],
+            reason="Новые данные меняют интерпретацию",
+            created_at="2026-11-01T00:00:00Z",
+        )
+    )
     assert pending.status is CorrectionStatus.PENDING
 
     # Подтверждаем с replacement
@@ -305,16 +311,19 @@ def test_scenario7_correction_history_preserved(tmp_path):
 
 # ── Вспомогательный: повторное решение запрещено ────────────────────────────
 
+
 def test_repeat_decision_rejected(tmp_path):
     """Проверка: CONFIRMED-коррекция не может быть подтверждена повторно (идемпотентность)."""
     repo = CorrectionRepository(tmp_path)
-    repo.add(CorrectionRecord(
-        id="corr_rep",
-        finding_id="f_rep",
-        subject_id="s",
-        reason="r",
-        created_at="2026-11-01T00:00:00Z",
-    ))
+    repo.add(
+        CorrectionRecord(
+            id="corr_rep",
+            finding_id="f_rep",
+            subject_id="s",
+            reason="r",
+            created_at="2026-11-01T00:00:00Z",
+        )
+    )
     repo.confirm("corr_rep", replacement_claim_id="new", decision_by="owner", decided_at="2026-11-02T00:00:00Z")
     with pytest.raises(ValueError, match="not pending"):
         repo.confirm("corr_rep", replacement_claim_id="other", decision_by="owner2", decided_at="2026-11-03T00:00:00Z")

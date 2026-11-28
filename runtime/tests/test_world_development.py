@@ -64,9 +64,23 @@ INTENT_ID = "ai_peshera_uedinenie_001"
 
 #: Слова, которые не должны становиться самостоятельными элементами.
 NOISE_WORDS = {
-    "давно", "очень", "уйдя", "пределы", "состоянии", "тело",
-    "нашло", "приют", "этом", "уединенном", "земной", "суеты", "месте",
-    "сидящая", "глубине", "была", "пределов",
+    "давно",
+    "очень",
+    "уйдя",
+    "пределы",
+    "состоянии",
+    "тело",
+    "нашло",
+    "приют",
+    "этом",
+    "уединенном",
+    "земной",
+    "суеты",
+    "месте",
+    "сидящая",
+    "глубине",
+    "была",
+    "пределов",
 }
 
 
@@ -84,12 +98,7 @@ def scene(book_paragraphs: dict) -> str:
 
 
 def _source_claims(result) -> list:
-    return [
-        c
-        for element in result.all_elements()
-        for c in element.claims
-        if c.provenance == ProvenanceCategory.SOURCE
-    ]
+    return [c for element in result.all_elements() for c in element.claims if c.provenance == ProvenanceCategory.SOURCE]
 
 
 def _source_refs_of(element) -> set:

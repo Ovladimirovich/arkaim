@@ -84,10 +84,7 @@ def test_mentioned_fragment_is_kept_but_not_admissible(cave):
     """Упомянутый фрагмент сохраняется, но опираться на него нельзя."""
     book = _claims(cave, "book")
     mentioned = [
-        claim
-        for claim in book
-        if claim.axes.verification is VerificationAxis.UNVERIFIED
-        and claim.axes.admissibility is AdmissibilityAxis.NOT_ADMISSIBLE
+        claim for claim in book if claim.axes.verification is VerificationAxis.UNVERIFIED and claim.axes.admissibility is AdmissibilityAxis.NOT_ADMISSIBLE
     ]
     assert mentioned, "упомянутый фрагмент должен сохраниться с честной пометкой"
     for claim in mentioned:
@@ -101,11 +98,7 @@ def test_mentioned_fragment_is_kept_but_not_admissible(cave):
 def test_anchored_paragraph_is_in_book_source(cave):
     """Абзац, привязанный решением проекта, попадает в источник ``book``."""
     book = _claims(cave, "book")
-    anchored = [
-        claim
-        for claim in book
-        if claim.axes.verification is VerificationAxis.PARTIAL
-    ]
+    anchored = [claim for claim in book if claim.axes.verification is VerificationAxis.PARTIAL]
     assert anchored, "привязанных абзацев не оказалось в источнике книги"
     refs = [c.source_ref for c in anchored]
     assert any("p_0009" in ref for ref in refs), refs
@@ -115,10 +108,7 @@ def test_anchored_paragraph_is_in_book_source(cave):
 
 def test_anchored_fragment_is_the_right_paragraph(cave):
     """Привязанный фрагмент — именно тот абзац, на который указывает проект."""
-    anchored = [
-        c for c in _claims(cave, "book")
-        if c.axes.verification is VerificationAxis.PARTIAL
-    ]
+    anchored = [c for c in _claims(cave, "book") if c.axes.verification is VerificationAxis.PARTIAL]
     joined = " ".join(c.text for c in anchored)
     assert "Одинокая, словно каменное изваяние" in joined or "пещеры" in joined.lower()
 
@@ -164,10 +154,7 @@ def test_catalog_linked_fragments_stay_in_book_source(arkaim):
     """
     book = _claims(arkaim, "book")
     catalog_linked = [
-        claim
-        for claim in book
-        if claim.axes.verification is VerificationAxis.UNVERIFIED
-        and claim.axes.admissibility is AdmissibilityAxis.CONDITIONAL
+        claim for claim in book if claim.axes.verification is VerificationAxis.UNVERIFIED and claim.axes.admissibility is AdmissibilityAxis.CONDITIONAL
     ]
     assert catalog_linked, "фрагменты, отнесённые каталогом к сущности, должны попасть в book"
     for claim in catalog_linked:
@@ -223,21 +210,8 @@ def test_event_title_must_describe_the_same_subject():
     """
     from provenance_standard.subject_match import SubjectMatch, match_subject
 
-    assert (
-        match_subject("Пробуждение", ["Духовное пробуждение"])
-        is SubjectMatch.CONTAINED
-    )
+    assert match_subject("Пробуждение", ["Духовное пробуждение"]) is SubjectMatch.CONTAINED
     # «Космический импульс и пробуждение носителя» — другое событие:
     # общее слово «пробуждение» есть, но предмет другой.
-    assert (
-        match_subject(
-            "Космический импульс и пробуждение носителя", ["Духовное пробуждение"]
-        )
-        is SubjectMatch.NONE
-    )
-    assert (
-        match_subject(
-            "Космический импульс и пробуждение носителя", ["Космический импульс"]
-        )
-        is SubjectMatch.CONTAINED
-    )
+    assert match_subject("Космический импульс и пробуждение носителя", ["Духовное пробуждение"]) is SubjectMatch.NONE
+    assert match_subject("Космический импульс и пробуждение носителя", ["Космический импульс"]) is SubjectMatch.CONTAINED

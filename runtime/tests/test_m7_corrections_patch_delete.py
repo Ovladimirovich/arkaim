@@ -14,7 +14,7 @@ from fastapi import FastAPI, Body
 from fastapi.testclient import TestClient
 
 from knowledge.correction_repository import CorrectionRepository
-from schemas.correction import CorrectionRecord, CorrectionStatus
+from schemas.correction import CorrectionRecord
 
 
 @pytest.fixture
@@ -40,9 +40,11 @@ def app_with_repo(tmp_path):
             )
         except KeyError as exc:
             from fastapi import HTTPException
+
             raise HTTPException(404, str(exc)) from exc
         except ValueError as exc:
             from fastapi import HTTPException
+
             raise HTTPException(409, str(exc)) from exc
 
     @app.delete("/knowledge/corrections/{correction_id}")
@@ -52,9 +54,11 @@ def app_with_repo(tmp_path):
             return {"id": correction_id, "deleted": True}
         except KeyError as exc:
             from fastapi import HTTPException
+
             raise HTTPException(404, str(exc)) from exc
         except ValueError as exc:
             from fastapi import HTTPException
+
             raise HTTPException(409, str(exc)) from exc
 
     return app, test_repo
