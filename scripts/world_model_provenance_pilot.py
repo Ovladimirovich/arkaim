@@ -12,18 +12,26 @@
   * ``confidence`` не менять в пилоте (сохранить как есть);
   * ``nature`` / ``admissibility`` проставлять только с обоснования.
 
-Запись выполняется **additive**: существующие поля не удаляются и не переименовываются,
-новые поля проставляются только для целевой записи.
+Запись выполняется **additive**: существующие поля не удаляются и не
+переименовываются, новые поля проставляются только для целевой записи.
+``provenance_history`` **дополняется**, а не перезаписывается: предыдущие решения
+остаются видны. Повторное применение тех же значений не создаёт второй записи
+истории и не переписывает файл.
+
+Допустимость для истории берётся из самого адаптера
+(``from_world_model_record``), а не из отдельной копии правила: иначе скрипт и
+контур проверки могли бы разойтись.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CORE = REPO_ROOT / "core" / "CORE"
@@ -31,9 +39,7 @@ if str(CORE) not in sys.path:
     sys.path.insert(0, str(CORE))
 
 from provenance_standard import (  # noqa: E402
-    AdmissibilityAxis,
     NatureAxis,
-    StandardClaim,
     VerificationAxis,
     from_world_model_record,
     validate_claim,
@@ -42,22 +48,23 @@ from provenance_standard import (  # noqa: E402
 WORLD_MODEL_DIR = REPO_ROOT / "core" / "CORE" / "WORLD_MODEL"
 DEFAULT_PILOT_ID = "arkaim_settlement"
 
+#: Поля осей, которые пилот добавляет в запись. ``confidence`` здесь не входит:
+#: пилот его не меняет, и включение привело бы к перезаписи авторской оценки.
+AXIS_FIELDS = (
+    "origin",
+    "nature",
+    "verification_status",
+    "evidence_span",
+    "evidence_scope",
+    "evidence_basis",
+)
+
+#: Действие, записываемое в историю решений.
+HISTORY_ACTION = "add_conservative_provenance_axes"
+
 
 def _now_iso() -> str:
     return datetime.now(tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-
-def _history_entry(axes: dict, rationale: str) -> list[dict]:
-    return [
-        {
-            "version": 1,
-            "at": _now_iso(),
-            "decision_origin": "stage3_pilot_engineer",
-            "action": "add_conservative_provenance_axes",
-            "rationale": rationale,
-            "axes": axes,
-        }
-    ]
 
 
 #: Пилотный план значений для pilot-объекта (владелец не дав OWNER-GO на запись,
@@ -89,10 +96,14 @@ def world_model_files() -> list[Path]:
     return sorted(WORLD_MODEL_DIR.glob("*.json"))
 
 
+def _load(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 def load_all_records() -> list[tuple[Path, dict]]:
     rows: list[tuple[Path, dict]] = []
     for path in world_model_files():
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = _load(path)
         items = data if isinstance(data, list) else [data]
         for item in items:
             if isinstance(item, dict):
@@ -102,7 +113,7 @@ def load_all_records() -> list[tuple[Path, dict]]:
 
 def find_record(entity_id: str) -> tuple[Path, dict]:
     for path in world_model_files():
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = _load(path)
         items = data if isinstance(data, list) else [data]
         for item in items:
             if isinstance(item, dict) and str(item.get("id") or "") == entity_id:
@@ -111,24 +122,107 @@ def find_record(entity_id: str) -> tuple[Path, dict]:
 
 
 def proposed_record(record: dict, entity_id: str) -> dict:
-    """Сводка: текущее + предлагаемое (для dry-run)."""
+    """Сводка: текущее + предлагаемое (для dry-run).
+
+    Добавляются только поля осей из ``AXIS_FIELDS``: ``confidence`` и прочие
+    существующие поля остаются как есть, служебный ``rationale`` в запись не
+    попадает.
+    """
     axes = PILOT_AXES.get(entity_id)
     proposed = dict(record)
     if axes is None:
         return proposed
-    for key, value in axes.items():
-        if key == "confidence":
-            # confidence не перезаписываем: пилот сохраняет его как есть.
-            continue
-        proposed[key] = value
+    for key in AXIS_FIELDS:
+        proposed[key] = axes.get(key)
     return proposed
 
 
-def run_validation(record: dict, entity_id: str) -> tuple[StandardClaim, object]:
+def axes_snapshot(proposed: dict) -> dict:
+    """Снимок осей для истории — через единый контракт адаптера.
+
+    Отдельной копии правила допустимости здесь намеренно нет: ``admissibility``
+    берётся из ``from_world_model_record``, чтобы журнал не расходился с тем, что
+    покажет валидатор.
+    """
+    standard = from_world_model_record(proposed)
+    return {
+        "origin": proposed.get("origin"),
+        "nature": proposed.get("nature"),
+        "verification": proposed.get("verification_status"),
+        "admissibility": standard.admissibility.value,
+        "confidence": proposed.get("confidence"),
+    }
+
+
+def append_history(item: dict, snapshot: dict, rationale: str) -> tuple[list, bool]:
+    """Добавить запись истории, сохранив предыдущие.
+
+    Возвращает ``(история, изменилась_ли)``. Повторное применение тех же значений
+    историю не размножает — иначе второй запуск ``--apply`` стирал бы след
+    первого решения владельца.
+    """
+    history = item.get("provenance_history")
+    if not isinstance(history, list):
+        history = []
+    last = history[-1] if history else None
+    if isinstance(last, dict) and last.get("action") == HISTORY_ACTION and last.get("axes") == snapshot:
+        return history, False
+    entry = {
+        "version": len(history) + 1,
+        "at": _now_iso(),
+        "decision_origin": "stage3_pilot_engineer",
+        "action": HISTORY_ACTION,
+        "rationale": rationale,
+        "axes": snapshot,
+    }
+    return [*history, entry], True
+
+
+def write_json(path: Path, data: Any) -> None:
+    """Атомарная запись: временный файл + ``os.replace``, с переводом строки.
+
+    Прямой ``write_text`` оставлял окно, в котором читатель мог увидеть
+    недописанный JSON; отсутствие завершающего перевода давало шумный diff
+    (соседние файлы World Model его содержат).
+    """
+    text = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+    tmp_path = path.with_name(path.name + ".tmp")
+    tmp_path.write_text(text, encoding="utf-8", newline="\n")
+    os.replace(tmp_path, path)
+
+
+def run_validation(record: dict, entity_id: str) -> tuple:
     proposed = proposed_record(record, entity_id)
     standard = from_world_model_record(proposed)
     report = validate_claim(standard)
     return standard, report
+
+
+def apply_pilot(path: Path, entity_id: str, proposed: dict) -> tuple[bool, int]:
+    """Применить пилотные значения к целевой записи.
+
+    Возвращает ``(были_ли_изменения, количество_записей_истории)``. Другие записи
+    файла не затрагиваются, существующие поля не удаляются.
+    """
+    data = _load(path)
+    items = data if isinstance(data, list) else [data]
+    axes = PILOT_AXES.get(entity_id, {})
+    changed = False
+    history: list = []
+    for item in items:
+        if not isinstance(item, dict) or str(item.get("id") or "") != entity_id:
+            continue
+        for key in AXIS_FIELDS:
+            if item.get(key) != proposed.get(key):
+                changed = True
+            item[key] = proposed.get(key)
+        snapshot = axes_snapshot(proposed)
+        history, history_changed = append_history(item, snapshot, axes.get("rationale", ""))
+        item["provenance_history"] = history
+        changed = changed or history_changed
+    if changed:
+        write_json(path, data)
+    return changed, len(history)
 
 
 def main(argv: Optional[list] = None) -> int:
@@ -141,7 +235,11 @@ def main(argv: Optional[list] = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    path, record = find_record(args.entity_id)
+    try:
+        path, record = find_record(args.entity_id)
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"[pilot] не удалось прочитать World Model: {exc}", file=sys.stderr)
+        return 3
     if not record:
         print(f"[pilot] запись {args.entity_id} не найдена", file=sys.stderr)
         return 2
@@ -186,54 +284,15 @@ def main(argv: Optional[list] = None) -> int:
         print(f"  - [{issue.severity}] {issue.code}: {issue.message}")
 
     if args.apply:
-        data = json.loads(path.read_text(encoding="utf-8"))
-        items = data if isinstance(data, list) else [data]
-        changed = False
-        for item in items:
-            if isinstance(item, dict) and str(item.get("id") or "") == args.entity_id:
-                # Additive update: проставляем только целевые поля осей.
-                for key in (
-                    "origin",
-                    "nature",
-                    "verification_status",
-                    "evidence_span",
-                    "evidence_scope",
-                    "evidence_basis",
-                ):
-                    item[key] = proposed.get(key)
-                    changed = True
-                axes = PILOT_AXES.get(args.entity_id)
-                if axes is not None:
-                    entry = {
-                        "version": 1,
-                        "at": _now_iso(),
-                        "decision_origin": "stage3_pilot_engineer",
-                        "action": "add_conservative_provenance_axes",
-                        "rationale": axes.get("rationale"),
-                        "axes": {
-                            "origin": proposed.get("origin"),
-                            "nature": proposed.get("nature"),
-                            "verification": proposed.get("verification_status"),
-                            "admissibility": (
-                                AdmissibilityAxis.ADMISSIBLE.value
-                                if proposed.get("verification_status")
-                                == VerificationAxis.SUPPORTED.value
-                                else AdmissibilityAxis.CONDITIONAL.value
-                                if proposed.get("verification_status")
-                                == VerificationAxis.PARTIAL.value
-                                else AdmissibilityAxis.NOT_ADMISSIBLE.value
-                            ),
-                            "confidence": proposed.get("confidence"),
-                        },
-                    }
-                    item["provenance_history"] = [entry]
-                    changed = True
+        try:
+            changed, entries = apply_pilot(path, args.entity_id, proposed)
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"[pilot] запись не выполнена: {exc}", file=sys.stderr)
+            return 3
         if not changed:
-            print("[pilot] изменений не потребовалось")
+            print("[pilot] изменений не потребовалось — значения и история уже актуальны")
             return 0
-        text = json.dumps(data, ensure_ascii=False, indent=2)
-        path.write_text(text, encoding="utf-8")
-        print(f"[pilot] запись применена: {path}")
+        print(f"[pilot] запись применена: {path} (записей истории: {entries})")
     else:
         print("[pilot] dry-run: изменения не вносились")
 
