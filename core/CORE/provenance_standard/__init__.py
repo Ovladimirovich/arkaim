@@ -28,6 +28,8 @@ from .axes import (
     OriginAxis,
     StandardClaim,
     VerificationAxis,
+    has_supporting_evidence,
+    missing_supporting_evidence,
 )
 from .source_ref import (
     FILE_COLLECTIONS,

@@ -38,6 +38,7 @@ from provenance_standard import (  # noqa: E402
     from_unified_claim,
     from_world_development_claim,
     from_world_model_record,
+    has_supporting_evidence,
     validate_claim,
 )
 from world_development.store import WorldDevelopmentStore  # noqa: E402
@@ -125,8 +126,14 @@ def test_unresolvable_source_is_not_a_wrong_anchor(good_claim):
 
 
 def test_source_without_anchor_is_only_a_warning(good_claim, paragraphs):
-    """Нет якоря — нельзя выдавать за подтверждённое, но и удалять нельзя."""
-    claim = good_claim.model_copy(update={"evidence_span": None})
+    """Нет якоря — нельзя выдавать за подтверждённое, но и удалять нельзя.
+
+    Пока запись не претендует на допуск (``CONDITIONAL``), отсутствие якоря —
+    замечание, а не приговор: валидатор только читает. Претензия же на
+    ``ADMISSIBLE`` без подтверждающих данных — уже ошибка; она проверяется в
+    ``test_admissible_without_evidence_is_error_even_when_forged``.
+    """
+    claim = good_claim.model_copy(update={"evidence_span": None, "admissibility": AdmissibilityAxis.CONDITIONAL})
     report = validate_claim(claim, resolve=_resolve(paragraphs))
     assert report.ok, "отсутствие якоря не должно делать запись негодной"
     assert "source_without_anchor" in _codes(report)
@@ -409,6 +416,20 @@ def test_world_model_explicit_supported_claim_is_green():
     assert "source_without_scope" not in codes
 
 
+def _wm_record(**overrides) -> dict:
+    """Базовая запись World Model (форма до пилота) с переопределёнными полями."""
+    record: dict = {
+        "id": "probe",
+        "description": "проверка границы допуска",
+        "provenance_category": "EXTERNAL_SOURCE",
+        "source_level": "HISTORICAL",
+        "confidence": 0.8,
+        "source": "WORLD_MODEL",
+    }
+    record.update(overrides)
+    return record
+
+
 LEGACY_COMBOS = (
     ("AUTHOR_CANON", "CANON", 1.0),
     ("EXTERNAL_SOURCE", "HISTORICAL", 1.0),
@@ -459,33 +480,214 @@ def test_world_model_origin_axis_has_no_canon_value() -> None:
     assert not any("CANON" in member.value for member in OriginAxis)
 
 
-def test_world_model_supported_without_evidence_is_known_gap() -> None:
-    """ХАРАКТЕРИЗУЮЩИЙ тест известного зазора (не одобрение поведения).
+def test_supported_without_evidence_is_not_admissible() -> None:
+    """Декларативный SUPPORTED без обязательных данных допуск не даёт.
 
-    Если запись сама объявляет ``verification_status = SUPPORTED``, но якоря и
-    границы не несёт, адаптер выводит ``ADMISSIBLE``, а валидатор молчит:
-    правило 8 ловит только ``UNVERIFIED``/``CONFLICT``. Для пилота это безопасно
-    (``arkaim_settlement`` — ``UNVERIFIED``), но ручная правка поля в
-    ``ARCHITECTURE.json`` способна сделать неподтверждённое утверждение
-    «пригодным» без проверки.
+    Это закрытый дефект доверительной границы: раньше запись, сама объявившая
+    себя ``SUPPORTED`` и не несшая якоря, получала ``ADMISSIBLE``, и валидатор
+    об этом молчал.
+    """
+    record = _wm_record(verification_status=VerificationAxis.SUPPORTED.value, confidence=1.0)
+    standard = from_world_model_record(record)
 
-    Тест фиксирует фактическое состояние, чтобы его изменение не осталось
-    незамеченным. Устранение зазора — отдельное решение владельца (усиление
-    валидатора), а не часть Stage 3.4.
+    assert standard.verification is VerificationAxis.SUPPORTED, "состояние сохранено как объявлено"
+    assert standard.admissibility is not AdmissibilityAxis.ADMISSIBLE, "допуск по одной декларации выдан не был"
+    assert standard.admissibility is AdmissibilityAxis.CONDITIONAL
+
+
+def test_scope_does_not_substitute_anchor_for_direct_claim() -> None:
+    """Для прямого утверждения граница и основание якорь не заменяют."""
+    record = _wm_record(
+        origin=OriginAxis.SOURCE.value,
+        verification_status=VerificationAxis.SUPPORTED.value,
+        evidence_span=None,
+        evidence_scope="Подтверждает: описание в археологической записи. Не подтверждает: происхождение плана.",
+        evidence_basis="запись каталога раскопок",
+    )
+    standard = from_world_model_record(record)
+
+    assert standard.admissibility is AdmissibilityAxis.CONDITIONAL, "наличие scope/basis не подменяет span"
+    codes = {i.code for i in validate_claim(standard).issues}
+    assert "supported_without_evidence" in codes
+
+
+def test_anchor_does_not_substitute_basis_for_inference() -> None:
+    """Для вывода основание не заменяется якорем (обход через соседнее поле)."""
+    record = _wm_record(
+        origin=OriginAxis.INFERRED.value,
+        verification_status=VerificationAxis.SUPPORTED.value,
+        evidence_span="Двойное кольцо стен",
+        evidence_scope=None,
+        evidence_basis=None,
+    )
+    standard = from_world_model_record(record)
+
+    assert standard.admissibility is AdmissibilityAxis.CONDITIONAL, "span не заменяет обязательный basis"
+    codes = {i.code for i in validate_claim(standard).issues}
+    assert "supported_without_evidence" in codes
+
+
+def test_conflict_status_is_never_admissible() -> None:
+    """CONFLICT не обходится ни допуском, ни подтверждённым статусом."""
+    record = _wm_record(verification_status=VerificationAxis.CONFLICT.value, evidence_span="Двойное кольцо стен")
+    standard = from_world_model_record(record)
+    assert standard.verification is VerificationAxis.CONFLICT
+    assert standard.admissibility is AdmissibilityAxis.NOT_ADMISSIBLE
+
+    # Прямое конструирование (в обход адаптера) тоже ловится.
+    forged = standard.model_copy(update={"admissibility": AdmissibilityAxis.ADMISSIBLE})
+    report = validate_claim(forged)
+    codes = {i.code for i in report.errors}
+    assert "admissible_but_unverified" in codes
+    assert not report.ok
+
+
+def test_confidence_and_axes_never_substitute_evidence() -> None:
+    """confidence=1.0 и заполненные оси происхождения/природы — не доказательство."""
+    record = _wm_record(
+        origin=OriginAxis.SOURCE.value,
+        nature=NatureAxis.ENTITY.value,
+        verification_status=VerificationAxis.SUPPORTED.value,
+        confidence=1.0,
+        evidence_span=None,
+        evidence_basis=None,
+        evidence_scope=None,
+    )
+    standard = from_world_model_record(record)
+
+    assert standard.confidence == 1.0, "уверенность сохранена как объявлена"
+    assert standard.origin is OriginAxis.SOURCE
+    assert standard.nature is NatureAxis.ENTITY
+    assert standard.admissibility is AdmissibilityAxis.CONDITIONAL, "оси и уверенность допуск не дают"
+
+
+def test_fallback_path_is_not_a_bypass() -> None:
+    """Fallback без новых полей не становится обходом защитного правила.
+
+    Запись без ``verification_status`` получает консервативную производную
+    (``AUTHOR_CANON`` → ``PARTIAL``), и даже при наличии якоря допуск остаётся
+    условным: ``ADMISSIBLE`` требует явно объявленного ``SUPPORTED``.
     """
     record = {
         "id": "probe",
-        "description": "запись сама объявляет себя проверенной",
-        "provenance_category": "EXTERNAL_SOURCE",
-        "source_level": "HISTORICAL",
+        "description": "legacy-запись с текстовым якорем, но без новых осей",
+        "provenance_category": "AUTHOR_CANON",
+        "source_level": "CANON",
         "confidence": 1.0,
         "source": "WORLD_MODEL",
-        "nature": NatureAxis.ENTITY.value,
-        "verification_status": VerificationAxis.SUPPORTED.value,
+        "evidence_span": "Двойное кольцо стен",
     }
+    standard = from_world_model_record(record)
+
+    assert standard.verification is VerificationAxis.PARTIAL
+    assert standard.admissibility is AdmissibilityAxis.CONDITIONAL
+    assert standard.admissibility is not AdmissibilityAxis.ADMISSIBLE
+
+
+def test_admissible_without_evidence_is_error_even_when_forged() -> None:
+    """Валидатор обнаруживает некорректный допуск с тяжестью error.
+
+    Проверка не зависит от того, откуда взялся допуск: из адаптера или из
+    прямого конструирования модели.
+    """
+    forged = StandardClaim(
+        id="forged",
+        text="утверждение без подтверждающих данных",
+        origin=OriginAxis.SOURCE,
+        nature=NatureAxis.ENTITY,
+        verification=VerificationAxis.SUPPORTED,
+        admissibility=AdmissibilityAxis.ADMISSIBLE,
+        confidence=1.0,
+        source_ref="WORLD_MODEL",
+        subject="forged",
+    )
+    report = validate_claim(forged)
+    codes = {i.code for i in report.errors}
+
+    assert "admissible_without_evidence" in codes, "необоснованный допуск — ошибка, а не замечание"
+    assert "supported_without_evidence" in {i.code for i in report.warnings}
+    assert not report.ok
+
+    # Тот же текст с обязательным якорем — уже без этих замечаний.
+    fixed = forged.model_copy(update={"evidence_span": "Двойное кольцо стен"})
+    report_fixed = validate_claim(fixed)
+    assert "admissible_without_evidence" not in {i.code for i in report_fixed.errors}
+
+
+def test_world_development_path_holds_same_rule() -> None:
+    """Тот же закон действует для эталонного контура World Development."""
+
+    class FakeClaim:
+        id = "c1"
+        text = "утверждение"
+        source_ref = "wd:element:c1"
+        kind = type("S", (), {"value": "ENTITY"})()
+        confidence = 1.0
+        provenance = type("S", (), {"value": "SOURCE"})()
+        verification_status = type("S", (), {"value": "SUPPORTED"})()
+        evidence_span = None
+        evidence_scope = None
+        evidence_basis = None
+
+    standard = from_world_development_claim(FakeClaim(), "wd_x")
+    assert standard.origin is OriginAxis.SOURCE
+    assert standard.verification is VerificationAxis.SUPPORTED
+    assert standard.admissibility is AdmissibilityAxis.CONDITIONAL, "допуск без якоря не выдан и здесь"
+
+    class AnchoredClaim(FakeClaim):
+        evidence_span = "Одинокая"
+
+    assert from_world_development_claim(AnchoredClaim(), "wd_x").admissibility is AdmissibilityAxis.ADMISSIBLE
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {},
+        {"origin": OriginAxis.SOURCE.value},
+        {"origin": OriginAxis.INFERRED.value},
+        {"verification_status": VerificationAxis.SUPPORTED.value},
+        {"verification_status": VerificationAxis.SUPPORTED.value, "evidence_span": "Двойное кольцо стен"},
+        {"verification_status": VerificationAxis.SUPPORTED.value, "origin": OriginAxis.INFERRED.value, "evidence_basis": "каталог раскопок"},
+        {"verification_status": VerificationAxis.SUPPORTED.value, "origin": OriginAxis.SOURCE.value, "evidence_span": "Двойное кольцо стен"},
+        {"verification_status": VerificationAxis.PARTIAL.value, "evidence_span": "Двойное кольцо стен"},
+        {"verification_status": VerificationAxis.UNVERIFIED.value, "confidence": 1.0},
+    ],
+)
+def test_adapter_and_validator_are_consistent(kwargs: dict) -> None:
+    """Адаптер и валидатор согласованы: ADMISSIBLE выдаётся ровно тогда, когда
+    валидатор не считает допуск необоснованным."""
+    standard = from_world_model_record(_wm_record(**kwargs))
+    report = validate_claim(standard)
+
+    is_admissible = standard.admissibility is AdmissibilityAxis.ADMISSIBLE
+    flagged = "admissible_without_evidence" in {i.code for i in report.errors}
+
+    # Адаптер не должен производить допуск, который валидатор считает
+    # необоснованным: иначе два контракта расходятся.
+    assert not flagged, f"{kwargs}: адаптер выдал допуск, который валидатор бракует"
+    if is_admissible:
+        assert has_supporting_evidence(
+            origin=standard.origin,
+            evidence_span=standard.evidence_span,
+            evidence_basis=standard.evidence_basis,
+        ), f"{kwargs}: ADMISSIBLE без подтверждающих данных"
+
+
+def test_supported_with_required_anchor_is_admissible_and_clean() -> None:
+    """Позитивный контроль: при наличии обязательных данных допуск выдаётся и
+    защитное правило его не бракует."""
+    record = _wm_record(
+        origin=OriginAxis.SOURCE.value,
+        nature=NatureAxis.ENTITY.value,
+        verification_status=VerificationAxis.SUPPORTED.value,
+        evidence_span="Двойное кольцо стен",
+        evidence_scope="Подтверждает: описание двойного кольца. Не подтверждает: единый план застройки.",
+    )
     standard = from_world_model_record(record)
     report = validate_claim(standard)
 
     assert standard.verification is VerificationAxis.SUPPORTED
-    assert standard.admissibility is AdmissibilityAxis.ADMISSIBLE
-    assert report.errors == [], "зазор закрывать только по решению владельца"
+    assert standard.admissibility is AdmissibilityAxis.ADMISSIBLE, "достаточные данные дают допуск"
+    assert "admissible_without_evidence" not in {i.code for i in report.errors}
+    assert "supported_without_evidence" not in {i.code for i in report.warnings}

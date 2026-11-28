@@ -17,6 +17,7 @@ from .axes import (
     OriginAxis,
     StandardClaim,
     VerificationAxis,
+    has_supporting_evidence,
 )
 
 #: Имя источника карточки, в котором лежат авторские намерения.
@@ -81,6 +82,34 @@ def _verification_from_legacy(value: Optional[str]) -> VerificationAxis:
         return VerificationAxis.NOT_APPLICABLE
 
 
+def _admissibility(
+    verification: VerificationAxis,
+    *,
+    origin: Optional[OriginAxis],
+    evidence_span: Optional[str],
+    evidence_basis: Optional[str],
+) -> AdmissibilityAxis:
+    """Допустимость по состоянию проверки **и** наличию подтверждающих данных.
+
+    ``SUPPORTED`` сам по себе допуск не даёт: если обязательного якоря (для
+    прямого утверждения) или основания (для вывода) нет, утверждение остаётся
+    условно допустимым — его можно использовать с оговоркой, но нельзя выдавать
+    за подтверждение. Так декларация статуса не становится основанием доверия.
+
+    Правило живёт в ``axes.has_supporting_evidence`` и используется также
+    валидатором: адаптер и проверка не могут расходиться.
+    """
+    if verification is VerificationAxis.SUPPORTED:
+        return (
+            AdmissibilityAxis.ADMISSIBLE
+            if has_supporting_evidence(origin=origin, evidence_span=evidence_span, evidence_basis=evidence_basis)
+            else AdmissibilityAxis.CONDITIONAL
+        )
+    if verification is VerificationAxis.PARTIAL:
+        return AdmissibilityAxis.CONDITIONAL
+    return AdmissibilityAxis.NOT_ADMISSIBLE
+
+
 def from_world_development_claim(claim: Any, element_id: str = "") -> StandardClaim:
     """Проекция утверждения World Development.
 
@@ -97,12 +126,11 @@ def from_world_development_claim(claim: Any, element_id: str = "") -> StandardCl
     verification = _verification_from_legacy(
         getattr(getattr(claim, "verification_status", None), "value", None)
     )
-    admissible = (
-        AdmissibilityAxis.ADMISSIBLE
-        if verification is VerificationAxis.SUPPORTED
-        else AdmissibilityAxis.CONDITIONAL
-        if verification is VerificationAxis.PARTIAL
-        else AdmissibilityAxis.NOT_ADMISSIBLE
+    admissible = _admissibility(
+        verification,
+        origin=origin,
+        evidence_span=getattr(claim, "evidence_span", None),
+        evidence_basis=getattr(claim, "evidence_basis", None),
     )
     legacy = _ORIGIN_TO_LEGACY.get(origin, (None, None))
 
@@ -186,6 +214,11 @@ def from_world_model_record(record: dict) -> StandardClaim:
     поля — не подтверждение его достоверности: значение ``None`` означает
     «не определено», не «отсутствует». Записи без новых полей используют
     прежнюю консервативную производную логику без автоматического перевода.
+
+    Ось допустимости при этом не следует декларации: ``SUPPORTED`` без
+    обязательных подтверждающих данных (якоря для прямого утверждения,
+    основания для вывода) даёт ``CONDITIONAL``, а не ``ADMISSIBLE`` — см.
+    ``_admissibility``.
     """
     category = record.get("provenance_category")
     level = record.get("source_level")
@@ -214,12 +247,14 @@ def from_world_model_record(record: dict) -> StandardClaim:
             else VerificationAxis.UNVERIFIED
         )
 
-    if verification is VerificationAxis.SUPPORTED:
-        admissible = AdmissibilityAxis.ADMISSIBLE
-    elif verification is VerificationAxis.PARTIAL:
-        admissible = AdmissibilityAxis.CONDITIONAL
-    else:
-        admissible = AdmissibilityAxis.NOT_ADMISSIBLE
+    # Ось 6 (допустимость): выводится из состояния проверки И наличия
+    # подтверждающих данных — декларативный SUPPORTED сам по себе допуск не даёт.
+    admissible = _admissibility(
+        verification,
+        origin=origin,
+        evidence_span=record.get("evidence_span"),
+        evidence_basis=record.get("evidence_basis"),
+    )
 
     return StandardClaim(
         id=str(record.get("id") or ""),

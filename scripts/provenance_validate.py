@@ -152,6 +152,25 @@ def control_examples(paragraphs: dict) -> list:
             }),
         ),
         (
+            "подтверждено без подтверждающих данных",
+            good.model_copy(update={
+                "id": "supported_without_evidence",
+                "evidence_span": None,
+                "evidence_scope": None,
+                "admissibility": AdmissibilityAxis.CONDITIONAL,
+                "subject": "контроль/supported_without_evidence",
+            }),
+        ),
+        (
+            "допуск выдан без подтверждающих данных",
+            good.model_copy(update={
+                "id": "admissible_without_evidence",
+                "evidence_span": None,
+                "evidence_scope": None,
+                "subject": "контроль/admissible_without_evidence",
+            }),
+        ),
+        (
             "уверенность без доказательства",
             good.model_copy(update={
                 "id": "confidence_without_evidence",

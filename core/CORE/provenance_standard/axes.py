@@ -262,6 +262,52 @@ class AxesView(BaseModel):
         return None
 
 
+def missing_supporting_evidence(
+    *,
+    origin: Optional[OriginAxis] = None,
+    evidence_span: Optional[str] = None,
+    evidence_basis: Optional[str] = None,
+) -> Optional[str]:
+    """Какое подтверждающие данные обязательны и при этом отсутствуют.
+
+    ``None`` — достаточные подтверждающие данные присутствуют.
+
+    Обязательное поле зависит от происхождения: прямое утверждение
+    (``SOURCE``) опирается на якорь ``evidence_span``; вывод (``INFERRED``) —
+    на явное основание ``evidence_basis``. Когда происхождение не
+    установлено, достаточно любого из них.
+
+    Это **единственный** источник правила «что считается подтверждением»:
+    им пользуются и адаптеры, и валидатор, чтобы не расходиться. Ничто другое
+    доказательством истинности не является: ``origin`` и ``nature`` отвечают
+    на вопросы «откуда» и «что именно утверждается», ``confidence`` — на
+    «насколько уверенно», ``source_ref`` — на «где искать». Уверенность или
+    заполненные классификационные оси не подменяют подтверждение.
+    """
+    span = str(evidence_span or "").strip()
+    basis = str(evidence_basis or "").strip()
+    if origin is OriginAxis.SOURCE:
+        return None if span else "evidence_span"
+    if origin is OriginAxis.INFERRED:
+        return None if basis else "evidence_basis"
+    return None if (span or basis) else "evidence_span или evidence_basis"
+
+
+def has_supporting_evidence(
+    *,
+    origin: Optional[OriginAxis] = None,
+    evidence_span: Optional[str] = None,
+    evidence_basis: Optional[str] = None,
+) -> bool:
+    """Есть ли подтверждающие данные, достаточные для допуска (см. ``missing_supporting_evidence``)."""
+    return (
+        missing_supporting_evidence(
+            origin=origin, evidence_span=evidence_span, evidence_basis=evidence_basis
+        )
+        is None
+    )
+
+
 __all__ = [
     "AdmissibilityAxis",
     "AxesView",
@@ -272,4 +318,6 @@ __all__ = [
     "SCALE_NOTES",
     "StandardClaim",
     "VerificationAxis",
+    "has_supporting_evidence",
+    "missing_supporting_evidence",
 ]

@@ -6,6 +6,8 @@
 - граница ограничивает утверждение, а не расширяет его;
 - у вывода есть явное основание;
 - уверенность не выдаётся за доказательство;
+- допуск ``ADMISSIBLE`` и заявленное ``SUPPORTED`` требуют подтверждающих
+  данных, а не декларации статуса;
 - авторское намерение не подменяет текст книги;
 - подтверждённым не может быть то, что не подтверждено.
 
@@ -25,6 +27,7 @@ from .axes import (
     OriginAxis,
     StandardClaim,
     VerificationAxis,
+    missing_supporting_evidence,
 )
 
 SEVERITY_ERROR = "error"
@@ -199,6 +202,36 @@ def validate_claim(
             SEVERITY_ERROR,
             "утверждение помечено как пригодное для подтверждения, хотя "
             f"состояние проверки — {claim.verification.value}",
+        )
+
+    # 8b. Допуск требует подтверждающих данных, а не декларации статуса.
+    #     Правило ловит и обход через другие поля: отсутствие обязательного
+    #     якоря (или основания) не заменяется ни наличием происхождения, ни
+    #     природы, ни уверенности, ни ссылки на источник.
+    missing_evidence = missing_supporting_evidence(
+        origin=claim.origin,
+        evidence_span=claim.evidence_span,
+        evidence_basis=claim.evidence_basis,
+    )
+    if claim.admissibility is AdmissibilityAxis.ADMISSIBLE and missing_evidence:
+        report.add(
+            "admissible_without_evidence",
+            SEVERITY_ERROR,
+            f"допуск ``ADMISSIBLE`` выдан без подтверждающих данных: требуется "
+            f"{missing_evidence}; декларация статуса сама по себе подтверждением не является",
+        )
+
+    # 8c. SUPPORTED без подтверждающих данных — необоснованное присвоение.
+    #     Отдельное замечание: даже если допуск уже понижён адаптером,
+    #     заявленное «подтверждено» без якоря/основания остаётся ошибкой
+    #     разметки и должно быть видно.
+    if claim.verification is VerificationAxis.SUPPORTED and missing_evidence:
+        report.add(
+            "supported_without_evidence",
+            SEVERITY_WARNING,
+            f"состояние проверки объявлено ``SUPPORTED``, но нет подтверждающих "
+            f"данных: требуется {missing_evidence}; уверенность и заполненные оси "
+            "статус не подтверждают",
         )
 
     # 9. Уверенность не заменяет доказательство.
