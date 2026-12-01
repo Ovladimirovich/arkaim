@@ -21,8 +21,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from collections import Counter
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
 
@@ -75,6 +77,15 @@ _ADMISSIBILITY_ORDER = {
     "CONDITIONAL": 1,
     "NOT_ADMISSIBLE": 2,
 }
+
+#: Действия, записываемые в provenance_history.
+HISTORY_ACTION_AUTO = "stage35_add_conservative_axes"
+HISTORY_ORIGIN_AUTO_SAFE = "stage35_auto_safe"
+HISTORY_ORIGIN_SYSTEM = "stage35_system_interpretation"
+
+
+def _now_iso() -> str:
+    return datetime.now(tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def classify(record: dict) -> str:
@@ -193,6 +204,133 @@ def dry_run_record(record: dict, file_name: str) -> dict[str, Any]:
     }
 
 
+def write_json(path: Path, data: Any) -> None:
+    """Атомарная запись: временный файл + ``os.replace``, с переводом строки.
+
+    Прямой ``write_text`` оставлял окно, в котором читатель мог увидеть
+    недописанный JSON; отсутствие завершающего перевода давало шумный diff
+    (соседние файлы World Model его содержат). Паттерн — из пилота Stage 3.
+    """
+    text = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+    tmp_path = path.with_name(path.name + ".tmp")
+    tmp_path.write_text(text, encoding="utf-8", newline="\n")
+    os.replace(tmp_path, path)
+
+
+def axes_snapshot(proposed: dict, strategy: str) -> dict:
+    """Снимок осей для истории — через единый контракт адаптера.
+
+    ``admissibility`` берётся из ``from_world_model_record`` (без отдельной
+    копии правила), чтобы журнал не расходился с тем, что покажет валидатор.
+    """
+    standard = from_world_model_record(proposed)
+    return {
+        "origin": proposed.get("origin"),
+        "nature": proposed.get("nature"),
+        "verification": proposed.get("verification_status"),
+        "admissibility": standard.admissibility.value,
+        "confidence": proposed.get("confidence"),
+    }
+
+
+def history_rationale(strategy: str, record: dict) -> str:
+    """Обоснование для записи истории — человекочитаемое."""
+    if strategy == "SYSTEM_INTERPRETATION":
+        return (
+            "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, "
+            "conservative-оси без изменения доверия (допуск не понижается)"
+        )
+    return (
+        "AUTO_SAFE: происхождение не подтверждено; conservative-оси "
+        "(origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия"
+    )
+
+
+def append_history(item: dict, snapshot: dict, rationale: str) -> tuple[list, bool]:
+    """Добавить запись истории, сохранив предыдущие (паттерн пилота).
+
+    Возвращает ``(история, изменилась_ли)``. Повторное применение тех же
+    значений историю не размножает — иначе второй запуск ``--apply`` стирал
+    бы след первого решения.
+    """
+    history = item.get("provenance_history")
+    if not isinstance(history, list):
+        history = []
+    last = history[-1] if history else None
+    if (
+        isinstance(last, dict)
+        and last.get("action") == HISTORY_ACTION_AUTO
+        and last.get("axes") == snapshot
+        and last.get("decision_origin")
+        in (HISTORY_ORIGIN_AUTO_SAFE, HISTORY_ORIGIN_SYSTEM)
+    ):
+        return history, False
+    entry = {
+        "version": len(history) + 1,
+        "at": _now_iso(),
+        "decision_origin": HISTORY_ORIGIN_SYSTEM
+        if snapshot.get("origin") == "DEVELOPED"
+        else HISTORY_ORIGIN_AUTO_SAFE,
+        "action": HISTORY_ACTION_AUTO,
+        "rationale": rationale,
+        "axes": snapshot,
+    }
+    return [*history, entry], True
+
+
+def apply_file(
+    path: Path, records_in_file: list[dict], applied_ids: set[str]
+) -> dict[str, Any]:
+    """Применить conservative-оси к записям одного файла (additive, атомарно).
+
+    Записи, чей id не в ``applied_ids`` (OWNER_DECISION / EVIDENCE_NEEDED /
+    уже применённые), не изменяются. Существующие поля не удаляются.
+    Возвращает статистику файла.
+    """
+    data = json.loads(path.read_text(encoding="utf-8"))
+    is_list = isinstance(data, list)
+    items = data if is_list else [data]
+
+    changed = False
+    applied_count = 0
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        record_id = str(item.get("id") or "")
+        if record_id not in applied_ids:
+            continue
+
+        # Повторная проверка: запись до сих пор применима и допуск не понижается
+        strategy = classify(item)
+        if strategy not in ("AUTO_SAFE", "SYSTEM_INTERPRETATION"):
+            continue
+        proposed = dict(item)
+        for key, value in proposed_axes(item, strategy).items():
+            proposed[key] = value
+        before_std = from_world_model_record(item)
+        after_std = from_world_model_record(proposed)
+        if _ADMISSIBILITY_ORDER.get(
+            after_std.admissibility.value, 2
+        ) > _ADMISSIBILITY_ORDER.get(before_std.admissibility.value, 2):
+            continue
+
+        for key in AXIS_FIELDS:
+            if item.get(key) != proposed.get(key):
+                changed = True
+            item[key] = proposed.get(key)
+        snapshot = axes_snapshot(proposed, strategy)
+        history, history_changed = append_history(
+            item, snapshot, history_rationale(strategy, item)
+        )
+        item["provenance_history"] = history
+        changed = changed or history_changed
+        applied_count += 1
+
+    if changed:
+        write_json(path, data)
+    return {"changed": changed, "applied": applied_count}
+
+
 def load_records() -> list[tuple[Path, dict]]:
     rows: list[tuple[Path, dict]] = []
     for path in sorted(WORLD_MODEL_DIR.glob("*.json")):
@@ -217,6 +355,14 @@ def main(argv: Optional[list[str]] = None) -> int:
         ],
         help="показать только записи одной стратегии",
     )
+    parser.add_argument(
+        "--apply",
+        action="store_true",
+        help=(
+            "записать conservative-оси в World Model (additive, атомарно, с "
+            "provenance_history). По умолчанию dry-run (только чтение)."
+        ),
+    )
     args = parser.parse_args(argv)
 
     records = load_records()
@@ -231,6 +377,71 @@ def main(argv: Optional[list[str]] = None) -> int:
         print("Нет записей для показанной стратегии.")
         return 0
 
+    # ── Режим записи ────────────────────────────────────────────────
+    if args.apply:
+        # Идентификаторы, которым разрешено применение (не понижают допуск,
+        # не OWNER_DECISION / EVIDENCE_NEEDED).
+        applied_ids: set[str] = {
+            r["id"]
+            for r in results
+            if r["strategy"] in ("AUTO_SAFE", "SYSTEM_INTERPRETATION")
+            and not r.get("admissibility_downgraded")
+        }
+        # Идентификаторы, которые НЕ применяются (для отчёта).
+        skipped_ids = {
+            f"{r['strategy']}:{r['id']}"
+            for r in results
+            if r["strategy"] not in ("AUTO_SAFE", "SYSTEM_INTERPRETATION")
+            or r.get("admissibility_downgraded")
+        }
+
+        # Перечитать файлы и применить пофайлово (атомарно).
+        by_file: dict[Path, list[dict]] = {}
+        for path, record in records:
+            if str(record.get("id") or "") in applied_ids:
+                by_file.setdefault(path, []).append(record)
+
+        file_stats: dict[str, dict] = {}
+        total_applied = 0
+        for path in sorted(by_file):
+            data = json.loads(path.read_text(encoding="utf-8"))
+            items = data if isinstance(data, list) else [data]
+            stat = apply_file(path, items, applied_ids)
+            file_stats[path.name] = stat
+            total_applied += stat["applied"]
+
+        if args.json:
+            output = {
+                "mode": "apply",
+                "total_records": len(results),
+                "applied": total_applied,
+                "skipped": sorted(skipped_ids),
+                "files": file_stats,
+                "strategies": dict(Counter(r["strategy"] for r in results)),
+            }
+            print(json.dumps(output, ensure_ascii=False, indent=2))
+            return 0
+
+        print("=" * 78)
+        print("STAGE 3.5 - APPLY (запись выполнена)")
+        print("=" * 78)
+        print(f"Применено записей: {total_applied} из {len(results)}")
+        print(
+            f"Пропущено (OWNER_DECISION / EVIDENCE_NEEDED / downgraded): {len(skipped_ids)}"
+        )
+        for sid in sorted(skipped_ids):
+            print(f"  - {sid}")
+        print()
+        print("Изменённые файлы:")
+        for fname, stat in file_stats.items():
+            print(f"  {fname}: changed={stat['changed']}, applied={stat['applied']}")
+        print()
+        print(
+            "Допуск не понижен ни в одной записи. Проверьте: scripts/provenance_validate.py --json"
+        )
+        return 0
+
+    # ── Dry-run (по умолчанию) ─────────────────────────────────────
     if args.json:
         strategy_counts: Counter[str] = Counter(r["strategy"] for r in results)
         downgraded = [r for r in results if r.get("admissibility_downgraded")]
@@ -304,7 +515,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     print(
         "OK: admissibility is not downgraded for any record (conservative axes without trust change)."
     )
-    print("Data unchanged. Apply requires OWNER-GO.")
+    print("Data unchanged (dry-run). Apply with --apply after OWNER-GO.")
     return 0
 
 
