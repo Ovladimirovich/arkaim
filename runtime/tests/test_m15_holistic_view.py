@@ -50,7 +50,7 @@ def _make_card_dict(
     }
 
 
-def _claim(text: str, source_ref: str, chunk_id: str | None = None) -> dict:
+def _claim(text: str, source_ref: str, chunk_id: str | None = None, admissibility: str | None = None) -> dict:
     c = {
         "text": text,
         "source_ref": source_ref,
@@ -58,6 +58,8 @@ def _claim(text: str, source_ref: str, chunk_id: str | None = None) -> dict:
     }
     if chunk_id:
         c["chunk_id"] = chunk_id
+    if admissibility:
+        c["axes"] = {"admissibility": admissibility}
     return c
 
 
@@ -339,6 +341,75 @@ class TestHolisticViewPartialData:
         assert view["screenplay_claims"] == []
         assert len(view["limitations"]) > 0
         assert view["availability"]["book_claims"] is False
+        assert view["admissibility_profile"] == {"support": 0, "qualified": 0, "restricted": 0, "unmarked": 0}
+
+
+# ── Единый контракт допуска в представлении (шаг 4) ────────────────
+
+
+class TestHolisticViewAdmissibility:
+    """Представление различает допуск: материал не скрывается, но сводка
+    показывает, на что можно опираться. Контур сам решает, но не может не знать."""
+
+    def _view(self, book_claims: list[dict], screenplay_claims: list[dict] | None = None):
+        from core.services.holistic_view import build_holistic_view
+
+        card = _make_card_dict(book_claims=book_claims, screenplay_claims=screenplay_claims or [])
+        with _patched_components(card):
+            return build_holistic_view("admissibility")
+
+    def test_profile_counts_claims_by_section(self):
+        view = self._view(
+            [
+                _claim("допущено", "book:c1", "c1", admissibility="ADMISSIBLE"),
+                _claim("условно", "book:c2", "c2", admissibility="CONDITIONAL"),
+                _claim("нельзя", "book:c3", "c3", admissibility="NOT_ADMISSIBLE"),
+                _claim("без осей", "book:c4"),
+            ]
+        )
+
+        profile = view["admissibility_profile"]
+        assert profile["support"] >= 1, profile
+        assert profile["qualified"] >= 1, profile
+        assert profile["restricted"] >= 1, profile
+        assert profile["unmarked"] >= 1, profile
+        # Сам материал нигде не исчезает
+        assert len(view["book_claims"]) == 4
+
+    def test_restricted_material_shows_up_in_limitations(self):
+        view = self._view([_claim("нельзя", "book:c3", "c3", admissibility="NOT_ADMISSIBLE")])
+
+        assert any("NOT_ADMISSIBLE" in line and "1 тез." in line for line in view["limitations"])
+
+    def test_conditional_material_shows_up_in_limitations(self):
+        view = self._view([_claim("условно", "book:c2", "c2", admissibility="CONDITIONAL")])
+
+        assert any("CONDITIONAL" in line and "1 тез." in line for line in view["limitations"])
+
+    def test_restricted_takes_priority_over_conditional_in_limitations(self):
+        view = self._view(
+            [
+                _claim("условно", "book:c2", "c2", admissibility="CONDITIONAL"),
+                _claim("нельзя", "book:c3", "c3", admissibility="NOT_ADMISSIBLE"),
+            ]
+        )
+
+        assert not any("CONDITIONAL" in line for line in view["limitations"])
+        assert any("NOT_ADMISSIBLE" in line for line in view["limitations"])
+
+    def test_clean_materials_add_no_admissibility_line(self):
+        view = self._view([_claim("допущено", "book:c1", "c1", admissibility="ADMISSIBLE")])
+
+        assert not any("NOT_ADMISSIBLE" in line or "CONDITIONAL" in line for line in view["limitations"])
+
+    def test_profile_covers_screenplay_claims_too(self):
+        view = self._view(
+            [],
+            screenplay_claims=[_claim("сценарный нельзя", "screenplay:scene:s1", admissibility="NOT_ADMISSIBLE")],
+        )
+
+        assert view["admissibility_profile"]["restricted"] >= 1
+        assert view["admissibility_profile"]["unmarked"] == 0
 
 
 # ── Идентификаторы и provenance ───────────────────────────────────────

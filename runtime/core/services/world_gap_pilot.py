@@ -59,7 +59,11 @@ from narrative_engine.world_engine import (
 )
 
 from core.services.ask_expansion_orchestrator import expand as stage2_expand
-from core.services.knowledge_core_context import gather_knowledge_core_context
+from core.services.knowledge_core_context import (
+    admissibility_rank,
+    gather_knowledge_core_context,
+    partition_claims_by_admissibility,
+)
 from core.services.world_gap_detector import WorldGap, WorldGapDetector
 
 log = logging.getLogger("hermes.world_gap_pilot")
@@ -94,22 +98,36 @@ PROJECTABLE_ANY_CATEGORIES: frozenset[str] = DESCRIPTION_CATEGORIES | RELATIONSH
 
 @dataclass
 class PlannedDescription:
-    """Спланированное описание: детерминированная проекция KC claims."""
+    """Спланированное описание: детерминированная проекция KC claims.
+
+    ``sections`` — счётчики допусков использованных тезисов
+    (``support`` / ``qualified`` / ``restricted`` / ``unmarked``). Материал при
+    этом не скрывается: план честно несёт, что в него вошло неподтверждённое, и
+    эта отметка доходит до ``provenance_notes`` при применении.
+    """
 
     text: str = ""
     source_refs: list[str] = field(default_factory=list)
     categories: list[str] = field(default_factory=list)
+    sections: dict[str, int] = field(default_factory=dict)
+
+    @property
+    def has_restricted(self) -> bool:
+        """Есть ли в описании материал, который нельзя подавать как подтверждение."""
+        return bool(self.sections.get("restricted"))
 
 
 @dataclass
 class PlannedRelationship:
-    """Спланированная связь с сохранённым происхождением."""
+    """Спланированная связь с сохранённым происхождением и допуском."""
 
     type: str
     target_id: str
     description: str
     provenance_category: str
     source_ref: str
+    admissibility: str = ""
+    """Допуск исходного тезиса. Пусто — осей нет (не равно «подтверждено»)."""
 
 
 @dataclass
@@ -228,6 +246,10 @@ def _collect_claims(
                     )
                     continue
                 relevant.append((group, claim))
+    # Единый контракт допуска: ничего не удаляем, но упорядочиваем по силе опоры.
+    # Стабильная сортировка сохраняет прежний порядок внутри одной секции, поэтому
+    # при лимитах и дедупликациях первым оказывается наиболее подтверждённый тезис.
+    relevant.sort(key=lambda item: admissibility_rank(item[1].get("admissibility")))
     return relevant, excluded
 
 
@@ -272,6 +294,8 @@ def compose_description(
             return (order[field_name], "")
         return (2, field_name)
 
+    used_claims: list[dict[str, Any]] = []
+
     for field_name, claim in sorted(fact_claims, key=_field_rank):
         text = _clean_fact_text(str(claim.get("text") or ""))
         if not text:
@@ -281,6 +305,7 @@ def compose_description(
         else:
             parts.append(text)
         _remember(str(claim.get("source_ref") or ""), _claim_category(claim))
+        used_claims.append(claim)
 
     quotes: list[str] = []
     for group, claim in relevant:
@@ -295,6 +320,7 @@ def compose_description(
             continue
         quotes.append(text)
         _remember(str(claim.get("source_ref") or ""), _claim_category(claim))
+        used_claims.append(claim)
         if len(quotes) >= DESCRIPTION_MAX_QUOTES:
             break
     for quote in quotes:
@@ -306,7 +332,8 @@ def compose_description(
     text = " ".join(p.strip() for p in parts if p.strip())
     if len(text) > DESCRIPTION_MAX_TOTAL_CHARS:
         text = text[:DESCRIPTION_MAX_TOTAL_CHARS].rstrip() + "…"
-    return PlannedDescription(text=text, source_refs=refs, categories=categories)
+    sections = {name: len(items) for name, items in partition_claims_by_admissibility(used_claims).items()}
+    return PlannedDescription(text=text, source_refs=refs, categories=categories, sections=sections)
 
 
 # ── Relationship planning ─────────────────────────────────────────
@@ -406,6 +433,7 @@ def plan_relationships(
                 description=_clean_fact_text(str(claim.get("text") or "")),
                 provenance_category=category,
                 source_ref=source_ref,
+                admissibility=str(claim.get("admissibility") or "").strip().upper(),
             )
         )
     return plans
@@ -441,6 +469,13 @@ def plan_provenance(
         )
     if relationships:
         note_bits.append("связи из book_connection-claims: %s" % ";".join(f"{r.type}->{r.target_id}" for r in relationships))
+    # Единый контракт допуска: неподтверждённый материал не скрывается, но
+    # помечается прямо в provenance_notes записи — чтобы «знаем» и
+    # «предполагаем» оставались различимыми после применения плана.
+    restricted = int(description.sections.get("restricted") or 0) if description is not None else 0
+    restricted += sum(1 for rel in relationships if rel.admissibility == "NOT_ADMISSIBLE")
+    if restricted:
+        note_bits.append("%d тез. с меткой «нельзя использовать как подтверждение» — требуется подтверждение владельца" % restricted)
     note = ""
     if note_bits:
         note = "%s (%s): %s" % (PILOT_NOTE_PREFIX, stamp, "; ".join(note_bits))

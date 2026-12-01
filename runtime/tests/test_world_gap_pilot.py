@@ -34,6 +34,7 @@ from core.services.world_gap_detector import (  # noqa: E402
     WorldGap,
 )
 from core.services.world_gap_pilot import (  # noqa: E402
+    _collect_claims,
     apply_plan_to_world_model,
     build_gap_closure_plan,
     compose_description,
@@ -108,20 +109,26 @@ def make_gap(**overrides) -> WorldGap:
     return WorldGap(**params)
 
 
-def arch_claim(field: str, text: str, category: str = "EXTERNAL_SOURCE") -> dict:
-    return {
+def arch_claim(field: str, text: str, category: str = "EXTERNAL_SOURCE", admissibility: str = "") -> dict:
+    claim = {
         "text": text,
         "source_ref": f"ARCHAEOLOGY.json:мехенго:{field}",
         "provenance": {"category": category},
     }
+    if admissibility:
+        claim["admissibility"] = admissibility
+    return claim
 
 
-def book_claim(chunk: str, text: str, category: str = "AUTHOR_CANON") -> dict:
-    return {
+def book_claim(chunk: str, text: str, category: str = "AUTHOR_CANON", admissibility: str = "") -> dict:
+    claim = {
         "text": text,
         "source_ref": f"book:{chunk}",
         "provenance": {"category": category},
     }
+    if admissibility:
+        claim["admissibility"] = admissibility
+    return claim
 
 
 def context_with(**groups) -> dict:
@@ -677,3 +684,152 @@ class TestPilotIsExplicitOnly:
 
         sig = inspect.signature(run_gap_pilot)
         assert sig.parameters["apply"].default is False
+
+
+# ─────────────────────────────────────────────────────────────────
+# Единый контракт допуска в планировщике мира (шаг 3)
+# ─────────────────────────────────────────────────────────────────
+
+
+class TestAdmissibilityInPlan:
+    """Материал не скрывается, но порядок и метки плана различают допуск.
+
+    Проверяется то, чего не хватало: планировщик World Model брал любой
+    проектируемый тезис как опору описания, игнорируя ``admissibility``.
+    """
+
+    def test_relevant_is_ordered_by_admissibility_without_loss(self):
+        gap = make_gap()
+        ctx = context_with(
+            archaeology_claims=[
+                arch_claim("location", "Республика Коми", admissibility="NOT_ADMISSIBLE"),
+                arch_claim("dating", "~7000 до н.э.", admissibility="ADMISSIBLE"),
+                arch_claim("facts.type", "поселение", admissibility="CONDITIONAL"),
+            ]
+        )
+
+        relevant, _excluded = _collect_claims(gap, [ctx])
+
+        assert len(relevant) == 3, "материал не должен теряться"
+        assert [c["admissibility"] for _g, c in relevant] == ["ADMISSIBLE", "CONDITIONAL", "NOT_ADMISSIBLE"]
+
+    def test_order_inside_section_is_preserved(self):
+        """Сортировка стабильна: внутри одной секции прежний порядок не меняется."""
+        gap = make_gap()
+        ctx = context_with(
+            archaeology_claims=[
+                arch_claim("location", "первый", admissibility="CONDITIONAL"),
+                arch_claim("facts.type", "второй", admissibility="CONDITIONAL"),
+            ]
+        )
+        relevant, _ = _collect_claims(gap, [ctx])
+
+        assert [str(c["text"]) for _g, c in relevant] == ["первый", "второй"]
+
+    def test_claim_without_axes_ranks_as_conditional(self):
+        gap = make_gap()
+        ctx = context_with(
+            archaeology_claims=[
+                arch_claim("location", "без осей"),
+                arch_claim("facts.type", "запрещённое", admissibility="NOT_ADMISSIBLE"),
+                arch_claim("dating", "опора", admissibility="ADMISSIBLE"),
+            ]
+        )
+        relevant, _ = _collect_claims(gap, [ctx])
+
+        assert [str(c["text"]) for _g, c in relevant] == ["опора", "без осей", "запрещённое"]
+
+    def test_planned_description_counts_sections(self):
+        gap = make_gap()
+        relevant = [
+            ("archaeology_claims", arch_claim("location", "Республика Коми", admissibility="NOT_ADMISSIBLE")),
+            ("book_claims", book_claim("chunk_p_0001_x", "Мехенго укрепплён.", admissibility="ADMISSIBLE")),
+        ]
+
+        plan = compose_description(gap, relevant)
+
+        assert plan is not None
+        assert plan.sections["support"] == 1
+        assert plan.sections["restricted"] == 1
+        assert plan.has_restricted is True
+
+    def test_clean_description_has_no_restriction_flag(self):
+        gap = make_gap()
+        plan = compose_description(gap, [("book_claims", book_claim("chunk_p_0001_x", "Мехенго укрепплён.", admissibility="ADMISSIBLE"))])
+
+        assert plan is not None
+        assert plan.has_restricted is False
+        assert plan.sections["restricted"] == 0
+
+    def test_provenance_note_demands_owner_confirmation_when_restricted(self):
+        """Оговорка уходит в provenance_notes — то есть доходит до данных."""
+        gap = make_gap()
+        entity = {"provenance_category": "UNKNOWN"}
+        plan = compose_description(
+            gap,
+            [("archaeology_claims", arch_claim("location", "Республика Коми", admissibility="NOT_ADMISSIBLE"))],
+        )
+
+        category, note = plan_provenance(gap, entity, plan, [], stamp="2026-11-28")
+
+        assert "требуется подтверждение владельца" in note
+        assert "1 тез." in note
+        assert category == "EXTERNAL_SOURCE", "категория не апгрейдится из-за допуска"
+
+    def test_provenance_note_stays_clean_without_restricted(self):
+        gap = make_gap()
+        entity = {"provenance_category": "UNKNOWN"}
+        plan = compose_description(gap, [("book_claims", book_claim("chunk_p_0001_x", "Мехенго укрепплён.", admissibility="ADMISSIBLE"))])
+
+        _category, note = plan_provenance(gap, entity, plan, [], stamp="2026-11-28")
+
+        assert "требуется подтверждение владельца" not in note
+
+    def test_relationship_keeps_source_admissibility(self):
+        gap = make_gap()
+        wm = FakeWorldModel({"geography": GEO_FIXTURE})
+        relevant = [
+            (
+                "archaeology_claims",
+                arch_claim("book_connection", "Культура, сменившая Синташту.", category="RECONSTRUCTION", admissibility="NOT_ADMISSIBLE"),
+            )
+        ]
+
+        plans = plan_relationships(gap, relevant, wm, excluded=[])
+
+        assert len(plans) == 1
+        assert plans[0].admissibility == "NOT_ADMISSIBLE"
+
+    def test_dedup_prefers_the_better_admitted_claim(self):
+        """При дедупе связи выигрывает тезис с более сильным допуском."""
+        gap = make_gap()
+        ctx = context_with(
+            archaeology_claims=[
+                arch_claim("book_connection", "Культура, сменившая Синташту.", category="RECONSTRUCTION", admissibility="NOT_ADMISSIBLE"),
+                arch_claim("book_connection", "Синташта предшествует.", category="RECONSTRUCTION", admissibility="ADMISSIBLE"),
+            ]
+        )
+        relevant, excluded = _collect_claims(gap, [ctx])
+        wm = FakeWorldModel({"geography": GEO_FIXTURE})
+
+        plans = plan_relationships(gap, relevant, wm, excluded=excluded)
+
+        assert len(plans) == 1
+        assert plans[0].admissibility == "ADMISSIBLE"
+
+    def test_plan_from_contexts_reports_restriction(self):
+        """Сквозной план (read-only) несёт и оговорку, и секции."""
+        gap = make_gap()
+        ctx = context_with(
+            archaeology_claims=[
+                arch_claim("location", "Республика Коми, Россия", admissibility="NOT_ADMISSIBLE"),
+                arch_claim("dating", "~7000-5000 до н.э.", admissibility="ADMISSIBLE"),
+            ]
+        )
+        wm = FakeWorldModel({"geography": GEO_FIXTURE})
+
+        plan = build_gap_closure_plan(gap, [ctx], wm, stamp="2026-11-28")
+
+        assert plan.description is not None
+        assert plan.description.sections["restricted"] == 1
+        assert "требуется подтверждение владельца" in plan.provenance_note

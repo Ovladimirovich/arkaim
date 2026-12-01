@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from typing import Any, Optional
 
 from core.services.related_entities import resolve_related_entities
-from core.services.knowledge_core_context import gather_knowledge_core_context
+from core.services.knowledge_core_context import admissibility_rank, gather_knowledge_core_context
 
 
 @dataclass
@@ -121,6 +121,26 @@ def detect_gap(
     return report
 
 
+def _pick_representative(items: list[Any]) -> dict[str, Any] | None:
+    """Лучший по допуску тезис группы.
+
+    Прежняя логика брала ``items[0]`` — первый попавший. На реальных данных
+    это приводило к тому, что «опорой» пробела становился преимущественно
+    неподтверждённый материал. Выбор по допуску ничего не удаляет: секции
+    остаются в контексте, просто представлять группу должен наиболее
+    обоснованный тезис. При равном допуске сохраняется исходный порядок.
+    """
+    best: dict[str, Any] | None = None
+    best_rank = 99
+    for item in items:
+        if not isinstance(item, dict) or not str(item.get("text") or "").strip():
+            continue
+        rank = admissibility_rank(item.get("admissibility"))
+        if rank < best_rank:
+            best, best_rank = item, rank
+    return best
+
+
 def _collect_relevant_claims(
     contexts: list[dict[str, Any]],
 ) -> list[dict[str, Any]]:
@@ -135,13 +155,15 @@ def _collect_relevant_claims(
     for context in contexts:
         for group in groups:
             items = context.get(group, []) or []
-            if items:
+            best = _pick_representative(items)
+            if best is not None:
                 claims.append(
                     {
                         "entity_id": context.get("entity_id", ""),
                         "entity_name": context.get("entity_name", ""),
                         "group": group,
-                        "claim": items[0],
+                        "admissibility": str(best.get("admissibility") or "").strip().upper(),
+                        "claim": best,
                     }
                 )
     return claims

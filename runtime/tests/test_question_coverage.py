@@ -18,7 +18,7 @@ for p in (str(REPO / "runtime"), str(REPO / "core" / "CORE"), str(REPO)):
         sys.path.insert(0, p)
 
 
-from core.services.question_coverage import measure_batch  # noqa: E402
+from core.services.question_coverage import measure_batch, measure_question  # noqa: E402
 
 M25_QUESTIONS = [
     {
@@ -69,3 +69,32 @@ def test_m25_no_topic_is_capped_out():
         for exp in q.expected:
             assert exp in related_names, f"{q.id}: '{exp}' нет в related_entities"
             assert exp in context_names, f"{q.id}: '{exp}' нет в контексте Knowledge Core"
+
+
+# ── Единый контракт допуска в отчёте о покрытии (шаг 4) ──────────
+
+
+def test_coverage_report_carries_admissibility_profile_on_real_data():
+    """Отчёт различает допуск материала: профиль посчитан, ничего не скрыто.
+
+    Реальные данные на сегодня не содержат ADMISSIBLE (0 подтверждённых
+    записей), но профиль обязан это честно показать, а не промолчать.
+    """
+    question = M25_QUESTIONS[0]["question"]
+    expected = M25_QUESTIONS[0]["expected"]
+
+    report = measure_question(question, expected, qid="q_admissibility_profile")
+
+    assert set(report.admissibility_profile) == {"support", "qualified", "restricted", "unmarked"}
+    assert report.admissibility_profile["support"] == 0, "в реальных данных нет подтверждённых записей"
+    # Сумма профиля равна числу тезисов, видимых в контексте
+    from core.services.knowledge_core_context import gather_knowledge_core_context
+    from core.services.related_entities import resolve_related_entities
+
+    related, _ = resolve_related_entities({"question": question, "answer": ""})
+    contexts = gather_knowledge_core_context(related)
+    groups = ("book_claims", "screenplay_claims", "genome_claims", "world_claims", "archaeology_claims")
+    total = sum(len(ctx.get(g) or []) for ctx in contexts for g in groups)
+    assert sum(report.admissibility_profile.values()) == total
+    # Материал в отчёте не скрыт: ограничение видимо
+    assert report.admissibility_profile["restricted"] > 0 or report.admissibility_profile["unmarked"] > 0

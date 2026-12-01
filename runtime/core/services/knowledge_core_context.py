@@ -463,11 +463,60 @@ _ADMISSIBILITY_LABELS: dict[str, str] = {
     "NOT_ADMISSIBLE": "нельзя использовать как подтверждение",
 }
 
+#: Секции разделителя допуска (единый контракт для всех контуров-потребителей).
+_ADMISSIBILITY_SECTIONS: dict[str, str] = {
+    "ADMISSIBLE": "support",
+    "CONDITIONAL": "qualified",
+    "NOT_ADMISSIBLE": "restricted",
+}
+
 
 def admissibility_label(admissibility: Any) -> str:
     """Метка допуска для voice_prompt. Неизвестное значение остаётся как есть."""
     key = str(admissibility or "").strip()
     return _ADMISSIBILITY_LABELS.get(key, key)
+
+
+def admissibility_rank(admissibility: Any) -> int:
+    """Сила допуска как число: меньше — на него можно больше опираться.
+
+    Отсутствие осей (старая карточка, чужой источник) трактуется как условный
+    допуск: неизвестное не приравнивается ни к подтверждённому, ни к запрещённому.
+    """
+    return _ADMISSIBILITY_RANK.get(str(admissibility or "").strip().upper(), 1)
+
+
+def partition_claims_by_admissibility(claims: Any) -> dict[str, list[dict[str, Any]]]:
+    """Разделить материал по допуску, **ничего не теряя**.
+
+    Единая точка для всех контуров, использующих знание: Dialogue, Ask,
+    World Gap, Holistic View. Контур сам решает, какие секции брать как опору,
+    но обязан различать их — «неподтверждённое» и «опора» не должны попадать в
+    код как один и тот же список.
+
+    Возвращает ``support`` (``ADMISSIBLE``), ``qualified`` (``CONDITIONAL``),
+    ``restricted`` (``NOT_ADMISSIBLE``) и ``unmarked`` (осей нет). Пустой вход
+    даёт четыре пустых списка; не-словари пропускаются, а не поднимают ошибку.
+
+    Каждый элемент несёт метку ``_id`` (идентификатор исходного тезиса) и
+    ``_admissibility_section`` (секция, в которую попал) — для проверки,
+    что материал не потерялся и не был переоценён.
+    """
+    sections: dict[str, list[dict[str, Any]]] = {"support": [], "qualified": [], "restricted": [], "unmarked": []}
+    for claim in claims or []:
+        if not isinstance(claim, dict):
+            continue
+        key = _ADMISSIBILITY_SECTIONS.get(str(claim.get("admissibility") or "").strip().upper(), "unmarked")
+        entry = dict(claim)
+        entry["_id"] = id(claim)
+        entry["_admissibility_section"] = key
+        sections[key].append(entry)
+    return sections
+
+
+def claims_usable_as_support(claims: Any) -> list[dict[str, Any]]:
+    """Только то, на что допустимо опираться как на подтверждение."""
+    return partition_claims_by_admissibility(claims)["support"]
 
 
 def attribution_category(provenance: Any) -> str:
@@ -522,10 +571,7 @@ def project_dialogue_facts(
                 provenance = claim.get("provenance")
                 provenance = provenance if isinstance(provenance, dict) else {}
                 admissibility = str(claim.get("admissibility") or "").strip()
-                # Оси отсутствуют (старая карточка, чужой источник) — считаем
-                # условным: неизвестный допуск не равен подтверждённому, но и
-                # не приравнивается к запрещённому.
-                rank = _ADMISSIBILITY_RANK.get(admissibility, 1)
+                rank = admissibility_rank(admissibility)
                 candidates.append((overlap, rank, entity_name, text, provenance, admissibility))
 
     # Релевантность первична; при равной релевантности в приоритете то, на что
@@ -664,5 +710,8 @@ __all__ = [
     "attribution_category",
     "attribution_label",
     "admissibility_label",
+    "admissibility_rank",
+    "partition_claims_by_admissibility",
+    "claims_usable_as_support",
     "merge_knowledge_core",
 ]

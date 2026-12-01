@@ -73,6 +73,10 @@ class QuestionReport:
     expected_count: int
     covered_count: int
     percent: float
+    #: Единый контракт допуска: сколько материалов контекста можно подавать
+    #: как подтверждение (support), с оговоркой (qualified), нельзя
+    #: (restricted) и без осей (unmarked).
+    admissibility_profile: dict[str, int] = field(default_factory=dict)
     topics: list[TopicResult] = field(default_factory=list)
     scored_top12: list[dict[str, Any]] = field(default_factory=list)
 
@@ -147,6 +151,15 @@ def measure_question(
     context_names = [norm(c.get("entity_name", "")) for c in contexts]
     context_ids = [c.get("entity_id") for c in contexts]
 
+    # Единый контракт допуска: отчёт о покрытии различает, на какой материал
+    # опирается ответ. Материал не скрывается — профиль показывает, сколько
+    # тезисов можно подавать как подтверждение, с оговоркой или нет.
+    from core.services.knowledge_core_context import partition_claims_by_admissibility
+
+    claim_groups = ("book_claims", "screenplay_claims", "genome_claims", "world_claims", "archaeology_claims")
+    claims = [claim for ctx in contexts for group in claim_groups for claim in (ctx.get(group) or []) if isinstance(claim, dict)]
+    admissibility_profile = {name: len(items) for name, items in partition_claims_by_admissibility(claims).items()}
+
     entities: list[dict[str, str]] = [
         {"category": c, "id": i.get("id"), "name": i.get("name"), "description": i.get("description")} for c, i in _iter_entities(engine)
     ]
@@ -190,6 +203,7 @@ def measure_question(
         related_names=related_names,
         context_ids=context_ids,
         context_names=context_names,
+        admissibility_profile=admissibility_profile,
         expected_count=len(expected_topics),
         covered_count=len(covered),
         percent=round(100.0 * len(covered) / len(expected_topics), 2) if expected_topics else 0.0,

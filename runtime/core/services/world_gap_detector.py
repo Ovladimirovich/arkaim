@@ -406,6 +406,19 @@ async def expand_gap_via_stage2(gap: WorldGap) -> Any:
         related_entities=related_entities,
         knowledge_contexts=knowledge_contexts,
     )
+
+    # Единый контракт допуска: неподтверждённый материал не скрывается,
+    # но результат расширения честно показывает, на что опирается.
+    from core.services.knowledge_core_context import partition_claims_by_admissibility
+
+    claim_groups = ("book_claims", "screenplay_claims", "genome_claims", "world_claims", "archaeology_claims")
+    claims = [claim for ctx in knowledge_contexts for group in claim_groups for claim in (ctx.get(group) or []) if isinstance(claim, dict)]
+    admissibility_profile = {name: len(items) for name, items in partition_claims_by_admissibility(claims).items()}
+
+    # Профиль прилагается к результату; не-объекты (моки в тестах) не ломают
+    # возврат — профиль доступен вызывающему стороной, а не через атрибут.
+    if result is not None and isinstance(result, dict):
+        result["admissibility_profile"] = admissibility_profile
     return result
 
 

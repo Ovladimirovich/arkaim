@@ -43,7 +43,20 @@ def _availability(components: dict[str, Any]) -> dict[str, bool]:
     }
 
 
-def _limitations(components: dict[str, Any]) -> list[str]:
+def _admissibility_profile(components: dict[str, Any]) -> dict[str, int]:
+    """Сводка допуска материалов представления: на что можно опираться.
+
+    Материал не скрывается — профиль показывает, сколько тезисов допущены,
+    сколько требуют оговорок и сколько нельзя подавать как подтверждение.
+    """
+    from core.services.knowledge_core_context import partition_claims_by_admissibility
+
+    groups = ("book_claims", "screenplay_claims", "genome_claims", "world_claims", "archaeology_claims")
+    claims = [claim for key in groups for claim in (components.get(key) or []) if isinstance(claim, dict)]
+    return {name: len(items) for name, items in partition_claims_by_admissibility(claims).items()}
+
+
+def _limitations(components: dict[str, Any], admissibility_profile: dict[str, int] | None = None) -> list[str]:
     """Явные ограничения: что отсутствует или не установлено."""
     limits: list[str] = []
 
@@ -83,6 +96,14 @@ def _limitations(components: dict[str, Any]) -> list[str]:
         limits.append(
             f"Временная привязка не установлена (status={temporal_status}); temporal-узел по id сущности не является доказанной привязкой утверждения"
         )
+
+    profile = admissibility_profile if admissibility_profile is not None else _admissibility_profile(components)
+    if profile.get("restricted"):
+        limits.append(
+            f"Часть материала ({profile['restricted']} тез.) имеет допуск NOT_ADMISSIBLE — её нельзя подавать как подтверждение (см. admissibility_profile)"
+        )
+    elif profile.get("qualified"):
+        limits.append(f"Часть материала ({profile['qualified']} тез.) допустима только с оговоркой (CONDITIONAL) (см. admissibility_profile)")
 
     limits.append("Представление — агрегат сущности (ENTITY_AGGREGATE), а не доказанно идентифицированное событие")
     return limits
@@ -167,7 +188,8 @@ def build_holistic_view(entity_id: str, entity_name: str = "") -> dict[str, Any]
         log.warning("holistic_view_evidence_failed entity=%s error=%s", entity_id, exc)
 
     availability = _availability(components)
-    limitations = _limitations(components)
+    admissibility_profile = _admissibility_profile(components)
+    limitations = _limitations(components, admissibility_profile)
 
     return {
         "view_type": _VIEW_TYPE,
@@ -187,6 +209,7 @@ def build_holistic_view(entity_id: str, entity_name: str = "") -> dict[str, Any]
         "world_reference": components.get("world_reference", {}),
         "temporal_reference": components.get("temporal_reference", {}),
         "availability": availability,
+        "admissibility_profile": admissibility_profile,
         "limitations": limitations,
     }
 

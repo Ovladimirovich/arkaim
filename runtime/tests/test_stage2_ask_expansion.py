@@ -124,6 +124,82 @@ def test_detect_gap_known_with_three_facts() -> None:
     assert not report.source_search_required
 
 
+# ── Единый контракт допуска в отчёте о пробеле (шаг 4) ────────────
+
+
+def test_gap_report_support_prefers_the_most_admitted_claim() -> None:
+    """Репрезентативный тезис группы — лучший по допуску, не первый попавшийся.
+
+    На реальных данных прежняя логика (items[0]) делала опорой преимущественно
+    неподтверждённый материал; теперь порядок не имеет значения, а при равном
+    допуске сохраняется исходная позиция.
+    """
+    from core.services.ask_gap_detector import _collect_relevant_claims
+
+    contexts = [
+        {
+            "entity_id": "калы",
+            "entity_name": "Кали",
+            "book_claims": [
+                {"text": "первый — нельзя", "source_ref": "book:c1", "admissibility": "NOT_ADMISSIBLE"},
+                {"text": "третий — опора", "source_ref": "book:c3", "admissibility": "ADMISSIBLE"},
+                {"text": "второй — условно", "source_ref": "book:c2", "admissibility": "CONDITIONAL"},
+            ],
+            "archaeology_claims": [
+                {"text": "арх-нельзя", "source_ref": "ARCHAEOLOGY.json:k:x", "admissibility": "NOT_ADMISSIBLE"},
+            ],
+        }
+    ]
+
+    entries = _collect_relevant_claims(contexts)
+
+    book = next(e for e in entries if e["group"] == "book_claims")
+    arch = next(e for e in entries if e["group"] == "archaeology_claims")
+    assert book["claim"]["text"] == "третий — опора"
+    assert book["admissibility"] == "ADMISSIBLE"
+    assert arch["claim"]["text"] == "арх-нельзя"
+    assert arch["admissibility"] == "NOT_ADMISSIBLE"
+    # Ни одна секция не удалена: все три книжных тезиса остались в контексте
+    assert len(contexts[0]["book_claims"]) == 3
+
+
+def test_gap_report_representative_of_empty_group_is_skipped() -> None:
+    from core.services.ask_gap_detector import _collect_relevant_claims
+
+    contexts = [
+        {
+            "entity_id": "x",
+            "entity_name": "X",
+            "book_claims": [
+                {"text": "", "source_ref": "book:e1"},
+                {"text": "   ", "source_ref": "book:e2"},
+            ],
+        }
+    ]
+
+    assert _collect_relevant_claims(contexts) == []
+
+
+def test_gap_report_equal_admissibility_keeps_original_order() -> None:
+    from core.services.ask_gap_detector import _collect_relevant_claims
+
+    contexts = [
+        {
+            "entity_id": "x",
+            "entity_name": "X",
+            "world_claims": [
+                {"text": "в-1", "source_ref": "wm:1", "admissibility": "CONDITIONAL"},
+                {"text": "в-2", "source_ref": "wm:2", "admissibility": "CONDITIONAL"},
+            ],
+        }
+    ]
+
+    entries = _collect_relevant_claims(contexts)
+
+    assert len(entries) == 1
+    assert entries[0]["claim"]["text"] == "в-1"
+
+
 # ── Entity Resolution (stem-matching) ─────────────────────────────────
 
 
