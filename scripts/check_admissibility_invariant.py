@@ -1,13 +1,14 @@
 # -*- coding: utf-8 -*-
-"""Временная проверка: что в реальных данных является опорой, а что не может.
+"""Проверка инварианта: материал, помеченный NOT_ADMISSIBLE, никогда не
+используется как опора. Контуры различают допуск — это и есть проверка.
 
-Invariant: материал, помеченный NOT_ADMISSIBLE, никогда не используется как
-опора. Контуры различают допуск — это и есть проверка.
+Запуск:
+    python scripts/check_admissibility_invariant.py
 """
 import sys
 from pathlib import Path
 
-ROOT = Path(r"C:\proect_arkaim\arkaim-book")
+ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "runtime"))
 sys.path.insert(0, str(ROOT / "core" / "CORE"))
 
