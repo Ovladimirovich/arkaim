@@ -184,6 +184,70 @@ def proposed_evidence(
             "evidence_basis": None,
             "source_ref": "archaeology:region_mehenjo:dating",
         },
+        # ── Слой 2: значимые DERIVED (концепты, якоря из текста книги) ──
+        "lang_учитель_и_ученики": {
+            "origin": OriginAxis.SOURCE.value,
+            "verification_status": VerificationAxis.SUPPORTED.value,
+            "evidence_span": "Наставники подготавливал учеников к служению в Истине",
+            "evidence_scope": (
+                "Подтверждает: роль Учителя как наставника и связь с учениками "
+                "упомянута в тексте книги (p_0747). Не подтверждает: "
+                "энергетическую природу этой связи и детали концепта "
+                "(это интерпретация, а не дословное утверждение книги)."
+            ),
+            "evidence_basis": None,
+            "source_ref": "book:p_0747",
+        },
+        "lang_служение_истине": {
+            "origin": OriginAxis.SOURCE.value,
+            "verification_status": VerificationAxis.SUPPORTED.value,
+            "evidence_span": "служению в Истине",
+            "evidence_scope": (
+                "Подтверждает: служение Истине как предназначение наставников "
+                "упомянуто в тексте книги (p_0747). Не подтверждает: "
+                "детали «высших принципов» и механизм проведения истины "
+                "(это интерпретация концепта)."
+            ),
+            "evidence_basis": None,
+            "source_ref": "book:p_0747",
+        },
+        "lang_космическая_изоляция_земли": {
+            "origin": OriginAxis.SOURCE.value,
+            "verification_status": VerificationAxis.SUPPORTED.value,
+            "evidence_span": "космопланетарную природу",
+            "evidence_scope": (
+                "Подтверждает: космопланетарную природу географической точки и "
+                "энергетическую активность Земли (p_0609). Не подтверждает: "
+                "конкретную «оболочку» или механизм изоляции (это "
+                "интерпретация концепта, не дословное утверждение)."
+            ),
+            "evidence_basis": None,
+            "source_ref": "book:p_0609",
+        },
+        "lang_великосвет_(велиусмус)": {
+            "origin": OriginAxis.SOURCE.value,
+            "verification_status": VerificationAxis.SUPPORTED.value,
+            "evidence_span": "Велиусмус",
+            "evidence_scope": (
+                "Подтверждает: имя Велиусмус и его связь с Великосветом в "
+                "тексте книги (p_0107). Не подтверждает: духовное "
+                "совершенствование как таковое (это интерпретация концепта)."
+            ),
+            "evidence_basis": None,
+            "source_ref": "book:p_0107",
+        },
+        "lang_мост_между_миром_людей_и_высшим_миром": {
+            "origin": OriginAxis.SOURCE.value,
+            "verification_status": VerificationAxis.SUPPORTED.value,
+            "evidence_span": "служить связью людей с Высшим Миром",
+            "evidence_scope": (
+                "Подтверждает: роль наставников как связи людей с Высшим Миром "
+                "в тексте книги (p_0024). Не подтверждает: механизм «моста» и "
+                "детали высшего мира (это интерпретация концепта)."
+            ),
+            "evidence_basis": None,
+            "source_ref": "book:p_0024",
+        },
     }
 
     plan = plans.get(record_id)

@@ -624,12 +624,11 @@
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
     "source_level": "SYSTEM_INTERPRETATION",
-    "origin": null,
+    "origin": "SOURCE",
     "nature": "ENTITY",
-    "verification_status": "UNVERIFIED",
-    "evidence_span": null,
-    "evidence_scope": null,
-    "evidence_basis": null,
+    "verification_status": "SUPPORTED",
+    "evidence_span": "Наставники подготавливал учеников к служению в Истине",
+    "evidence_scope": "Подтверждает: роль Учителя как наставника и связь с учениками упомянута в тексте книги (p_0747). Не подтверждает: энергетическую природу этой связи и детали концепта (это интерпретация, а не дословное утверждение книги).",
     "provenance_history": [
       {
         "version": 1,
@@ -644,8 +643,24 @@
           "admissibility": "NOT_ADMISSIBLE",
           "confidence": 0.7
         }
+      },
+      {
+        "version": 2,
+        "at": "2026-12-02T01:08:50Z",
+        "decision_origin": "stage35_evidence_layer1_owner",
+        "action": "stage35_evidence_layer1",
+        "rationale": "LAYER1 evidence: якорь из реального источника, допуск поднят (src=book:p_0747)",
+        "axes": {
+          "origin": "SOURCE",
+          "nature": "ENTITY",
+          "verification": "SUPPORTED",
+          "admissibility": "ADMISSIBLE",
+          "confidence": 0.7,
+          "evidence_span": "Наставники подготавливал учеников к служению в Истине"
+        }
       }
-    ]
+    ],
+    "source_ref": "book:p_0747"
   },
   {
     "id": "lang_мистический_северный_народ",
@@ -1128,12 +1143,11 @@
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
     "source_level": "SYSTEM_INTERPRETATION",
-    "origin": null,
+    "origin": "SOURCE",
     "nature": "ENTITY",
-    "verification_status": "UNVERIFIED",
-    "evidence_span": null,
-    "evidence_scope": null,
-    "evidence_basis": null,
+    "verification_status": "SUPPORTED",
+    "evidence_span": "космопланетарную природу",
+    "evidence_scope": "Подтверждает: космопланетарную природу географической точки и энергетическую активность Земли (p_0609). Не подтверждает: конкретную «оболочку» или механизм изоляции (это интерпретация концепта, не дословное утверждение).",
     "provenance_history": [
       {
         "version": 1,
@@ -1148,8 +1162,24 @@
           "admissibility": "NOT_ADMISSIBLE",
           "confidence": 0.7
         }
+      },
+      {
+        "version": 2,
+        "at": "2026-12-02T01:08:50Z",
+        "decision_origin": "stage35_evidence_layer1_owner",
+        "action": "stage35_evidence_layer1",
+        "rationale": "LAYER1 evidence: якорь из реального источника, допуск поднят (src=book:p_0609)",
+        "axes": {
+          "origin": "SOURCE",
+          "nature": "ENTITY",
+          "verification": "SUPPORTED",
+          "admissibility": "ADMISSIBLE",
+          "confidence": 0.7,
+          "evidence_span": "космопланетарную природу"
+        }
       }
-    ]
+    ],
+    "source_ref": "book:p_0609"
   },
   {
     "id": "lang_трагедия_человечества",
@@ -2028,12 +2058,11 @@
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
     "source_level": "SYSTEM_INTERPRETATION",
-    "origin": null,
+    "origin": "SOURCE",
     "nature": "ENTITY",
-    "verification_status": "UNVERIFIED",
-    "evidence_span": null,
-    "evidence_scope": null,
-    "evidence_basis": null,
+    "verification_status": "SUPPORTED",
+    "evidence_span": "Велиусмус",
+    "evidence_scope": "Подтверждает: имя Велиусмус и его связь с Великосветом в тексте книги (p_0107). Не подтверждает: духовное совершенствование как таковое (это интерпретация концепта).",
     "provenance_history": [
       {
         "version": 1,
@@ -2048,8 +2077,24 @@
           "admissibility": "NOT_ADMISSIBLE",
           "confidence": 0.7
         }
+      },
+      {
+        "version": 2,
+        "at": "2026-12-02T01:08:50Z",
+        "decision_origin": "stage35_evidence_layer1_owner",
+        "action": "stage35_evidence_layer1",
+        "rationale": "LAYER1 evidence: якорь из реального источника, допуск поднят (src=book:p_0107)",
+        "axes": {
+          "origin": "SOURCE",
+          "nature": "ENTITY",
+          "verification": "SUPPORTED",
+          "admissibility": "ADMISSIBLE",
+          "confidence": 0.7,
+          "evidence_span": "Велиусмус"
+        }
       }
-    ]
+    ],
+    "source_ref": "book:p_0107"
   },
   {
     "id": "lang_учение_истины",
@@ -3684,12 +3729,11 @@
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
     "source_level": "SYSTEM_INTERPRETATION",
-    "origin": null,
+    "origin": "SOURCE",
     "nature": "ENTITY",
-    "verification_status": "UNVERIFIED",
-    "evidence_span": null,
-    "evidence_scope": null,
-    "evidence_basis": null,
+    "verification_status": "SUPPORTED",
+    "evidence_span": "служению в Истине",
+    "evidence_scope": "Подтверждает: служение Истине как предназначение наставников упомянуто в тексте книги (p_0747). Не подтверждает: детали «высших принципов» и механизм проведения истины (это интерпретация концепта).",
     "provenance_history": [
       {
         "version": 1,
@@ -3704,8 +3748,24 @@
           "admissibility": "NOT_ADMISSIBLE",
           "confidence": 0.7
         }
+      },
+      {
+        "version": 2,
+        "at": "2026-12-02T01:08:50Z",
+        "decision_origin": "stage35_evidence_layer1_owner",
+        "action": "stage35_evidence_layer1",
+        "rationale": "LAYER1 evidence: якорь из реального источника, допуск поднят (src=book:p_0747)",
+        "axes": {
+          "origin": "SOURCE",
+          "nature": "ENTITY",
+          "verification": "SUPPORTED",
+          "admissibility": "ADMISSIBLE",
+          "confidence": 0.7,
+          "evidence_span": "служению в Истине"
+        }
       }
-    ]
+    ],
+    "source_ref": "book:p_0747"
   },
   {
     "id": "lang_видение_будущего",
@@ -4044,12 +4104,11 @@
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
     "source_level": "SYSTEM_INTERPRETATION",
-    "origin": null,
+    "origin": "SOURCE",
     "nature": "ENTITY",
-    "verification_status": "UNVERIFIED",
-    "evidence_span": null,
-    "evidence_scope": null,
-    "evidence_basis": null,
+    "verification_status": "SUPPORTED",
+    "evidence_span": "служить связью людей с Высшим Миром",
+    "evidence_scope": "Подтверждает: роль наставников как связи людей с Высшим Миром в тексте книги (p_0024). Не подтверждает: механизм «моста» и детали высшего мира (это интерпретация концепта).",
     "provenance_history": [
       {
         "version": 1,
@@ -4064,8 +4123,24 @@
           "admissibility": "NOT_ADMISSIBLE",
           "confidence": 0.7
         }
+      },
+      {
+        "version": 2,
+        "at": "2026-12-02T01:08:50Z",
+        "decision_origin": "stage35_evidence_layer1_owner",
+        "action": "stage35_evidence_layer1",
+        "rationale": "LAYER1 evidence: якорь из реального источника, допуск поднят (src=book:p_0024)",
+        "axes": {
+          "origin": "SOURCE",
+          "nature": "ENTITY",
+          "verification": "SUPPORTED",
+          "admissibility": "ADMISSIBLE",
+          "confidence": 0.7,
+          "evidence_span": "служить связью людей с Высшим Миром"
+        }
       }
-    ]
+    ],
+    "source_ref": "book:p_0024"
   },
   {
     "id": "lang_белые_бородатые_люди",
