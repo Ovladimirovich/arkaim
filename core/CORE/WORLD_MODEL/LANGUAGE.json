@@ -468,12 +468,11 @@
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
     "source_level": "SYSTEM_INTERPRETATION",
-    "origin": null,
+    "origin": "SOURCE",
     "nature": "ENTITY",
-    "verification_status": "UNVERIFIED",
-    "evidence_span": null,
-    "evidence_scope": null,
-    "evidence_basis": null,
+    "verification_status": "SUPPORTED",
+    "evidence_span": "творил историю человечества Земли",
+    "evidence_scope": "Подтверждает: развитие сознания («обладающий сознанием и волей», «творил историю человечества Земли») в тексте книги (p_0017; контекст p_0016-p_0018). Не подтверждает: «под руководством космических сил», связь материальной жизни с сознанием и классификацию как «процесс» — это интерпретация/вывод модели.",
     "provenance_history": [
       {
         "version": 1,
@@ -488,8 +487,24 @@
           "admissibility": "NOT_ADMISSIBLE",
           "confidence": 0.7
         }
+      },
+      {
+        "version": 2,
+        "at": "2026-12-02T05:35:22Z",
+        "decision_origin": "stage35_evidence_layer1_owner",
+        "action": "stage35_evidence_layer1",
+        "rationale": "LAYER4 evidence: якорь из текста книги, допуск поднят; граница (Уровень 3) в evidence_scope; Уровень 2 подтверждён владельцем",
+        "axes": {
+          "origin": "SOURCE",
+          "nature": "ENTITY",
+          "verification": "SUPPORTED",
+          "admissibility": "ADMISSIBLE",
+          "confidence": 0.7,
+          "evidence_span": "творил историю человечества Земли"
+        }
       }
-    ]
+    ],
+    "source_ref": "book:p_0017"
   },
   {
     "id": "lang_миссия_учителя",
@@ -894,12 +909,11 @@
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
     "source_level": "SYSTEM_INTERPRETATION",
-    "origin": null,
+    "origin": "SOURCE",
     "nature": "ENTITY",
-    "verification_status": "UNVERIFIED",
-    "evidence_span": null,
-    "evidence_scope": null,
-    "evidence_basis": null,
+    "verification_status": "SUPPORTED",
+    "evidence_span": "на землях Гипербореи",
+    "evidence_scope": "Подтверждает: пребывание героя «на землях Гипербореи» и «безысходность» в тексте книги (p_0031; контекст p_0030-p_0032). Не подтверждает: название «паломничество», «полное неизвестности и преград», механизм пути — это интерпретация/вывод.",
     "provenance_history": [
       {
         "version": 1,
@@ -914,8 +928,24 @@
           "admissibility": "NOT_ADMISSIBLE",
           "confidence": 0.7
         }
+      },
+      {
+        "version": 2,
+        "at": "2026-12-02T05:35:22Z",
+        "decision_origin": "stage35_evidence_layer1_owner",
+        "action": "stage35_evidence_layer1",
+        "rationale": "LAYER4 evidence: якорь из текста книги, допуск поднят; граница (Уровень 3) в evidence_scope; Уровень 2 подтверждён владельцем",
+        "axes": {
+          "origin": "SOURCE",
+          "nature": "ENTITY",
+          "verification": "SUPPORTED",
+          "admissibility": "ADMISSIBLE",
+          "confidence": 0.7,
+          "evidence_span": "на землях Гипербореи"
+        }
       }
-    ]
+    ],
+    "source_ref": "book:p_0031"
   },
   {
     "id": "lang_психосенсорика_и_телекинез",
