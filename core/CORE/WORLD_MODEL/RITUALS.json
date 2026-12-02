@@ -12,7 +12,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от ESOTERIC_CONNECTIONS.json#traditions[0] (внешняя эзотерическая традиция). Обоснование: Как вверху, так и внизу. Макрокосм отражает микрокосм. Связь с книгой: Иерархия Света (космическое → земное), связь человека с космическим разумом, энергетика мест.",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "ESOTERIC_CONNECTIONS.json#traditions[0]"
+    "derived_from": "ESOTERIC_CONNECTIONS.json#traditions[0]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "ritual_пифагорейство",
@@ -27,7 +49,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от ESOTERIC_CONNECTIONS.json#traditions[1] (внешняя эзотерическая традиция). Обоснование: Числа — основа мироздания. Гармония через числовые пропорции. Связь с книгой: Звукознание, числовая символика (3, 7, 12), гармония через знание.",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "ESOTERIC_CONNECTIONS.json#traditions[1]"
+    "derived_from": "ESOTERIC_CONNECTIONS.json#traditions[1]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "ritual_непервоначальная_традиция_(элиаде)",
@@ -42,7 +86,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от ESOTERIC_CONNECTIONS.json#traditions[2] (внешняя эзотерическая традиция). Обоснование: Единая Традиция (Prisca Theologia), лежащая в основе всех религий. Связь с книгой: Учение гипербореев как Единая Истина, проявляющаяся через разные формы.",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "ESOTERIC_CONNECTIONS.json#traditions[2]"
+    "derived_from": "ESOTERIC_CONNECTIONS.json#traditions[2]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "ritual_агни-йога_(живая_этика)",
@@ -57,7 +123,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от ESOTERIC_CONNECTIONS.json#traditions[4] (внешняя эзотерическая традиция). Обоснование: Огонь как космическая энергия. Необходимость нового сознания для нового века. Связь с книгой: Импульс преобразования, космическое сознание, переходная эпоха, огонь знания.",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "ESOTERIC_CONNECTIONS.json#traditions[4]"
+    "derived_from": "ESOTERIC_CONNECTIONS.json#traditions[4]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "ritual_теософия",
@@ -72,7 +160,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от ESOTERIC_CONNECTIONS.json#traditions[5] (внешняя эзотерическая традиция). Обоснование: Скрытые Иерархии управляют эволюцией. Махатмы — великие Учителя. Связь с книгой: Иерархия Света, Наставники (архаты), миссия учителя.",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "ESOTERIC_CONNECTIONS.json#traditions[5]"
+    "derived_from": "ESOTERIC_CONNECTIONS.json#traditions[5]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "ritual_суфизм",
@@ -87,7 +197,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от ESOTERIC_CONNECTIONS.json#traditions[6] (внешняя эзотерическая традиция). Обоснование: Путь к Богу через любовь, знание и служение. Вращение как медитация. Связь с книгой: Путь героя (тарикат), мудрость Наставников, служение истине.",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "ESOTERIC_CONNECTIONS.json#traditions[6]"
+    "derived_from": "ESOTERIC_CONNECTIONS.json#traditions[6]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "ritual_каббала",
@@ -102,7 +234,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от ESOTERIC_CONNECTIONS.json#traditions[7] (внешняя эзотерическая традиция). Обоснование: Древо Сефирот — структура мироздания. Человек — микрокосм. Связь с книгой: Иерархия Света как Древо Сефирот, связь между мирами.",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "ESOTERIC_CONNECTIONS.json#traditions[7]"
+    "derived_from": "ESOTERIC_CONNECTIONS.json#traditions[7]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "ritual_алхимия",
@@ -117,7 +271,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от ESOTERIC_CONNECTIONS.json#traditions[8] (внешняя эзотерическая традиция). Обоснование: Трансформация металлов — метафора трансформации сознания. Философский камень — просветление. Связь с книгой: Духовное преображение, самозаконсервация, трансформация сознания.",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "ESOTERIC_CONNECTIONS.json#traditions[8]"
+    "derived_from": "ESOTERIC_CONNECTIONS.json#traditions[8]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "ritual_буддизм_(махаяна)",
@@ -132,7 +308,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от ESOTERIC_CONNECTIONS.json#traditions[9] (внешняя эзотерическая традиция). Обоснование: Бодхисаттва — существо, отказавшееся от нирваны ради спасения других. Связь с книгой: Наставники, остающиеся среди людей. Миссия учителя. Служение.",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "ESOTERIC_CONNECTIONS.json#traditions[9]"
+    "derived_from": "ESOTERIC_CONNECTIONS.json#traditions[9]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "ritual_зороастризм",
@@ -147,6 +345,28 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от ESOTERIC_CONNECTIONS.json#traditions[10] (внешняя эзотерическая традиция). Обоснование: Борьба добра и зла. Огонь как символ истины. Свободная воля. Связь с книгой: Борьба Света и Тьмы, выбор пути, огонь знания.",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "ESOTERIC_CONNECTIONS.json#traditions[10]"
+    "derived_from": "ESOTERIC_CONNECTIONS.json#traditions[10]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   }
 ]

@@ -11,7 +11,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_развенчание_академических_догм",
@@ -25,7 +47,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_культурное_наследие",
@@ -39,7 +83,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_иная_позиция_миропонимания",
@@ -53,7 +119,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_свечение_истины_изнутри",
@@ -67,7 +155,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_переходная_эпоха",
@@ -81,7 +191,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_импульс_преобразования",
@@ -95,7 +227,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_самозаконсервированное_состояние",
@@ -109,7 +263,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_иерархия_света",
@@ -123,7 +299,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_архат",
@@ -137,7 +335,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_канал_связи_с_космосом",
@@ -151,7 +371,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_эволюционное_развитие",
@@ -165,7 +407,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_миссия_учителя",
@@ -179,7 +443,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_путешествие_героя",
@@ -193,7 +479,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_глобальные_катаклизмы",
@@ -207,7 +515,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_возвышение_духа",
@@ -221,7 +551,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_встреча_духовных_братьев",
@@ -235,7 +587,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_учитель_и_ученики",
@@ -249,7 +623,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_мистический_северный_народ",
@@ -263,7 +659,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_могущественная_держава",
@@ -277,7 +695,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_цивилизация_океании",
@@ -291,7 +731,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_гиперборея",
@@ -305,7 +767,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_паломничество_к_гиперборее",
@@ -319,7 +803,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_психосенсорика_и_телекинез",
@@ -333,7 +839,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_сверхъестественные_силы_гипербореи",
@@ -347,7 +875,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_взаимодействие_с_гипербореями",
@@ -361,7 +911,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_эгоизм_и_деградация",
@@ -375,7 +947,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_черная_магия_и_колдовство",
@@ -389,7 +983,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_энергетика_хаоса",
@@ -403,7 +1019,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_закон_причинности",
@@ -417,7 +1055,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_саморегуляция_земли",
@@ -431,7 +1091,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_космическая_изоляция_земли",
@@ -445,7 +1127,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_трагедия_человечества",
@@ -459,7 +1163,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_роль_посвящённых",
@@ -473,7 +1199,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_духовное_пробуждение",
@@ -487,7 +1235,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_выбор_пути",
@@ -501,7 +1271,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_эволюционные_циклы",
@@ -515,7 +1307,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_средства_передвижения_гипербореев",
@@ -529,7 +1343,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_борьба_с_гравитацией",
@@ -543,7 +1379,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_жилища_и_поселения",
@@ -557,7 +1415,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_ландшафтная_энергетика",
@@ -571,7 +1451,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_смена_мест_проживания",
@@ -585,7 +1487,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_роль_женщины_в_обществе",
@@ -599,7 +1523,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_философия_единого_учения",
@@ -613,7 +1559,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_учитель_гипербореев",
@@ -627,7 +1595,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_идея_вечности",
@@ -641,7 +1631,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_саморегуляция_организма",
@@ -655,7 +1667,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_телепортация_и_психическая_энергия",
@@ -669,7 +1703,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_гиперборейская_цивилизация",
@@ -683,7 +1739,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_звукознание_и_энергоакустика",
@@ -697,7 +1775,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_архитектура_и_культурный_универсализм",
@@ -711,7 +1811,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_тайные_знания",
@@ -725,7 +1847,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_посвящение_в_тайное_общество",
@@ -739,7 +1883,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_телепатическая_связь",
@@ -753,7 +1919,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_саморазвитие_и_внутренний_рост",
@@ -767,7 +1955,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_община_мудрецов",
@@ -781,7 +1991,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_великосвет_(велиусмус)",
@@ -795,7 +2027,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_учение_истины",
@@ -809,7 +2063,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_путешествие_по_гиперборее",
@@ -823,7 +2099,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_передача_знаний_от_посвященных",
@@ -837,7 +2135,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_духовное_преображение",
@@ -851,7 +2171,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_просветление_и_осознание_источника",
@@ -865,7 +2207,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_космопланетарные_сроки",
@@ -879,7 +2243,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_перемещение_литосферных_плит",
@@ -893,7 +2279,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_геофизическое_оружие",
@@ -907,7 +2315,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_миграция_народов",
@@ -921,7 +2351,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_наставники",
@@ -935,7 +2387,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_психотелекоммуникационная_связь",
@@ -949,7 +2423,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_эволюционные_силы",
@@ -963,7 +2459,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_учитель_(световит)",
@@ -977,7 +2495,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_трансцендентное_состояние",
@@ -991,7 +2531,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_эволюция_человека",
@@ -1005,7 +2567,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_кали_юга",
@@ -1019,7 +2603,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_биологическое_бессмертие",
@@ -1033,7 +2639,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_посредник",
@@ -1047,7 +2675,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_историческое_распространение",
@@ -1061,7 +2711,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_эмиграция_гипербореев",
@@ -1075,7 +2747,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_объективность_в_действиях",
@@ -1089,7 +2783,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_закрытие_эры_гипербореи",
@@ -1103,7 +2819,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_переход_к_новой_эре_(кали_юга)",
@@ -1117,7 +2855,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_духовное_наследие",
@@ -1131,7 +2891,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_миграция_гипербореев",
@@ -1145,7 +2927,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_выбор_места_проживания",
@@ -1159,7 +2963,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_энергетический_центр",
@@ -1173,7 +2999,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_энергоинформационное_поле_земли",
@@ -1187,7 +3035,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_обустройство_поселения",
@@ -1201,7 +3071,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_проектирование_и_строительство_города",
@@ -1215,7 +3107,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_городская_инфраструктура",
@@ -1229,7 +3143,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_инженерные_системы",
@@ -1243,7 +3179,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_сельскохозяйственные_работы",
@@ -1257,7 +3215,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_традиция_обращения_за_благословением",
@@ -1271,7 +3251,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_влияние_культуры_и_традиций",
@@ -1285,7 +3287,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_любовь_и_взаимопонимание",
@@ -1299,7 +3323,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_роль_наставничества",
@@ -1313,7 +3359,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_астрологическое_влияние",
@@ -1327,7 +3395,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_вселенское_воспитание",
@@ -1341,7 +3431,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_школа_гипербореев",
@@ -1355,7 +3467,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_эволюционное_взаимодействие",
@@ -1369,7 +3503,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_эпоха_кали_юги",
@@ -1383,7 +3539,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_духовные_наставники",
@@ -1397,7 +3575,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_угроза_деградации",
@@ -1411,7 +3611,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_необходимость_изоляции",
@@ -1425,7 +3647,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_служение_истине",
@@ -1439,7 +3683,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_видение_будущего",
@@ -1453,7 +3719,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_посредник_(световит)",
@@ -1467,7 +3755,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_освоение_новых_территорий",
@@ -1481,7 +3791,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_кровное_родство",
@@ -1495,7 +3827,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_совершение_и_духовный_рост",
@@ -1509,7 +3863,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_новая_миссия",
@@ -1523,7 +3899,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_ученики",
@@ -1537,7 +3935,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_гипербореи",
@@ -1551,7 +3971,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_реинкарнация",
@@ -1565,7 +4007,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_мост_между_миром_людей_и_высшим_миром",
@@ -1579,7 +4043,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_белые_бородатые_люди",
@@ -1593,7 +4079,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_передача_знаний",
@@ -1607,7 +4115,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_культурное_пространство_гипербореи",
@@ -1621,7 +4151,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_эволюция_сознания",
@@ -1635,7 +4187,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_культурный_диалог",
@@ -1649,7 +4223,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_изменение_физических_условий",
@@ -1663,7 +4259,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_смена_мест_обитания",
@@ -1677,7 +4295,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_долголетие_гипербореев",
@@ -1691,7 +4331,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_физиологические_изменения",
@@ -1705,7 +4367,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_эволюция_культуры",
@@ -1719,7 +4403,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_миграционные_следы",
@@ -1733,7 +4439,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_историческое_наследие",
@@ -1747,7 +4475,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_деградация_сознания",
@@ -1761,7 +4511,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_возрождение_духа",
@@ -1775,7 +4547,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_великая_битва",
@@ -1789,7 +4583,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_аркаим",
@@ -1803,7 +4619,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_гардарикия_(страна_городов)",
@@ -1817,7 +4655,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_энергетика_аркаима",
@@ -1831,7 +4691,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_исцеление_души_и_тела",
@@ -1845,7 +4727,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_связь_поколений",
@@ -1859,7 +4763,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "lang_преемственность_культурного_наследия",
@@ -1873,6 +4799,28 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   }
 ]

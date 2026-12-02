@@ -20,7 +20,29 @@
     "confidence": 0.8,
     "provenance_category": "EXTERNAL_SOURCE",
     "provenance_notes": "Картографические данные",
-    "source_level": "HISTORICAL"
+    "source_level": "HISTORICAL",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.8
+        }
+      }
+    ]
   },
   {
     "id": "region_arkaim",
@@ -43,7 +65,29 @@
     "confidence": 0.8,
     "provenance_category": "EXTERNAL_SOURCE",
     "provenance_notes": "Картографические данные",
-    "source_level": "HISTORICAL"
+    "source_level": "HISTORICAL",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.8
+        }
+      }
+    ]
   },
   {
     "id": "region_gardarika",
@@ -66,7 +110,29 @@
     "confidence": 0.8,
     "provenance_category": "EXTERNAL_SOURCE",
     "provenance_notes": "Картографические данные",
-    "source_level": "HISTORICAL"
+    "source_level": "HISTORICAL",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.8
+        }
+      }
+    ]
   },
   {
     "id": "region_sintashta",
@@ -89,7 +155,29 @@
     "confidence": 0.8,
     "provenance_category": "EXTERNAL_SOURCE",
     "provenance_notes": "Картографические данные",
-    "source_level": "HISTORICAL"
+    "source_level": "HISTORICAL",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.8
+        }
+      }
+    ]
   },
   {
     "id": "region_oceania",
@@ -112,7 +200,29 @@
     "confidence": 0.8,
     "provenance_category": "EXTERNAL_SOURCE",
     "provenance_notes": "Картографические данные",
-    "source_level": "HISTORICAL"
+    "source_level": "HISTORICAL",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.8
+        }
+      }
+    ]
   },
   {
     "id": "region_mehenjo",
@@ -135,7 +245,29 @@
     "confidence": 0.8,
     "provenance_category": "EXTERNAL_SOURCE",
     "provenance_notes": "Картографические данные",
-    "source_level": "HISTORICAL"
+    "source_level": "HISTORICAL",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.8
+        }
+      }
+    ]
   },
   {
     "id": "region_sumer",
@@ -158,7 +290,29 @@
     "confidence": 0.8,
     "provenance_category": "EXTERNAL_SOURCE",
     "provenance_notes": "Картографические данные",
-    "source_level": "HISTORICAL"
+    "source_level": "HISTORICAL",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.8
+        }
+      }
+    ]
   },
   {
     "id": "region_gobekli",
@@ -181,7 +335,29 @@
     "confidence": 0.8,
     "provenance_category": "EXTERNAL_SOURCE",
     "provenance_notes": "Картографические данные",
-    "source_level": "HISTORICAL"
+    "source_level": "HISTORICAL",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.8
+        }
+      }
+    ]
   },
   {
     "id": "region_bolgar",
@@ -204,7 +380,29 @@
     "confidence": 0.8,
     "provenance_category": "EXTERNAL_SOURCE",
     "provenance_notes": "Картографические данные",
-    "source_level": "HISTORICAL"
+    "source_level": "HISTORICAL",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.8
+        }
+      }
+    ]
   },
   {
     "id": "region_lepeni_vir",
@@ -227,7 +425,29 @@
     "confidence": 0.8,
     "provenance_category": "EXTERNAL_SOURCE",
     "provenance_notes": "Картографические данные",
-    "source_level": "HISTORICAL"
+    "source_level": "HISTORICAL",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.8
+        }
+      }
+    ]
   },
   {
     "id": "route_migration_north_south",
@@ -246,7 +466,29 @@
     "confidence": 0.8,
     "provenance_category": "EXTERNAL_SOURCE",
     "provenance_notes": "Картографические данные",
-    "source_level": "HISTORICAL"
+    "source_level": "HISTORICAL",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.8
+        }
+      }
+    ]
   },
   {
     "id": "route_migration_to_south",
@@ -265,7 +507,29 @@
     "confidence": 0.8,
     "provenance_category": "EXTERNAL_SOURCE",
     "provenance_notes": "Картографические данные",
-    "source_level": "HISTORICAL"
+    "source_level": "HISTORICAL",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.8
+        }
+      }
+    ]
   },
   {
     "id": "route_migration_to_india",
@@ -284,7 +548,29 @@
     "confidence": 0.8,
     "provenance_category": "EXTERNAL_SOURCE",
     "provenance_notes": "Картографические данные",
-    "source_level": "HISTORICAL"
+    "source_level": "HISTORICAL",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.8
+        }
+      }
+    ]
   },
   {
     "id": "route_migration_to_europe",
@@ -303,7 +589,29 @@
     "confidence": 0.8,
     "provenance_category": "EXTERNAL_SOURCE",
     "provenance_notes": "Картографические данные",
-    "source_level": "HISTORICAL"
+    "source_level": "HISTORICAL",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.8
+        }
+      }
+    ]
   },
   {
     "id": "energy_line_уральская_линия",
@@ -321,7 +629,29 @@
     "confidence": 0.8,
     "provenance_category": "EXTERNAL_SOURCE",
     "provenance_notes": "Картографические данные",
-    "source_level": "HISTORICAL"
+    "source_level": "HISTORICAL",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.8
+        }
+      }
+    ]
   },
   {
     "id": "energy_line_меридиан_аркаима",
@@ -339,7 +669,29 @@
     "confidence": 0.8,
     "provenance_category": "EXTERNAL_SOURCE",
     "provenance_notes": "Картографические данные",
-    "source_level": "HISTORICAL"
+    "source_level": "HISTORICAL",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.8
+        }
+      }
+    ]
   },
   {
     "id": "char_location_гиперборея",

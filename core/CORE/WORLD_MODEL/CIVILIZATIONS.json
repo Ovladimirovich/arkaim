@@ -7,7 +7,11 @@
     "description": "Древняя северная цивилизация, описанная в книге",
     "properties": {
       "epoch": "~7000-3000 до н.э.",
-      "values": ["знание", "гармония", "служение"]
+      "values": [
+        "знание",
+        "гармония",
+        "служение"
+      ]
     },
     "relationships": [],
     "source": "GENOME",
@@ -24,7 +28,11 @@
     "description": "Древняя морская цивилизация, описанная в книге",
     "properties": {
       "epoch": "~5000-3000 до н.э.",
-      "values": ["технологии", "мощь", "контроль"]
+      "values": [
+        "технологии",
+        "мощь",
+        "контроль"
+      ]
     },
     "relationships": [],
     "source": "GENOME",
@@ -41,13 +49,39 @@
     "description": "Цивилизация потомков гипербореев на Южном Урале",
     "properties": {
       "epoch": "~4000-2000 до н.э.",
-      "values": ["духовность", " знание", "традиция"]
+      "values": [
+        "духовность",
+        " знание",
+        "традиция"
+      ]
     },
     "relationships": [],
     "source": "RECONSTRUCTION",
     "provenance_category": "RECONSTRUCTION",
     "source_level": "HISTORICAL",
     "confidence": 0.7,
-    "provenance_notes": "Реконструкция: книга + археология"
+    "provenance_notes": "Реконструкция: книга + археология",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   }
 ]

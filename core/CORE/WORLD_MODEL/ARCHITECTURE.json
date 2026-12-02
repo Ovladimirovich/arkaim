@@ -41,6 +41,20 @@
           "admissibility": "NOT_ADMISSIBLE",
           "confidence": 0.8
         }
+      },
+      {
+        "version": 2,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.8
+        }
       }
     ]
   },
@@ -64,7 +78,29 @@
     "confidence": 0.8,
     "provenance_category": "EXTERNAL_SOURCE",
     "provenance_notes": "Археологический факт",
-    "source_level": "HISTORICAL"
+    "source_level": "HISTORICAL",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.8
+        }
+      }
+    ]
   },
   {
     "id": "sanctuary_temple",
@@ -86,7 +122,29 @@
     "confidence": 0.8,
     "provenance_category": "EXTERNAL_SOURCE",
     "provenance_notes": "Археологический факт",
-    "source_level": "HISTORICAL"
+    "source_level": "HISTORICAL",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.8
+        }
+      }
+    ]
   },
   {
     "id": "underground_city",
@@ -108,7 +166,29 @@
     "confidence": 0.8,
     "provenance_category": "EXTERNAL_SOURCE",
     "provenance_notes": "Археологический факт",
-    "source_level": "HISTORICAL"
+    "source_level": "HISTORICAL",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.8
+        }
+      }
+    ]
   },
   {
     "id": "village_house",
@@ -130,6 +210,28 @@
     "confidence": 0.8,
     "provenance_category": "EXTERNAL_SOURCE",
     "provenance_notes": "Археологический факт",
-    "source_level": "HISTORICAL"
+    "source_level": "HISTORICAL",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.8
+        }
+      }
+    ]
   }
 ]

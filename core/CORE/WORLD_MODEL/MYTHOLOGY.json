@@ -14,7 +14,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от SYMBOLS_DEEP.json#items[1] (тема книги). Обоснование: Древняя северная цивилизация Состояние чистого сознания, свободного от иллюзий",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "SYMBOLS_DEEP.json#items[1]"
+    "derived_from": "SYMBOLS_DEEP.json#items[1]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "myth_аркаим",
@@ -31,7 +53,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от SYMBOLS_DEEP.json#items[2] (тема книги). Обоснование: Древнее городище на Южном Урале Ключ к переосмыслению истории",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "SYMBOLS_DEEP.json#items[2]"
+    "derived_from": "SYMBOLS_DEEP.json#items[2]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "myth_учитель_/_наставник",
@@ -48,7 +92,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от SYMBOLS_DEEP.json#items[3] (тема книги). Обоснование: Духовный лидер, обладающий знаниями Внутренний голос, ведущий к истине",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "SYMBOLS_DEEP.json#items[3]"
+    "derived_from": "SYMBOLS_DEEP.json#items[3]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "myth_велик_/_великосвет",
@@ -65,7 +131,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от SYMBOLS_DEEP.json#items[4] (тема книги). Обоснование: Главный герой, проходящий путь трансформации Каждый человек на пути самопознания",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "SYMBOLS_DEEP.json#items[4]"
+    "derived_from": "SYMBOLS_DEEP.json#items[4]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "myth_перевалы_/_горы",
@@ -82,7 +170,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от SYMBOLS_DEEP.json#items[5] (тема книги). Обоснование: Физические препятствия на пути Внутренние барьеры, которые нужно преодолеть",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "SYMBOLS_DEEP.json#items[5]"
+    "derived_from": "SYMBOLS_DEEP.json#items[5]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "myth_свет_/_тьма",
@@ -99,7 +209,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от SYMBOLS_DEEP.json#items[6] (тема книги). Обоснование: День и ночь, видимость и невидимость Знание и неведение, осознанность и сон",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "SYMBOLS_DEEP.json#items[6]"
+    "derived_from": "SYMBOLS_DEEP.json#items[6]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "myth_звук_/_молчание",
@@ -116,7 +248,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от SYMBOLS_DEEP.json#items[7] (тема книги). Обоснование: Акустические волны и их отсутствие Выражение и восприятие, действие и созерцание",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "SYMBOLS_DEEP.json#items[7]"
+    "derived_from": "SYMBOLS_DEEP.json#items[7]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "myth_вода_/_потоп",
@@ -133,7 +287,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от SYMBOLS_DEEP.json#items[8] (тема книги). Обоснование: Природные катастрофы, наводнения Очищение, смывание старого, обновление",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "SYMBOLS_DEEP.json#items[8]"
+    "derived_from": "SYMBOLS_DEEP.json#items[8]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "myth_огонь",
@@ -150,7 +326,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от SYMBOLS_DEEP.json#items[9] (тема книги). Обоснование: Стихия, тепло, разрушение Преображение, жертвенность, знание",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "SYMBOLS_DEEP.json#items[9]"
+    "derived_from": "SYMBOLS_DEEP.json#items[9]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "myth_земля_/_город",
@@ -167,7 +365,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от SYMBOLS_DEEP.json#items[10] (тема книги). Обоснование: Материк, территория, населённый пункт Основа, корни, община",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "SYMBOLS_DEEP.json#items[10]"
+    "derived_from": "SYMBOLS_DEEP.json#items[10]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "myth_дорога_/_путь",
@@ -184,7 +404,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от SYMBOLS_DEEP.json#items[11] (тема книги). Обоснование: Маршрут, тропа, дорога Жизненный путь, духовное путешествие",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "SYMBOLS_DEEP.json#items[11]"
+    "derived_from": "SYMBOLS_DEEP.json#items[11]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "myth_круг_/_окружность",
@@ -201,7 +443,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от SYMBOLS_DEEP.json#items[12] (тема книги). Обоснование: Геометрическая форма Завершённость, цикличность, единство",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "SYMBOLS_DEEP.json#items[12]"
+    "derived_from": "SYMBOLS_DEEP.json#items[12]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "myth_белые_бородатые_люди",
@@ -218,7 +482,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от SYMBOLS_DEEP.json#items[13] (тема книги). Обоснование: Старцы с белыми бородами, приходящие издалека Носители мудрости, приходящие из глубин времени",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "SYMBOLS_DEEP.json#items[13]"
+    "derived_from": "SYMBOLS_DEEP.json#items[13]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "myth_посредник_(световит)",
@@ -235,7 +521,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от SYMBOLS_DEEP.json#items[14] (тема книги). Обоснование: Новый ученик, принимающий эстафету Новое поколение, продолжающее традицию",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "SYMBOLS_DEEP.json#items[14]"
+    "derived_from": "SYMBOLS_DEEP.json#items[14]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "cosmo_myth_гиперборея",
@@ -252,7 +560,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от COSMOLOGY.json#items[1] (тема книги). Обоснование: Древняя цивилизация на Севере, обладавшая высокими знаниями и технологиями Состояние сознания, в котором человек соединён с космическим разумом",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "COSMOLOGY.json#items[1]"
+    "derived_from": "COSMOLOGY.json#items[1]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "cosmo_myth_аркаим",
@@ -269,7 +599,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от COSMOLOGY.json#items[2] (тема книги). Обоснование: Древнее городище на Южном Урале, датируемое ~4000 лет до н.э. Мост между прошлым и настоящим, tangible evidence скрытой истории",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "COSMOLOGY.json#items[2]"
+    "derived_from": "COSMOLOGY.json#items[2]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "cosmo_myth_учитель_(наставник)",
@@ -286,7 +638,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от COSMOLOGY.json#items[3] (тема книги). Обоснование: Духовный лидер гипербореев, обладающий высокими знаниями и способностями Внутренний голос, ведущий к истине",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "COSMOLOGY.json#items[3]"
+    "derived_from": "COSMOLOGY.json#items[3]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "cosmo_myth_велик_(великосвет)",
@@ -303,7 +677,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от COSMOLOGY.json#items[4] (тема книги). Обоснование: Главный герой, проходящий путь от воина к просветлённому Каждый человек на пути самопознания",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "COSMOLOGY.json#items[4]"
+    "derived_from": "COSMOLOGY.json#items[4]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "cosmo_myth_кали_юга",
@@ -320,7 +716,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от COSMOLOGY.json#items[5] (тема книги). Обоснование: Эпоха упадка и хаоса в индийской хронологии Время, когда материализм подавляет духовность",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "COSMOLOGY.json#items[5]"
+    "derived_from": "COSMOLOGY.json#items[5]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "cosmo_myth_иерархия_света",
@@ -337,7 +755,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от COSMOLOGY.json#items[6] (тема книги). Обоснование: Цепочка высших существ, управляющих эволюцией Структура внутренних центров сознания человека",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "COSMOLOGY.json#items[6]"
+    "derived_from": "COSMOLOGY.json#items[6]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "cosmo_myth_звукознание",
@@ -354,7 +794,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от COSMOLOGY.json#items[7] (тема книги). Обоснование: Наука о звуке как основе мироздания Понимание того, что всё во Вселенной есть вибрация",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "COSMOLOGY.json#items[7]"
+    "derived_from": "COSMOLOGY.json#items[7]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "cosmo_myth_эмиграция_/_миграция_гипербореев",
@@ -371,7 +833,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от COSMOLOGY.json#items[8] (тема книги). Обоснование: Переселение северных народов на юг из-за климатических изменений Духовная миграция — движение от неведения к знанию",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "COSMOLOGY.json#items[8]"
+    "derived_from": "COSMOLOGY.json#items[8]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "cosmo_myth_духовное_пробуждение",
@@ -388,7 +872,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от COSMOLOGY.json#items[9] (тема книги). Обоснование: Пробуждение сознания через духовные практики Осознание истинной природы реальности",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "COSMOLOGY.json#items[9]"
+    "derived_from": "COSMOLOGY.json#items[9]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "cosmo_myth_передача_знаний",
@@ -405,7 +911,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от COSMOLOGY.json#items[10] (тема книги). Обоснование: Наставники передают знания ученикам Живая традиция — знания передаются через опыт, а не через книги",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "COSMOLOGY.json#items[10]"
+    "derived_from": "COSMOLOGY.json#items[10]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "cosmo_myth_архат",
@@ -422,7 +950,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от COSMOLOGY.json#items[11] (тема книги). Обоснование: Существо, завершившее человеческую эволюцию Потенциал каждого человека — достичь полного раскрытия",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "COSMOLOGY.json#items[11]"
+    "derived_from": "COSMOLOGY.json#items[11]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "cosmo_myth_космическая_изоляция_земли",
@@ -439,7 +989,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от COSMOLOGY.json#items[12] (тема книги). Обоснование: Изоляция планеты от космических влияний Изоляция человека от истинных знаний через материализм",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "COSMOLOGY.json#items[12]"
+    "derived_from": "COSMOLOGY.json#items[12]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "cosmo_myth_энергетика_мест",
@@ -456,7 +1028,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от COSMOLOGY.json#items[13] (тема книги). Обоснование: Определённые места обладают особыми энергетическими свойствами Внутренние центры сознания, активируемые определёнными практиками",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "COSMOLOGY.json#items[13]"
+    "derived_from": "COSMOLOGY.json#items[13]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "cosmo_myth_герметизм",
@@ -473,7 +1067,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от COSMOLOGY.json#items[14] (внешняя эзотерическая традиция). Обоснование: Как вверху, так и внизу. Макрокосм отражает микрокосм. Связь с книгой: Иерархия Света (космическое → земное), связь человека с космическим разумом, энергетика мест.",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "COSMOLOGY.json#items[14]"
+    "derived_from": "COSMOLOGY.json#items[14]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "cosmo_myth_пифагорейство",
@@ -490,7 +1106,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от COSMOLOGY.json#items[15] (внешняя эзотерическая традиция). Обоснование: Числа — основа мироздания. Гармония через числовые пропорции. Связь с книгой: Звукознание, числовая символика (3, 7, 12), гармония через знание.",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "COSMOLOGY.json#items[15]"
+    "derived_from": "COSMOLOGY.json#items[15]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "cosmo_myth_непервоначальная_традиция_(элиаде)",
@@ -507,7 +1145,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от COSMOLOGY.json#items[16] (внешняя эзотерическая традиция). Обоснование: Единая Традиция (Prisca Theologia), лежащая в основе всех религий. Связь с книгой: Учение гипербореев как Единая Истина, проявляющаяся через разные формы.",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "COSMOLOGY.json#items[16]"
+    "derived_from": "COSMOLOGY.json#items[16]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "cosmo_myth_агни-йога_(живая_этика)",
@@ -524,7 +1184,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от COSMOLOGY.json#items[18] (внешняя эзотерическая традиция). Обоснование: Огонь как космическая энергия. Необходимость нового сознания для нового века. Связь с книгой: Импульс преобразования, космическое сознание, переходная эпоха, огонь знания.",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "COSMOLOGY.json#items[18]"
+    "derived_from": "COSMOLOGY.json#items[18]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "cosmo_myth_теософия",
@@ -541,7 +1223,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от COSMOLOGY.json#items[19] (внешняя эзотерическая традиция). Обоснование: Скрытые Иерархии управляют эволюцией. Махатмы — великие Учителя. Связь с книгой: Иерархия Света, Наставники (архаты), миссия учителя.",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "COSMOLOGY.json#items[19]"
+    "derived_from": "COSMOLOGY.json#items[19]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "cosmo_myth_суфизм",
@@ -558,7 +1262,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от COSMOLOGY.json#items[20] (внешняя эзотерическая традиция). Обоснование: Путь к Богу через любовь, знание и служение. Вращение как медитация. Связь с книгой: Путь героя (тарикат), мудрость Наставников, служение истине.",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "COSMOLOGY.json#items[20]"
+    "derived_from": "COSMOLOGY.json#items[20]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "cosmo_myth_каббала",
@@ -575,7 +1301,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от COSMOLOGY.json#items[21] (внешняя эзотерическая традиция). Обоснование: Древо Сефирот — структура мироздания. Человек — микрокосм. Связь с книгой: Иерархия Света как Древо Сефирот, связь между мирами.",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "COSMOLOGY.json#items[21]"
+    "derived_from": "COSMOLOGY.json#items[21]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "cosmo_myth_алхимия",
@@ -592,7 +1340,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от COSMOLOGY.json#items[22] (внешняя эзотерическая традиция). Обоснование: Трансформация металлов — метафора трансформации сознания. Философский камень — просветление. Связь с книгой: Духовное преображение, самозаконсервация, трансформация сознания.",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "COSMOLOGY.json#items[22]"
+    "derived_from": "COSMOLOGY.json#items[22]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "cosmo_myth_буддизм_(махаяна)",
@@ -609,7 +1379,29 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от COSMOLOGY.json#items[23] (внешняя эзотерическая традиция). Обоснование: Бодхисаттва — существо, отказавшееся от нирваны ради спасения других. Связь с книгой: Наставники, остающиеся среди людей. Миссия учителя. Служение.",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "COSMOLOGY.json#items[23]"
+    "derived_from": "COSMOLOGY.json#items[23]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "cosmo_myth_зороастризм",
@@ -626,6 +1418,28 @@
     "provenance_category": "SYSTEM_INTERPRETATION",
     "provenance_notes": "Производная запись от COSMOLOGY.json#items[24] (внешняя эзотерическая традиция). Обоснование: Борьба добра и зла. Огонь как символ истины. Свободная воля. Связь с книгой: Борьба Света и Тьмы, выбор пути, огонь знания.",
     "source_level": "SYSTEM_INTERPRETATION",
-    "derived_from": "COSMOLOGY.json#items[24]"
+    "derived_from": "COSMOLOGY.json#items[24]",
+    "origin": "DEVELOPED",
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_system_interpretation",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "SYSTEM_INTERPRETATION: системная интерпретация — origin=DEVELOPED, conservative-оси без изменения доверия (допуск не понижается)",
+        "axes": {
+          "origin": "DEVELOPED",
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   }
 ]

@@ -14,7 +14,29 @@
     "confidence": 0.3,
     "provenance_category": "UNKNOWN",
     "provenance_notes": "Тип персонажа, требует классификации",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "role_secondary",
@@ -31,7 +53,29 @@
     "confidence": 0.3,
     "provenance_category": "UNKNOWN",
     "provenance_notes": "Тип персонажа, требует классификации",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "role_главные",
@@ -48,7 +92,29 @@
     "confidence": 0.3,
     "provenance_category": "UNKNOWN",
     "provenance_notes": "Тип персонажа, требует классификации",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.3
+        }
+      }
+    ]
   },
   {
     "id": "daily_social_hyperborea_daily_life_food",
@@ -64,7 +130,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из DAILY_LIFE данных",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "daily_social_hyperborea_daily_life_clothing",
@@ -80,7 +168,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из DAILY_LIFE данных",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "daily_social_hyperborea_daily_life_family",
@@ -96,7 +206,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из DAILY_LIFE данных",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "daily_social_hyperborea_daily_life_women_role",
@@ -112,7 +244,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из DAILY_LIFE данных",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "daily_social_hyperborea_daily_life_leisure",
@@ -128,7 +282,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из DAILY_LIFE данных",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "daily_social_hyperborea_daily_life_celebrations",
@@ -144,7 +320,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из DAILY_LIFE данных",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "daily_social_hyperborea_daily_life_migration_life",
@@ -160,7 +358,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из DAILY_LIFE данных",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "daily_social_oceania_daily_life_known_details",
@@ -176,7 +396,29 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из DAILY_LIFE данных",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   },
   {
     "id": "daily_social_oceania_daily_life_contrast_with_hyperborea",
@@ -192,6 +434,28 @@
     "confidence": 0.7,
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из DAILY_LIFE данных",
-    "source_level": "SYSTEM_INTERPRETATION"
+    "source_level": "SYSTEM_INTERPRETATION",
+    "origin": null,
+    "nature": "ENTITY",
+    "verification_status": "UNVERIFIED",
+    "evidence_span": null,
+    "evidence_scope": null,
+    "evidence_basis": null,
+    "provenance_history": [
+      {
+        "version": 1,
+        "at": "2026-12-01T23:46:20Z",
+        "decision_origin": "stage35_auto_safe",
+        "action": "stage35_add_conservative_axes",
+        "rationale": "AUTO_SAFE: происхождение не подтверждено; conservative-оси (origin=null, nature=ENTITY, verification=UNVERIFIED) без изменения доверия",
+        "axes": {
+          "origin": null,
+          "nature": "ENTITY",
+          "verification": "UNVERIFIED",
+          "admissibility": "NOT_ADMISSIBLE",
+          "confidence": 0.7
+        }
+      }
+    ]
   }
 ]
