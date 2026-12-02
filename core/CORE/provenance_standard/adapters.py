@@ -267,7 +267,12 @@ def from_world_model_record(record: dict) -> StandardClaim:
         evidence_span=record.get("evidence_span") or None,
         evidence_scope=record.get("evidence_scope") or None,
         evidence_basis=record.get("evidence_basis") or None,
-        source_ref=str(record.get("source") or ""),
+        # ``source_ref`` (точный указатель источника, напр. book:p_0016) имеет
+        # приоритет над ``source`` (откуда выведена запись, напр. LANGUAGE.json).
+        # Это необходимо для машинной проверки якоря (anchor_not_in_source).
+        # Допуск (``_admissibility``) от source_ref не зависит; backward-compatible:
+        # записи без ``source_ref`` используют ``source`` как раньше.
+        source_ref=str(record.get("source_ref") or record.get("source") or ""),
         legacy_category=category,
         legacy_level=level,
         subject=str(record.get("id") or ""),
