@@ -21,12 +21,11 @@
     "provenance_category": "EXTERNAL_SOURCE",
     "provenance_notes": "Археологический факт",
     "source_level": "HISTORICAL",
-    "origin": null,
+    "origin": "SOURCE",
     "nature": "ENTITY",
-    "verification_status": "UNVERIFIED",
-    "evidence_span": null,
-    "evidence_scope": null,
-    "evidence_basis": null,
+    "verification_status": "SUPPORTED",
+    "evidence_span": "Южный Урал",
+    "evidence_scope": "Подтверждает: место Аркаимского городища — Южный Урал (археологическая заметка). Не подтверждает: происхождение, кто построил и зачем; датировка и население — отдельные поля.",
     "provenance_history": [
       {
         "version": 1,
@@ -55,8 +54,24 @@
           "admissibility": "NOT_ADMISSIBLE",
           "confidence": 0.8
         }
+      },
+      {
+        "version": 3,
+        "at": "2026-12-02T00:21:39Z",
+        "decision_origin": "stage35_evidence_layer1_owner",
+        "action": "stage35_evidence_layer1",
+        "rationale": "LAYER1 evidence: якорь из реального источника, допуск поднят (src=archaeology:arkaim_settlement:location)",
+        "axes": {
+          "origin": "SOURCE",
+          "nature": "ENTITY",
+          "verification": "SUPPORTED",
+          "admissibility": "ADMISSIBLE",
+          "confidence": 0.8,
+          "evidence_span": "Южный Урал"
+        }
       }
-    ]
+    ],
+    "source_ref": "archaeology:arkaim_settlement:location"
   },
   {
     "id": "hyperborea_palace",
@@ -79,12 +94,11 @@
     "provenance_category": "EXTERNAL_SOURCE",
     "provenance_notes": "Археологический факт",
     "source_level": "HISTORICAL",
-    "origin": null,
+    "origin": "SOURCE",
     "nature": "ENTITY",
-    "verification_status": "UNVERIFIED",
-    "evidence_span": null,
-    "evidence_scope": null,
-    "evidence_basis": null,
+    "verification_status": "SUPPORTED",
+    "evidence_span": "землях Гипербореи",
+    "evidence_scope": "Подтверждает: мир Гипербореи упомянут в тексте книги («землях Гипербореи»). Не подтверждает: конкретное существование дворца как архитектурного объекта (это реконструкция).",
     "provenance_history": [
       {
         "version": 1,
@@ -99,8 +113,24 @@
           "admissibility": "NOT_ADMISSIBLE",
           "confidence": 0.8
         }
+      },
+      {
+        "version": 2,
+        "at": "2026-12-02T00:21:39Z",
+        "decision_origin": "stage35_evidence_layer1_owner",
+        "action": "stage35_evidence_layer1",
+        "rationale": "LAYER1 evidence: якорь из реального источника, допуск поднят (src=book:p_0031)",
+        "axes": {
+          "origin": "SOURCE",
+          "nature": "ENTITY",
+          "verification": "SUPPORTED",
+          "admissibility": "ADMISSIBLE",
+          "confidence": 0.8,
+          "evidence_span": "землях Гипербореи"
+        }
       }
-    ]
+    ],
+    "source_ref": "book:p_0031"
   },
   {
     "id": "sanctuary_temple",
@@ -123,12 +153,11 @@
     "provenance_category": "EXTERNAL_SOURCE",
     "provenance_notes": "Археологический факт",
     "source_level": "HISTORICAL",
-    "origin": null,
+    "origin": "SOURCE",
     "nature": "ENTITY",
-    "verification_status": "UNVERIFIED",
-    "evidence_span": null,
-    "evidence_scope": null,
-    "evidence_basis": null,
+    "verification_status": "SUPPORTED",
+    "evidence_span": "святилище древней мудрости",
+    "evidence_scope": "Подтверждает: святилище (место ритуала) упомянуто в книге. Не подтверждает: конкретный храм как архитектурный объект; каменные круги — из реконструкции.",
     "provenance_history": [
       {
         "version": 1,
@@ -143,8 +172,24 @@
           "admissibility": "NOT_ADMISSIBLE",
           "confidence": 0.8
         }
+      },
+      {
+        "version": 2,
+        "at": "2026-12-02T00:21:39Z",
+        "decision_origin": "stage35_evidence_layer1_owner",
+        "action": "stage35_evidence_layer1",
+        "rationale": "LAYER1 evidence: якорь из реального источника, допуск поднят (src=book:p_0814)",
+        "axes": {
+          "origin": "SOURCE",
+          "nature": "ENTITY",
+          "verification": "SUPPORTED",
+          "admissibility": "ADMISSIBLE",
+          "confidence": 0.8,
+          "evidence_span": "святилище древней мудрости"
+        }
       }
-    ]
+    ],
+    "source_ref": "book:p_0814"
   },
   {
     "id": "underground_city",

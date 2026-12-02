@@ -66,12 +66,11 @@
     "provenance_category": "EXTERNAL_SOURCE",
     "provenance_notes": "Картографические данные",
     "source_level": "HISTORICAL",
-    "origin": null,
+    "origin": "SOURCE",
     "nature": "ENTITY",
-    "verification_status": "UNVERIFIED",
-    "evidence_span": null,
-    "evidence_scope": null,
-    "evidence_basis": null,
+    "verification_status": "SUPPORTED",
+    "evidence_span": "Аркаим",
+    "evidence_scope": "Подтверждает: название Аркаим как места присутствует в тексте книги. Не подтверждает: что это конкретное городище на Южном Урале (географическая привязка — из археологии).",
     "provenance_history": [
       {
         "version": 1,
@@ -86,8 +85,24 @@
           "admissibility": "NOT_ADMISSIBLE",
           "confidence": 0.8
         }
+      },
+      {
+        "version": 2,
+        "at": "2026-12-02T00:21:39Z",
+        "decision_origin": "stage35_evidence_layer1_owner",
+        "action": "stage35_evidence_layer1",
+        "rationale": "LAYER1 evidence: якорь из реального источника, допуск поднят (src=book:p_0807)",
+        "axes": {
+          "origin": "SOURCE",
+          "nature": "ENTITY",
+          "verification": "SUPPORTED",
+          "admissibility": "ADMISSIBLE",
+          "confidence": 0.8,
+          "evidence_span": "Аркаим"
+        }
       }
-    ]
+    ],
+    "source_ref": "book:p_0807"
   },
   {
     "id": "region_gardarika",
@@ -246,12 +261,11 @@
     "provenance_category": "EXTERNAL_SOURCE",
     "provenance_notes": "Картографические данные",
     "source_level": "HISTORICAL",
-    "origin": null,
+    "origin": "SOURCE",
     "nature": "ENTITY",
-    "verification_status": "UNVERIFIED",
-    "evidence_span": null,
-    "evidence_scope": null,
-    "evidence_basis": null,
+    "verification_status": "SUPPORTED",
+    "evidence_span": "Мехенго",
+    "evidence_scope": "Подтверждает: Мехенго (Мехенджо-даро) в археологической заметке как одно из древнейших поселений (~7000-5000 до н.э.). Не подтверждает: связь с гиперборейской миграцией (авторская гипотеза).",
     "provenance_history": [
       {
         "version": 1,
@@ -266,8 +280,24 @@
           "admissibility": "NOT_ADMISSIBLE",
           "confidence": 0.8
         }
+      },
+      {
+        "version": 2,
+        "at": "2026-12-02T00:21:39Z",
+        "decision_origin": "stage35_evidence_layer1_owner",
+        "action": "stage35_evidence_layer1",
+        "rationale": "LAYER1 evidence: якорь из реального источника, допуск поднят (src=archaeology:region_mehenjo:dating)",
+        "axes": {
+          "origin": "SOURCE",
+          "nature": "ENTITY",
+          "verification": "SUPPORTED",
+          "admissibility": "ADMISSIBLE",
+          "confidence": 0.8,
+          "evidence_span": "Мехенго"
+        }
       }
-    ]
+    ],
+    "source_ref": "archaeology:region_mehenjo:dating"
   },
   {
     "id": "region_sumer",
@@ -336,12 +366,11 @@
     "provenance_category": "EXTERNAL_SOURCE",
     "provenance_notes": "Картографические данные",
     "source_level": "HISTORICAL",
-    "origin": null,
+    "origin": "SOURCE",
     "nature": "ENTITY",
-    "verification_status": "UNVERIFIED",
-    "evidence_span": null,
-    "evidence_scope": null,
-    "evidence_basis": null,
+    "verification_status": "SUPPORTED",
+    "evidence_span": "Гёбекли-Тепе",
+    "evidence_scope": "Подтверждает: Гёбекли-Тепе как древнейшее монументальное сооружение (~9500 до н.э.) в археологической заметке. Не подтверждает: связь с книгой (это авторская гипотеза).",
     "provenance_history": [
       {
         "version": 1,
@@ -356,8 +385,24 @@
           "admissibility": "NOT_ADMISSIBLE",
           "confidence": 0.8
         }
+      },
+      {
+        "version": 2,
+        "at": "2026-12-02T00:21:39Z",
+        "decision_origin": "stage35_evidence_layer1_owner",
+        "action": "stage35_evidence_layer1",
+        "rationale": "LAYER1 evidence: якорь из реального источника, допуск поднят (src=archaeology:region_gobekli:dating)",
+        "axes": {
+          "origin": "SOURCE",
+          "nature": "ENTITY",
+          "verification": "SUPPORTED",
+          "admissibility": "ADMISSIBLE",
+          "confidence": 0.8,
+          "evidence_span": "Гёбекли-Тепе"
+        }
       }
-    ]
+    ],
+    "source_ref": "archaeology:region_gobekli:dating"
   },
   {
     "id": "region_bolgar",
