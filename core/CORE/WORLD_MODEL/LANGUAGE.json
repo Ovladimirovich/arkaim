@@ -84,12 +84,11 @@
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
     "source_level": "SYSTEM_INTERPRETATION",
-    "origin": null,
+    "origin": "SOURCE",
     "nature": "ENTITY",
-    "verification_status": "UNVERIFIED",
-    "evidence_span": null,
-    "evidence_scope": null,
-    "evidence_basis": null,
+    "verification_status": "SUPPORTED",
+    "evidence_span": "Истинно прошлое, современное и будущее",
+    "evidence_scope": "Подтверждает: утверждение об истинных корнях прошлого и возможности определить их (p_0005). Не подтверждает: тезис о скрытости/утрате культурного наследия (это интерпретация).",
     "provenance_history": [
       {
         "version": 1,
@@ -104,8 +103,24 @@
           "admissibility": "NOT_ADMISSIBLE",
           "confidence": 0.7
         }
+      },
+      {
+        "version": 2,
+        "at": "2026-12-02T01:55:18Z",
+        "decision_origin": "stage35_evidence_layer1_owner",
+        "action": "stage35_evidence_layer1",
+        "rationale": "LAYER1 evidence: якорь из реального источника, допуск поднят (src=book:p_0005)",
+        "axes": {
+          "origin": "SOURCE",
+          "nature": "ENTITY",
+          "verification": "SUPPORTED",
+          "admissibility": "ADMISSIBLE",
+          "confidence": 0.7,
+          "evidence_span": "Истинно прошлое, современное и будущее"
+        }
       }
-    ]
+    ],
+    "source_ref": "book:p_0005"
   },
   {
     "id": "lang_иная_позиция_миропонимания",
@@ -192,12 +207,11 @@
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
     "source_level": "SYSTEM_INTERPRETATION",
-    "origin": null,
+    "origin": "SOURCE",
     "nature": "ENTITY",
-    "verification_status": "UNVERIFIED",
-    "evidence_span": null,
-    "evidence_scope": null,
-    "evidence_basis": null,
+    "verification_status": "SUPPORTED",
+    "evidence_span": "космические сроки и законы совпали",
+    "evidence_scope": "Подтверждает: совпадение космических сроков и законов как момент перехода (p_0007). Не подтверждает: конкретную дату/продолжительность переходной эпохи (интерпретация).",
     "provenance_history": [
       {
         "version": 1,
@@ -212,8 +226,24 @@
           "admissibility": "NOT_ADMISSIBLE",
           "confidence": 0.7
         }
+      },
+      {
+        "version": 2,
+        "at": "2026-12-02T01:55:18Z",
+        "decision_origin": "stage35_evidence_layer1_owner",
+        "action": "stage35_evidence_layer1",
+        "rationale": "LAYER1 evidence: якорь из реального источника, допуск поднят (src=book:p_0007)",
+        "axes": {
+          "origin": "SOURCE",
+          "nature": "ENTITY",
+          "verification": "SUPPORTED",
+          "admissibility": "ADMISSIBLE",
+          "confidence": 0.7,
+          "evidence_span": "космические сроки и законы совпали"
+        }
       }
-    ]
+    ],
+    "source_ref": "book:p_0007"
   },
   {
     "id": "lang_импульс_преобразования",
@@ -300,12 +330,11 @@
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
     "source_level": "SYSTEM_INTERPRETATION",
-    "origin": null,
+    "origin": "SOURCE",
     "nature": "ENTITY",
-    "verification_status": "UNVERIFIED",
-    "evidence_span": null,
-    "evidence_scope": null,
-    "evidence_basis": null,
+    "verification_status": "SUPPORTED",
+    "evidence_span": "помогать человечеству эволюционировать",
+    "evidence_scope": "Подтверждает: существование существ, помогающих человечеству эволюционировать (p_0016). Не подтверждает: конкретную иерархию и масштабы «света» (это интерпретация концепта).",
     "provenance_history": [
       {
         "version": 1,
@@ -320,8 +349,24 @@
           "admissibility": "NOT_ADMISSIBLE",
           "confidence": 0.7
         }
+      },
+      {
+        "version": 2,
+        "at": "2026-12-02T01:55:18Z",
+        "decision_origin": "stage35_evidence_layer1_owner",
+        "action": "stage35_evidence_layer1",
+        "rationale": "LAYER1 evidence: якорь из реального источника, допуск поднят (src=book:p_0016)",
+        "axes": {
+          "origin": "SOURCE",
+          "nature": "ENTITY",
+          "verification": "SUPPORTED",
+          "admissibility": "ADMISSIBLE",
+          "confidence": 0.7,
+          "evidence_span": "помогать человечеству эволюционировать"
+        }
       }
-    ]
+    ],
+    "source_ref": "book:p_0016"
   },
   {
     "id": "lang_архат",
@@ -336,12 +381,11 @@
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
     "source_level": "SYSTEM_INTERPRETATION",
-    "origin": null,
+    "origin": "SOURCE",
     "nature": "ENTITY",
-    "verification_status": "UNVERIFIED",
-    "evidence_span": null,
-    "evidence_scope": null,
-    "evidence_basis": null,
+    "verification_status": "SUPPORTED",
+    "evidence_span": "сознанием и волей",
+    "evidence_scope": "Подтверждает: существо, обладающее сознанием и волей, концентрирующееся на Высшем Идеале (p_0017). Не подтверждает: термин «архат» и его конкретные свойства (интерпретация).",
     "provenance_history": [
       {
         "version": 1,
@@ -356,8 +400,24 @@
           "admissibility": "NOT_ADMISSIBLE",
           "confidence": 0.7
         }
+      },
+      {
+        "version": 2,
+        "at": "2026-12-02T01:55:18Z",
+        "decision_origin": "stage35_evidence_layer1_owner",
+        "action": "stage35_evidence_layer1",
+        "rationale": "LAYER1 evidence: якорь из реального источника, допуск поднят (src=book:p_0017)",
+        "axes": {
+          "origin": "SOURCE",
+          "nature": "ENTITY",
+          "verification": "SUPPORTED",
+          "admissibility": "ADMISSIBLE",
+          "confidence": 0.7,
+          "evidence_span": "сознанием и волей"
+        }
       }
-    ]
+    ],
+    "source_ref": "book:p_0017"
   },
   {
     "id": "lang_канал_связи_с_космосом",
@@ -444,12 +504,11 @@
     "provenance_category": "DERIVED",
     "provenance_notes": "Извлечено из PHILOSOPHY_DEEP.json",
     "source_level": "SYSTEM_INTERPRETATION",
-    "origin": null,
+    "origin": "SOURCE",
     "nature": "ENTITY",
-    "verification_status": "UNVERIFIED",
-    "evidence_span": null,
-    "evidence_scope": null,
-    "evidence_basis": null,
+    "verification_status": "SUPPORTED",
+    "evidence_span": "плеяда учеников",
+    "evidence_scope": "Подтверждает: создание учеников, продолжающих служение (p_0023). Не подтверждает: детали миссии после физической смерти (интерпретация концепта).",
     "provenance_history": [
       {
         "version": 1,
@@ -464,8 +523,24 @@
           "admissibility": "NOT_ADMISSIBLE",
           "confidence": 0.7
         }
+      },
+      {
+        "version": 2,
+        "at": "2026-12-02T01:55:18Z",
+        "decision_origin": "stage35_evidence_layer1_owner",
+        "action": "stage35_evidence_layer1",
+        "rationale": "LAYER1 evidence: якорь из реального источника, допуск поднят (src=book:p_0023)",
+        "axes": {
+          "origin": "SOURCE",
+          "nature": "ENTITY",
+          "verification": "SUPPORTED",
+          "admissibility": "ADMISSIBLE",
+          "confidence": 0.7,
+          "evidence_span": "плеяда учеников"
+        }
       }
-    ]
+    ],
+    "source_ref": "book:p_0023"
   },
   {
     "id": "lang_путешествие_героя",

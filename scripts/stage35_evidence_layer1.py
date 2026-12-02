@@ -248,6 +248,67 @@ def proposed_evidence(
             "evidence_basis": None,
             "source_ref": "book:p_0024",
         },
+        # ── Слой 3: значимые DERIVED (концепты, якоря из текста книги) ──
+        "lang_культурное_наследие": {
+            "origin": OriginAxis.SOURCE.value,
+            "verification_status": VerificationAxis.SUPPORTED.value,
+            "evidence_span": "Истинно прошлое, современное и будущее",
+            "evidence_scope": (
+                "Подтверждает: утверждение об истинных корнях прошлого и "
+                "возможности определить их (p_0005). Не подтверждает: тезис "
+                "о скрытости/утрате культурного наследия (это интерпретация)."
+            ),
+            "evidence_basis": None,
+            "source_ref": "book:p_0005",
+        },
+        "lang_переходная_эпоха": {
+            "origin": OriginAxis.SOURCE.value,
+            "verification_status": VerificationAxis.SUPPORTED.value,
+            "evidence_span": "космические сроки и законы совпали",
+            "evidence_scope": (
+                "Подтверждает: совпадение космических сроков и законов как "
+                "момент перехода (p_0007). Не подтверждает: конкретную "
+                "дату/продолжительность переходной эпохи (интерпретация)."
+            ),
+            "evidence_basis": None,
+            "source_ref": "book:p_0007",
+        },
+        "lang_иерархия_света": {
+            "origin": OriginAxis.SOURCE.value,
+            "verification_status": VerificationAxis.SUPPORTED.value,
+            "evidence_span": "помогать человечеству эволюционировать",
+            "evidence_scope": (
+                "Подтверждает: существование существ, помогающих человечеству "
+                "эволюционировать (p_0016). Не подтверждает: конкретную "
+                "иерархию и масштабы «света» (это интерпретация концепта)."
+            ),
+            "evidence_basis": None,
+            "source_ref": "book:p_0016",
+        },
+        "lang_архат": {
+            "origin": OriginAxis.SOURCE.value,
+            "verification_status": VerificationAxis.SUPPORTED.value,
+            "evidence_span": "сознанием и волей",
+            "evidence_scope": (
+                "Подтверждает: существо, обладающее сознанием и волей, "
+                "концентрирующееся на Высшем Идеале (p_0017). Не подтверждает: "
+                "термин «архат» и его конкретные свойства (интерпретация)."
+            ),
+            "evidence_basis": None,
+            "source_ref": "book:p_0017",
+        },
+        "lang_миссия_учителя": {
+            "origin": OriginAxis.SOURCE.value,
+            "verification_status": VerificationAxis.SUPPORTED.value,
+            "evidence_span": "плеяда учеников",
+            "evidence_scope": (
+                "Подтверждает: создание учеников, продолжающих служение (p_0023). "
+                "Не подтверждает: детали миссии после физической смерти "
+                "(интерпретация концепта)."
+            ),
+            "evidence_basis": None,
+            "source_ref": "book:p_0023",
+        },
     }
 
     plan = plans.get(record_id)
